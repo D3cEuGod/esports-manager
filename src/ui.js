@@ -36,7 +36,13 @@ async function load(){
 function toast(t){ UI.toast=t; render(); setTimeout(()=>{ if(UI.toast===t){UI.toast=null; render();} },3000); }
 const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; return `<span class="tt ${cls} ${k===S.user?'me':''}" title="${esc(t.name)}"><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
 const champName = c => c? (CH[c]?CH[c].cn:c) : '';
-const ovrBadge = v => `<b class="ovr ${v>=88?'s':v>=80?'a':v>=72?'b':'c'}">${Math.round(v)}</b>`;
+const ovrBadge = v => `<b class="ovr ${Math.round(v)>=90?'s':v>=80?'a':v>=72?'b':'c'}">${Math.round(v)}</b>`;
+// 稀有度：按当前能力（取整后）实时划分，SSR 90+ 红、SR 82–89 金、R 82 以下蓝
+const RARITY = [[90,'ssr','SSR'],[82,'sr','SR'],[-Infinity,'r','R']];
+const rarityOf = v => { const r = Math.round(Number(v)||0); const x = RARITY.find(([t])=>r>=t); return {k:x[1], n:x[2]}; };
+// 传奇选手单独一档（动态金色边框），不参与 SSR/SR/R 划分
+const rarityOfP = p => p && p.legend ? {k:'legend', n:'传奇'} : rarityOf(p && p.rating);
+const rarityTag = p => { const r = rarityOfP(p); return `<small class="rar rar-${r.k}" title="${r.k==='legend'?'传奇选手：只有你能签约':`稀有度 ${r.n}（按当前能力）`}">${r.n}</small>`; };
 
 // 后台尝试拉取最新 Data Dragon 版本号（失败/离线静默沿用内置 16.2.1）
 (function refreshDDragon(){
@@ -683,7 +689,8 @@ VIEWS.roster = () => {
      : `<div class="rs-card empty"><div class="rs-top"><span class="rs-role">${ROLE_SVG[r]} 首发·${ROLE_CN[r]}</span></div><div class="rs-empty">空缺</div></div>`).join('')}</div>
    <div class="rs-head"><h3>替补 <small>${subs.length} 人</small></h3></div>
    ${subs.length ? `<div class="rs-grid">${subs.map(p=>rosterCard(p, null, win)).join('')}</div>` : '<p class="muted">暂无替补。</p>'}
-   ${win?'':'<p class="muted">转会窗口关闭中（季后/休赛期与赛段之间开放），目前只能调整首发。</p>'}</section>`;
+   ${win?'':'<p class="muted">转会窗口关闭中（季后/休赛期与赛段之间开放），目前只能调整首发。</p>'}
+   ${honorWallHtml(S.user)}</section>`;
 };
 function rosterActsHtml(p, slot, win, inCard){
   return `${slot?(inCard?'':`<span class="tagon">首发·${ROLE_CN[slot]}</span>`):`<button class="btn sm" data-a="setStarter" data-p="${esc(p.pid)}" data-r="${p.role}">设为${ROLE_CN[p.role]||''}首发</button>`}
@@ -695,8 +702,8 @@ function rosterCard(p, slot, win){
   const tr = traitChips(p);
   const dl = ratingDeltaHtml(p);
   const acts = rosterActsHtml(p, slot, win, true);
-  return `<div class="rs-card ${slot?'starter':'sub'}">
-    <div class="rs-top"><span class="rs-role">${ROLE_SVG[slot||p.role]||''} ${slot?`首发·${ROLE_CN[slot]}`:`替补·${ROLE_CN[p.role]||esc(p.role||'')}`}</span>${off?'<em class="rs-off">非本位</em>':''}${isForeign(p)?'<small class="fx">外援</small>':''}</div>
+  return `<div class="rs-card ${slot?'starter':'sub'} rar-${rarityOfP(p).k}">
+    <div class="rs-top"><span class="rs-role">${ROLE_SVG[slot||p.role]||''} ${slot?`首发·${ROLE_CN[slot]}`:`替补·${ROLE_CN[p.role]||esc(p.role||'')}`}</span>${rarityTag(p)}${off?'<em class="rs-off">非本位</em>':''}${isForeign(p)?'<small class="fx">外援</small>':''}</div>
     <button class="rs-open" data-a="rsPlayer" data-p="${esc(p.pid)}" title="查看选手详情">
       <span class="rs-name"><b>${esc(playerTag(p))}</b><small>${esc(p.name||'')}</small></span>
       <span class="rs-more muted">详情 ›</span>
@@ -716,7 +723,7 @@ function legendStripHtml(){
   const ls=Object.values(S.players).filter(p=>p.legend && !p.team && !p.retired);
   if(!ls.length) return '';
   return `<div class="legend-strip"><b>传奇自由选手</b><span class="muted">无需转会费，只付年薪；AI 球队不会签约</span>
-    ${ls.map(p=>`<span class="legend-card"><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button> <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
+    ${ls.map(p=>`<span class="legend-card"><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
   </div>`;
 }
 // ---------- 转会市场（含季中建队非卖品过滤） ----------
@@ -751,7 +758,7 @@ function marketEmbedHtml(limit){
   ${ps.slice(0,maxShow).map(p=>{
     const locked = isUntouchable(p);
     const crossMid = midWin && isCrossRegionFor(p, S.user);
-    return `<tr><td><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button>${p.legend?'<small class="legend-tag" title="传奇选手：只有你能签约">传奇</small>':''}${isForeign(p)?'<small class="fx">外援</small>':''}${crossMid?`<small class="cr-tag" title="跨赛区年中极难离队">${ico('globe')}跨区极难</small>`:''}</td><td>${p.team?teamTag(p.team):'<i>自由球员</i>'}</td><td>${ROLE_CN[p.role]}</td><td>${p.age}</td><td>${ovrBadge(p.rating)}${specialtyChip(p)}</td><td>${p.pot}</td><td>${fmtMoney(playerValue(p))}</td><td>${locked?'<span class="muted">非卖品</span>':p.team?fmtMoney(askPrice(p, S.user)):'—'}</td><td>${p.contract}</td>
+    return `<tr class="mk-row" data-a="mkPlayer" data-p="${esc(p.pid)}"><td><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button> ${rarityTag(p)}${isForeign(p)?'<small class="fx">外援</small>':''}${crossMid?`<small class="cr-tag" title="跨赛区年中极难离队">${ico('globe')}跨区极难</small>`:''}</td><td>${p.team?teamTag(p.team):'<i>自由球员</i>'}</td><td>${ROLE_CN[p.role]}</td><td>${p.age}</td><td>${ovrBadge(p.rating)}${specialtyChip(p)}</td><td>${p.pot}</td><td>${fmtMoney(playerValue(p))}</td><td>${locked?'<span class="muted">非卖品</span>':p.team?fmtMoney(askPrice(p, S.user)):'—'}</td><td>${p.contract}</td>
     <td>${!open?'':locked?`<span class="nft-tag">${ico('lock')} 季中非卖</span>`:`<button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">${p.team?'报价':'签约'}</button>`}</td></tr>`;
   }).join('')}</table>
   ${ps.length>maxShow?`<p class="muted">共 ${ps.length} 人，当前显示前 ${maxShow} 人，请使用上方筛选缩小范围。</p>`:''}
@@ -1126,14 +1133,14 @@ function dbSquad(t){
 }
 function dbRow(p, roleLbl, off){
   return `<tr class="db-row" data-a="dbPlayer" data-p="${esc(p.pid)}">
-    <td>${roleLbl}</td><td><b>${esc(playerTag(p))}</b>${off?' <em class="muted">非本位</em>':''}<br><small>${esc(p.name||'')}</small></td>
+    <td>${roleLbl}</td><td><b>${esc(playerTag(p))}</b> ${rarityTag(p)}${off?' <em class="muted">非本位</em>':''}<br><small>${esc(p.name||'')}</small></td>
     <td>${ovrBadge(p.rating||0)}${specialtyChip(p)}</td><td>${formChip(p,true)}${mentalChip(p,true)}</td><td class="act"><span class="muted">详情 ›</span></td></tr>`;
 }
 VIEWS.db = () => {
   const { region, teams, team } = dbState();
   const regionNav = `<nav class="off-tabs db-sel">${REGIONS.map(r=>`<a data-a="dbRegion" data-r="${r}" class="${r===region?'on':''}">${r}</a>`).join('')}</nav>`;
   const teamNav = teams.length
-    ? `<nav class="off-tabs db-sel">${teams.map(t=>`<a data-a="dbTeam" data-k="${esc(t.key)}" class="${team&&t.key===team.key?'on':''}">${esc(t.short||t.key)}</a>`).join('')}</nav>`
+    ? `<nav class="off-tabs db-sel">${teams.map(t=>`<a data-a="dbTeam" data-k="${esc(t.key)}" class="${team&&t.key===team.key?'on':''}" title="战力 ${Math.round(teamOvr(t.key))}">${esc(t.short||t.key)} <small class="db-tovr">${Math.round(teamOvr(t.key))}</small></a>`).join('')}</nav>`
     : '<p class="muted">该赛区暂无战队。</p>';
   let body = '';
   if(team){
@@ -1145,7 +1152,8 @@ VIEWS.db = () => {
         ? dbRow(p, `<span class="tagon">首发·${ROLE_CN[r]}</span>`, p.role!==r)
         : `<tr><td><span class="tagon">首发·${ROLE_CN[r]}</span></td><td colspan="4"><em class="muted">空缺</em></td></tr>`).join('')}</table>
       <h4>替补</h4>
-      ${subs.length ? `<table class="tbl db-tbl">${head}${subs.map(p=>dbRow(p, `<span class="tagoff">替补</span> ${ROLE_CN[p.role]||esc(p.role||'')}`, false)).join('')}</table>` : '<p class="muted">暂无替补。</p>'}`;
+      ${subs.length ? `<table class="tbl db-tbl">${head}${subs.map(p=>dbRow(p, `<span class="tagoff">替补</span> ${ROLE_CN[p.role]||esc(p.role||'')}`, false)).join('')}</table>` : '<p class="muted">暂无替补。</p>'}
+      ${honorWallHtml(team.key)}`;
   }
   return `<section class="card"><h2>资料库</h2>${regionNav}${teamNav}${body}</section>`;
 };
@@ -1163,7 +1171,10 @@ function dbPlayerModal(pid, opts={}){
     const dl = ratingDeltaHtml(p);
     const manage = opts.manage && t && t.key===S.user;
     const market = opts.market && p.team!==S.user ? marketActHtml(p) : '';
-    return `<h3>${esc(playerTag(p))} <small>${esc(p.name||'')}</small>${p.legend?'<small class="legend-tag" title="传奇选手：只有你能签约">传奇</small>':''}</h3>
+    const rar = rarityOfP(p);
+    const honors = playerHonorsHtml(p);
+    return `<div class="pcard rar-${rar.k}"><span class="pcard-rar">${rar.n}</span>
+      <h3>${esc(playerTag(p))} <small>${esc(p.name||'')}</small></h3>
       <p>${t ? `${teamTag(t.key)} ${slot?`<span class="tagon">首发·${ROLE_CN[slot]}</span>`:'<span class="tagoff">替补</span>'}${slot&&p.role!==slot?' <em class="muted">非本位</em>':''}` : '<span class="tagoff">自由球员</span>'}</p>
       ${attrPanelHtml(p)}
       <table class="tbl db-kv">
@@ -1175,13 +1186,14 @@ function dbPlayerModal(pid, opts={}){
         ${kv('当前状态', formChip(p,true))}
         ${kv('当前心态', mentalChip(p,true))}
         ${kv('特质', traitChips(p)||'<small class="muted">—</small>')}
-        ${regional?kv('赛区表现', regional):''}
+        ${regional?kv('赛区标签', regional):''}
+        ${honors?kv('荣誉', honors):''}
         ${t?kv('默契', `<span class="bd-val ${bondCls(bd)}">${bd}</span> <small class="muted">与其余首发队友的平均羁绊</small>`):''}
         ${kv('身价', fmtMoney(playerValue(p)))}
         ${kv('年薪', fmtMoney(p.salary||0))}
         ${kv('合同至', p.contract!=null?p.contract:'—')}
         ${kv('英雄池', pool?`<span class="pool">${pool}</span>`:'<small class="muted">—</small>')}
-      </table>
+      </table></div>
       <div class="btns">${manage?rosterActsHtml(p, slot, transferWindowOpen()):''}${market}<button class="btn ghost" data-a="closeModal">关闭</button></div>`;
   };
 }
@@ -1196,14 +1208,54 @@ function regionalTagsHtml(p){
   if(typeof playerRegionalTags!=='function') return '';
   let tags;
   try{ tags = playerRegionalTags(p); }catch(e){ return ''; }
-  if(!Array.isArray(tags) || !tags.length) return '';
+  if(!Array.isArray(tags)) return '';
+  tags = tags.filter(t=>t && t.active!==false);
+  if(!tags.length) return '';
   return tags.map(t=>{
     const edge = Number(t && t.edge) || 0;
     const games = Number(t && t.games) || 0;
     const cls = edge>0 ? 'up' : edge<0 ? 'dn' : '';
     const pts = `${edge>0?'+':''}${Math.round(edge*10)/10}`;
-    return `<span class="rg-tag ${cls}" title="对阵 ${esc(t.region||'')} 赛区：${edge<0?'低于':'高于'}赛前预期 ${Math.abs(Math.round(edge*10)/10)} 个百分点，样本 ${games} 局">${esc(t.label||t.region||'')} <b>${pts}%</b> <small>${games} 局</small></span>`;
+    return `<span class="rg-tag ${cls}" title="国际赛对阵 ${esc(t.region||'')} 赛区：${edge<0?'低于':'高于'}赛前预期 ${Math.abs(Math.round(edge*10)/10)} 个百分点，样本 ${games} 局">${esc(t.label||t.region||'')} <b>${pts}%</b> <small>${games} 局</small></span>`;
   }).join(' ');
+}
+// 选手荣誉（引擎接口 playerHonors）：逐条列出 FMVP 与冠军（赛事＋年份＋当时战队），以及单局 MVP 次数
+function playerHonorsHtml(p){
+  if(typeof playerHonors!=='function') return '';
+  let h;
+  try{ h = playerHonors(p); }catch(e){ return ''; }
+  if(!h) return '';
+  const fm = Array.isArray(h.fmvp) ? h.fmvp : [], ti = Array.isArray(h.titles) ? h.titles : [];
+  const mvp = Number(h.mvp) || 0;
+  if(!fm.length && !ti.length && !mvp) return '<small class="muted">暂无</small>';
+  const item = x => `<li>${esc(x.name || `${x.year||''} ${x.ev||''}`)}${x.team&&T(x.team)?` <small class="muted">${esc(T(x.team).short||x.team)}</small>`:''}</li>`;
+  const sec = (cls, lbl, arr) => arr.length ? `<div class="ph-sec ${cls}"><b>${lbl} ×${arr.length}</b><ul>${arr.map(item).join('')}</ul></div>` : '';
+  return `<div class="ph">${sec('ph-fmvp', '🏅 FMVP', fm)}${sec('ph-title', '🏆 冠军', ti)}${mvp?`<div class="ph-sec"><b>单局 MVP</b> <span>${mvp} 次</span></div>`:''}</div>`;
+}
+// 战队荣誉列表：优先用引擎 teamHonors；引擎未提供时从 S.honors 读取（兼容旧格式 {year, worlds, runner}）
+function teamHonorList(key){
+  if(typeof teamHonors==='function'){
+    try{ const r = teamHonors(key); if(Array.isArray(r)) return r; }catch(e){}
+  }
+  const out = [];
+  for(const h of (S.honors||[])){
+    if(!h) continue;
+    const champ = h.champ || h.worlds, ev = h.ev || (h.worlds ? 'worlds' : '');
+    const name = h.name || `${h.year||''} ${(EVENT_INFO[ev]&&EVENT_INFO[ev].name)||ev}`;
+    if(champ===key) out.push({year:h.year, ev, name, place:1, fmvpTag:h.fmvpTag||null});
+    else if(h.runner===key) out.push({year:h.year, ev, name, place:2, fmvpTag:null});
+  }
+  return out.sort((a,b)=>(b.year||0)-(a.year||0));
+}
+// 荣誉墙：冠军为奖杯牌，亚军为小号银牌
+function honorWallHtml(key){
+  const hs = teamHonorList(key);
+  const wins = hs.filter(h=>h.place===1), runs = hs.filter(h=>h.place===2);
+  const body = hs.length
+    ? `${wins.length?`<div class="hw-grid">${wins.map(h=>`<div class="hw-cup ${h.ev==='worlds'?'worlds':h.ev==='league'||/^lpl_/.test(h.ev||'')?'league':'intl'}">${ico('trophy','gold')}<b>${esc(h.name||'')}</b>${h.fmvpTag?`<small>FMVP ${esc(h.fmvpTag)}</small>`:''}</div>`).join('')}</div>`:''}
+      ${runs.length?`<div class="hw-runs"><span class="muted">亚军</span>${runs.map(h=>`<span class="hw-run">🥈 ${esc(h.name||'')}</span>`).join('')}</div>`:''}`
+    : `<p class="muted">${key===S.user?'荣誉墙还是空的，去拿下第一座奖杯吧。':'暂无荣誉。'}</p>`;
+  return `<div class="honor-wall"><h4>${ico('trophy','gold')} 荣誉墙 ${wins.length?`<small>${wins.length} 冠</small>`:''}</h4>${body}</div>`;
 }
 
 // ================= 比赛（1v1 选边赛 + LoL 海克斯风格 BP）界面 =================

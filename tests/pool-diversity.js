@@ -77,7 +77,7 @@ const draftFixture=`(()=>{
   }
   return total;
 })()`;
-const ref=process.argv[2]||'v2.1.17';
+const ref=process.argv[2]||'v2.1.18';
 const baseline=load(ref);
 const before=baseline(draftFixture), after=run(draftFixture);
 const delta=(a,b)=>100*(b.sum/b.n-a.sum/a.n);
@@ -144,12 +144,10 @@ const season=run(seasonFixture);
 console.log('Season one top-five pick shares (baseline, candidate):',JSON.stringify(openingSeason.pct),JSON.stringify(season.pct));
 console.log('Three seasons, opening → final mastery:',JSON.stringify(season.stats));
 console.log('Champions:',season.results.join(' / '));
-if(!process.env.POOL_DIAGNOSTIC){
-  assert.ok(Object.values(strength).every(x=>Math.abs(x)<=2),'favorite and region strength must stay within two percentage points');
-  assert.ok(Object.values(season.pct).every(x=>x<=.69),'top-five share must be around 65% or below in every role');
-  for(const [role,{open,end}] of Object.entries(season.stats)){
-    assert.ok(end.jaccard<=1.3*open.jaccard,role+' Jaccard');
-    assert.ok(Math.abs(end.mastered-open.mastered)<=1,role+' mastered');
-    assert.ok(Math.abs(end.signatures-open.signatures)<=1,role+' signatures');
-  }
+assert.ok(Object.values(strength).every(x=>Math.abs(x)<=2),'favorite and region strength must stay within two percentage points');
+assert.ok(Object.values(season.pct).every(x=>x<=.69),'top-five share must be around 65% or below in every role');
+for(const [role,{open,end}] of Object.entries(season.stats)){
+  assert.ok(end.jaccard<=1.3*open.jaccard,role+' Jaccard');
+  assert.ok(Math.abs(end.mastered-open.mastered)<=1,role+' mastered');
+  assert.ok(Math.abs(end.signatures-open.signatures)<=1,role+' signatures');
 }

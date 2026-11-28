@@ -71,8 +71,8 @@ const BUILDS = {
   adsup:    {start:[3865,2003], boots:3158, comp:1036, sup:3877, core:[3142,6697,3814,6694,6333,3156]},
   apsup:    {start:[3865,2003], boots:3020, comp:1052, sup:3871, core:[6653,4005,3116,3157,3165,3135]},
 };
-const MELEE_MID = new Set(['Yone','Yasuo','Akali','Sylas','Diana','Naafiri','Galio','Ambessa','Pantheon','Lissandra','Swain','Annie','Gragas','Rumble','Taliyah','Cho\'Gath','Neeko','LeBlanc','Twisted Fate']);
-const RANGED_X = new Set(['Jayce','Kennen','Gnar','Vayne','Corki','Ezreal','Zoe','Twisted Fate','LeBlanc','Neeko','Taliyah','Swain','Annie','Lissandra','Nidalee','Karthus','Kindred','Graves','Zyra','Brand','Hwei','Mel','Ashe','Senna','Seraphine','Ziggs','Smolder','Lillia']);
+const MELEE_MID = new Set(['Yone','Yasuo','Akali','Sylas','Diana','Naafiri','Galio','Ambessa','Pantheon','Lissandra','Swain','Annie','Gragas','Rumble','Taliyah','Cho\'Gath','Neeko','LeBlanc','Twisted Fate',"Qiyana","Zed","Talon","Katarina","Fizz","Kassadin","Ekko","Irelia","Tryndamere"]);
+const RANGED_X = new Set(['Jayce','Kennen','Gnar','Vayne','Corki','Ezreal','Zoe','Twisted Fate','LeBlanc','Neeko','Taliyah','Swain','Annie','Lissandra','Nidalee','Karthus','Kindred','Graves','Zyra','Brand','Hwei','Mel','Ashe','Senna','Seraphine','Ziggs','Smolder','Lillia',"Akshan","Quinn","Teemo","Kayle","Heimerdinger"]);
 function isRanged(c){
   const ch = CH[c]; if(!ch) return false;
   if(RANGED_X.has(c)) return true;

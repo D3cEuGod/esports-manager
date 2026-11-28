@@ -806,16 +806,16 @@ section('职业英雄池、熟练度持久化与选手成长');
     newGame('TES');
     const realistic=!!professionalPicks(P('Doran')).Jayce && P('Doran').champs.every(e=>e.c!=='Rengar') &&
       Object.values(S.players).find(p=>playerTag(p).toLowerCase()==='fengyue').champs.every(e=>e.c!=='Amumu') && (S.meta.Sona||0)<1;
-    const pro={...P('Doran'),champs:[{c:'Rumble',p:95},{c:'Jayce',p:63}]};
+    const pro={...P('Doran'),champs:[{c:'Rumble',p:95},{c:'Jayce',p:70}]};
     const unpracticed={pid:'test-learner',tag:'test-learner',role:'TOP',champs:[]};
     S.meta.Rumble=0; S.meta.Jayce=0;
     const signature=champFit(pro,'Rumble','TOP');
     const neutral=champFit(pro,'Jayce','TOP'), unknown=champFit(unpracticed,'Jayce','TOP');
     S.meta.Jayce=2;
     const metaFit=champFit(pro,'Jayce','TOP'), rookieFit=champFit(unpracticed,'Jayce','TOP');
-    const version=signature>neutral && metaFit>signature && metaFit-neutral>rookieFit-unknown;
+    const version=signature>neutral && metaFit>signature && Math.abs(rookieFit-unknown)<1e-9;
     const player=starters('TES')[0];
-    player.champs=CHAMP_KEYS.slice(0,11).map(c=>({c,p:90}));
+    player.champs=CHAMP_KEYS.slice(0,12).map(c=>({c,p:90}));
     const hero='Ornn';
     const g={w:'A',mvp:player.pid,sa:[{pid:player.pid,k:8,d:0,a:4,c:hero}],sb:[]};
     applyGameImpact(g,'TES','BLG');
@@ -823,7 +823,7 @@ section('职业英雄池、熟练度持久化与选手成长');
     S=migrateSave(JSON.parse(JSON.stringify(S)));
     const saved=P(player.pid);
     applyGameImpact(g,'TES','BLG');
-    const kept=first>0 && saved.champs.length===11 && g.masteryChanges[0].prev===first && champProfVal(saved,hero)>first;
+    const kept=first>0 && saved.champs.length===12 && g.masteryChanges[0].prev===first && champProfVal(saved,hero)>first;
     const initial=JSON.stringify(S), oldRandom=Math.random;
     let direct, skipped, once;
     try{

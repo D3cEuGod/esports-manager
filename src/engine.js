@@ -255,15 +255,17 @@ function migrateSave(s){
     addLegends();
     Object.values(s.players).forEach(p=>{
       const ov = !p.legend && LEGENDS.champOverrides?.[p.tag||p.pid];
-      if(!ov || p.retired) return;
+      if(!ov || ov.generated || p.retired) return;
       for(const [c,v] of Object.entries(ov.champs||{})) if(CH[c] && champProfVal(p,c) < v) rememberChampProf(p,c,v);
       p.champs.sort((a,b)=>b.p-a.p);
     });
     S = prevS;
   }
   // 单独记录已经应用的基线，旧客户端重写 legendsVer 时仍可识别。
-  if(existingClearlove && existingClearlove.legendBaseRating==null && LEGEND_BY_PID.Clearlove2017){
-    const base=LEGEND_BY_PID.Clearlove2017.rating, delta=base-92;
+  const clearloveBase=LEGEND_BY_PID.Clearlove2017?.rating;
+  const oldClearloveBase=existingClearlove?.legendBaseRating ?? 92;
+  if(existingClearlove && clearloveBase!=null && oldClearloveBase!==clearloveBase){
+    const base=clearloveBase, delta=base-oldClearloveBase;
     shiftRating(existingClearlove,delta);
     const cl=existingClearlove, weights=attrWeights(cl.role);
     const yearStart=roundTenth(clamp(cl.ratingYearStart+delta,40,99));
@@ -408,7 +410,7 @@ function genChampPool(pl, r, meta=S?.meta||{}){
   if(ov?.champs){
     pl.champs = Object.entries(ov.champs).filter(([c])=>CH[c]).map(([c,p])=>({c,p})).sort((a,b)=>b.p-a.p);
     if(ov.generated && poolAttr<=60 && pl.champs.length>2) pl.champs.pop();
-    if(ov.generated && poolAttr>=85){
+    if(ov.generated && poolAttr>=85 && pl.champs.length<CHAMP_POOL_CAP){
       const known=new Set(pl.champs.map(x=>x.c));
       const next=pool.filter(c=>!known.has(c)).sort((a,b)=>(history[b]||0)-(history[a]||0) ||
         (PRO_DATA.roles[pl.role]?.[b]||0)-(PRO_DATA.roles[pl.role]?.[a]||0))[0];
@@ -1027,9 +1029,9 @@ function signPlayer(pid,key,salary,contract){
 }
 
 // ================= BP / 阵容分析 / 非本位奇招平衡 =================
-const IMMOBILE_MELEE_TOPS = new Set(['Sion','Ornn',"K'Sante","Cho'Gath",'Mordekaiser','Malphite','Maokai','Udyr','Volibear','Zac','Poppy','Skarner','Trundle','Tahm Kench','Sion','Shen']);
-const RANGED_TOP_FLEX = new Set(['Lucian','Tristana','Kalista','Ezreal','Varus','Caitlyn','Smolder','Ashe','Draven','Ryze','Cassiopeia','Viktor','Azir','Neeko']);
-const MID_FLEX_POOL = new Set(['Lucian','Ezreal','Varus','Caitlyn','Renekton',"K'Sante",'Sion','Ornn','Sejuani','Maokai','Gwen','Camille','Jax','Riven']);
+const IMMOBILE_MELEE_TOPS = new Set(['Sion','Ornn',"K'Sante","Cho'Gath",'Mordekaiser','Malphite','Maokai','Udyr','Volibear','Zac','Poppy','Skarner','Trundle','Tahm Kench','Sion','Shen',"Dr. Mundo","Darius","Illaoi","Nasus","Garen"]);
+const RANGED_TOP_FLEX = new Set(['Lucian','Tristana','Kalista','Ezreal','Varus','Caitlyn','Smolder','Ashe','Draven','Ryze','Cassiopeia','Viktor','Azir','Neeko',"Quinn","Kayle","Akshan","Vladimir","Teemo"]);
+const MID_FLEX_POOL = new Set(['Lucian','Ezreal','Varus','Caitlyn','Renekton',"K'Sante",'Sion','Ornn','Sejuani','Maokai','Gwen','Camille','Jax','Riven',"Irelia","Tryndamere","Vladimir","Sett"]);
 
 function offRoleKind(c, assignedRole){
   const ch = CH[c]; if(!ch) return { kind:'mismatch', basePen:-2.3 };
@@ -1062,11 +1064,17 @@ function playerProfTier(p,c,value=champProfVal(p,c)){
   if(value>=85 && (professionalPicks(p)[c]||0)<4 && (p?.champGames?.[c]||0)<6) return profTier(84);
   return profTier(value);
 }
+const CHAMP_POOL_CAP=12;
 function rememberChampProf(p,c,value){
   const list=p.champs || (p.champs=[]);
+  if(list.length>CHAMP_POOL_CAP){
+    list.sort((a,b)=>b.p-a.p);
+    p.champPractice ||= {};
+    for(const entry of list.splice(CHAMP_POOL_CAP)) p.champPractice[entry.c]=entry.p;
+  }
   const existing=list.find(e=>e.c===c);
   if(existing){ existing.p=value; return; }
-  if(list.length<11){
+  if(list.length<CHAMP_POOL_CAP){
     list.push({c,p:value});
     if(p.champPractice) delete p.champPractice[c];
     return;
@@ -1080,15 +1088,37 @@ function rememberChampProf(p,c,value){
   } else p.champPractice[c]=value;
 }
 
+function masteryCap(p){ return p.rating>=88?7:p.rating>=78?6:5; }
+function publishMastery(p,c,value){
+  if(value>=65 && champProfVal(p,c)<65){
+    const mastered=p.champs.filter(e=>e.p>=65 && e.c!==c);
+    for(const [other,prof] of Object.entries(p.champPractice||{}))
+      if(other!==c && prof>=65) mastered.push({c:other,p:prof});
+    const drop=mastered.length-masteryCap(p)+1;
+    if(drop>0){
+      const recent=p.champLastPlayed||{};
+      const history=professionalPicks(p);
+      mastered.sort((a,b)=>(recent[a.c]||0)-(recent[b.c]||0) || (history[a.c]||0)-(history[b.c]||0) || a.p-b.p);
+      for(const prior of mastered.slice(0,drop)) rememberChampProf(p,prior.c,60);
+    }
+  }
+  rememberChampProf(p,c,value);
+}
+function progressMastery(p,prev,amount){
+  return Math.round(amount*masteryGain(p)*clamp((100-prev)/45,.25,1));
+}
+function patchReadiness(prof){ return clamp((prof-35)/50,0,1); }
+
 function champFit(p, c, assignedRole){
   if(!p || !c || !CH[c]) return -5;
   const pv = champProfVal(p, c);
-  let f = playerProfTier(p,c,pv).bonus*0.53;
+  const mastery=playerProfTier(p,c,pv);
+  let f=mastery.bonus*.53+(mastery.tier>=4?1.2:mastery.tier===3 ? .5 : 0);
   if(f<0) f *= 1-clamp(((p.attrs?.pool??75)-75)/100,-.25,.4);
   // 同档位内部微调（让熟练度经验增长也能平滑体现细微收益）
   if(pv >= 25) f += ((pv - 25) / 75) * 0.27;
   const meta=S.meta[c]||0;
-  f += meta>0 ? meta*2.18*clamp(proAffinity(p,c)*0.64 + pv*0.0045,0.34,1) : meta*1.15;
+  f += meta>0 ? meta*2.18*patchReadiness(pv) : meta*1.15;
   const r = assignedRole || p.role;
   const off = offRoleKind(c, r);
   f += off.basePen;
@@ -1133,11 +1163,11 @@ function styleEdge(a,b){
 }
 
 // ---------- 英雄机制克制与分路联动 ----------
-const HARD_SUPPORTS = new Set(['Alistar','Amumu','Braum','Blitzcrank','Galio','Gragas','Leona','Malphite','Maokai','Nautilus','Poppy','Rakan','Rell','Tahm Kench','Taric','Thresh','Zac']);
-const PEEL_CHAMPS = new Set(['Braum','Gragas','Janna','Lulu','Milio','Poppy','Renata Glasc','Tahm Kench','Taric','Thresh']);
-const PROJECTILE_PRESSURE = new Set(['Ahri','Ashe','Caitlyn','Corki','Ezreal','Jhin','Jinx','Kai\'Sa','Kalista','Kennen','Lucian','Miss Fortune','Nidalee','Sivir','Taliyah','Varus','Xayah','Zoe']);
-const FRONTLINE_CHAMPS = new Set(['Alistar','Braum','Dr. Mundo','Galio','Gragas','K\'Sante','Leona','Malphite','Maokai','Nautilus','Ornn','Poppy','Rell','Sejuani','Shen','Sion','Skarner','Tahm Kench','Taric','Zac']);
-const RELIABLE_CONTROL = new Set(['Alistar','Annie','Camille','Galio','Leona','Lissandra','Malzahar','Maokai','Nautilus','Ornn','Pantheon','Poppy','Rakan','Rell','Renekton','Sejuani','Skarner','Twisted Fate','Vi','Zac']);
+const HARD_SUPPORTS = new Set(['Alistar','Amumu','Braum','Blitzcrank','Galio','Gragas','Leona','Malphite','Maokai','Nautilus','Poppy','Rakan','Rell','Tahm Kench','Taric','Thresh','Zac',"Sett","Shen"]);
+const PEEL_CHAMPS = new Set(['Braum','Gragas','Janna','Lulu','Milio','Poppy','Renata Glasc','Tahm Kench','Taric','Thresh',"Zilean","Shen","Anivia"]);
+const PROJECTILE_PRESSURE = new Set(['Ahri','Ashe','Caitlyn','Corki','Ezreal','Jhin','Jinx','Kai\'Sa','Kalista','Kennen','Lucian','Miss Fortune','Nidalee','Sivir','Taliyah','Varus','Xayah','Zoe',"Lux","Xerath","Vel'Koz","Heimerdinger","Akshan","Quinn"]);
+const FRONTLINE_CHAMPS = new Set(['Alistar','Braum','Dr. Mundo','Galio','Gragas','K\'Sante','Leona','Malphite','Maokai','Nautilus','Ornn','Poppy','Rell','Sejuani','Shen','Sion','Skarner','Tahm Kench','Taric','Zac',"Sett","Rammus","Nunu & Willump"]);
+const RELIABLE_CONTROL = new Set(['Alistar','Annie','Camille','Galio','Leona','Lissandra','Malzahar','Maokai','Nautilus','Ornn','Pantheon','Poppy','Rakan','Rell','Renekton','Sejuani','Skarner','Twisted Fate','Vi','Zac',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Lux","Veigar","Anivia","Warwick","Zilean"]);
 const COMBAT_PROFILES = Object.fromEntries(CHAMP_KEYS.map(c=>{
   const kit=window.CHAMP_TACTICS[c], tags=CH[c].tags;
   return [c,{frontline:FRONTLINE_CHAMPS.has(c)?1:tags.includes('tank')?0.5:0,
@@ -1195,8 +1225,8 @@ const BOT_STYLE_SYNERGY = {
   poke:  {engage:[0.00,0.04], warden:[0.00,0.06], enchanter:[0.14,0.08], mage:[0.34,0.24]}
 };
 // 开团＋跟进：可靠的先手开团配上范围大招跟进。
-const ENGAGE_STARTERS = new Set(['Alistar','Amumu','Diana','Galio','Gragas','Hecarim','Jarvan IV','Leona','Lissandra','Malphite','Maokai','Nautilus','Nocturne','Ornn','Rakan','Rell','Sejuani','Skarner','Vi','Wukong','Zac','Annie']);
-const AOE_FOLLOWUPS = new Set(['Orianna','Miss Fortune','Kennen','Yasuo','Yone','Diana','Rumble','Seraphine','Sona','Samira','Wukong','Galio','Azir']);
+const ENGAGE_STARTERS = new Set(['Alistar','Amumu','Diana','Galio','Gragas','Hecarim','Jarvan IV','Leona','Lissandra','Malphite','Maokai','Nautilus','Nocturne','Ornn','Rakan','Rell','Sejuani','Skarner','Vi','Wukong','Zac','Annie',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Warwick","Zaahen"]);
+const AOE_FOLLOWUPS = new Set(['Orianna','Miss Fortune','Kennen','Yasuo','Yone','Diana','Rumble','Seraphine','Sona','Samira','Wukong','Galio','Azir',"Fiddlesticks","Qiyana","Vex","Aurelion Sol","Katarina"]);
 const BOT_DUOS = {
   'Ezreal+Karma': [0.56,0.36,'EZ＋卡尔玛的远程换血'],
   'Ashe+Seraphine': [0.46,0.52,'寒冰减速衔接萨勒芬妮控制'],
@@ -1542,6 +1572,13 @@ function draftAct(d, c, role, allowOffrole){
 function draftSimulationRandom(d){
   return d.ctx?.gameSeed==null ? rnd : srand(hash(d.ctx.gameSeed+':bp:'+d.step));
 }
+const AI_STYLE_TAGS=['engage','poke','pick','scale','protect','split','early'];
+function teamDraftTags(team){
+  const random=srand(hash(team+':'+S.year));
+  const primary=Math.floor(random()*AI_STYLE_TAGS.length);
+  const secondary=(primary+1+Math.floor(random()*(AI_STYLE_TAGS.length-1)))%AI_STYLE_TAGS.length;
+  return [AI_STYLE_TAGS[primary],AI_STYLE_TAGS[secondary]];
+}
 function aiDraftCandidates(d, limit=1, varied=true){
   const random=varied ? draftSimulationRandom(d) : rnd;
   const cur=draftSide(d); if(!cur) return [];
@@ -1576,8 +1613,8 @@ function aiDraftCandidates(d, limit=1, varied=true){
       const validOppRoles = oppOpen.filter(r=>CH[c].roles.includes(r));
       if(!validOppRoles.length) continue;
       let s = Math.max(...validOppRoles.map(r=>champFit(oppLu[r],c,r))) * 1.15;
-      if((S.meta[c]||0)>=2) s += 2.2;
-      else if((S.meta[c]||0)>=1) s += 0.8;
+      const meta=S.meta[c]||0;
+      if(meta>0) s += meta*.45*Math.max(...validOppRoles.map(r=>patchReadiness(champProfVal(oppLu[r],c))));
       // 二轮针对：看是否极大增强对手已有体系
       if(isRound2 && oppPicks.length>=3){
         const gain = compInfo(oppPicks.concat(c)).score - oppComp.score;
@@ -1607,6 +1644,7 @@ function aiDraftCandidates(d, limit=1, varied=true){
   const allowOff = !hasAnyOnRoleChamp(d, me);
   const tacticGain = draftTacticGain(d.picks[me],d.picks[opp]);
   const allowsPair = draftBotPairFilter(d.picks[me],un);
+  const teamTags=teamDraftTags(d[me]);
 
   for(const c of CHAMP_KEYS){
     if(un.has(c)) continue;
@@ -1617,9 +1655,10 @@ function aiDraftCandidates(d, limit=1, varied=true){
     }
     if(!candRoles.length) continue;
     const nextComp = compInfo(myPicks.concat(c));
+    const style=teamTags.some(tag=>CH[c].tags.includes(tag)) ? .45 : 0;
     for(const r of candRoles){
       if(!allowsPair(r,c)) continue;
-      let s = champFit(myLu[r], c, r);
+      let s = champFit(myLu[r],c,r)+style;
       s += (nextComp.score - baseComp.score) * 1.15;
       s += 3.0 * tacticGain(r,c);
       // 克制对手已亮阵容风格
@@ -1633,8 +1672,7 @@ function aiDraftCandidates(d, limit=1, varied=true){
       }
       // 前三手摇摆位伪装加分
       if(earlyPhase && CH[c].roles.length>=2) s += 0.55;
-      // 版本 T0 优先级
-      if((S.meta[c]||0)>=2) s += 1.1;
+      if((S.meta[c]||0)>=2) s += .3*patchReadiness(champProfVal(myLu[r],c));
       if(varied) s += random()*1.05;
       consider(c,s,r);
     }
@@ -2135,12 +2173,15 @@ function applyGameImpact(g, teamA, teamB, random=rnd){
       // 英雄熟练度经验累积（每次出场累积熟练度数值，跨过档位线时晋升档位）
       if(row.c && CH[row.c]){
         const prev=champProfVal(p,row.c);
-        const gain = Math.round((3 + (won?3:1) + clamp((kda-2)*0.9, 0, 3) + (isMvp?2:0))*masteryGain(p));
+        const gain=progressMastery(p,prev,3+(won?3:1)+clamp((kda-2)*.9,0,3)+(isMvp?2:0));
         const next=prev>0?Math.min(100,prev+gain):clamp(16+gain+(CH[row.c].roles.includes(p.role)?6:0),18,42);
         const oldTier=playerProfTier(p,row.c,prev).tier;
         p.champGames ||= {};
         p.champGames[row.c]=(p.champGames[row.c]||0)+1;
-        rememberChampProf(p,row.c,next);
+        p.champLastPlayed ||= {};
+        p.champPlayOrder=(p.champPlayOrder||0)+1;
+        p.champLastPlayed[row.c]=p.champPlayOrder;
+        publishMastery(p,row.c,next);
         if(isUserTeam){
           const newInfo=playerProfTier(p,row.c,next);
           const suffix=newInfo.tier>oldTier && newInfo.tier>=2 ? `，晋升为「${newInfo.name}」` : '';
@@ -2687,10 +2728,24 @@ function toggleTrainChamp(pid, champKey){
   return {ok:true, added:true};
 }
 
+function practiceCandidates(p,metaTable){
+  const history=professionalPicks(p), opening=champOverride(p)?.champs||{};
+  const ranked=Object.keys(history).filter(c=>CH[c]?.roles.includes(p.role)).sort((a,b)=>history[b]-history[a]);
+  const rank=Object.fromEntries(ranked.map((c,i)=>[c,i]));
+  return [...new Set([...(PROFESSIONAL_HEROES[p.role]||[]),...ranked])].map(c=>{
+    const prof=champProfVal(p,c);
+    const target=opening[c] ?? (rank[c]<2?86:rank[c]<5?72:rank[c]<9?60:45);
+    const recall=rank[c]!=null ? Math.min(28,Math.max(0,target-prof))*.12 : 0;
+    const familiarity=rank[c]!=null ? .6+Math.min(.9,Math.log1p(history[c])*.2) : 0;
+    const style=proAffinity(p,c);
+    const stable=hash('practice:'+playerTag(p)+':'+c+':'+S.year)/0x100000000;
+    return {c,score:recall+familiarity+style+(metaTable[c]||0)*.65*style+stable*.8};
+  }).sort((a,b)=>b.score-a.score).map(x=>x.c);
+}
 function evolveChampPool(p, metaTable, isOffseason){
   p.champs = Array.isArray(p.champs) ? p.champs : [];
   // 1. 自然遗忘衰减（老英雄长期不练会缓慢流失熟练度）
-  const decay=masteryDecay(p), learn=masteryGain(p);
+  const decay=masteryDecay(p);
   const baseDecay = (isOffseason ? 8 : 3)*decay;
   const history=professionalPicks(p);
   const ov=champOverride(p);
@@ -2698,7 +2753,9 @@ function evolveChampPool(p, metaTable, isOffseason){
   p.champs.forEach(e=>{
     const d = Math.round(baseDecay + rnd() * (isOffseason ? 6 : 2)*decay);
     const prev=migrateChampProf(e.p);
-    e.p = Math.max(signatures.includes(e.c)?Math.min(prev,78):0,prev-d);
+    const opening=ov?.champs?.[e.c]||0;
+    const floor=signatures.includes(e.c) ? Math.max(78,opening>=85?85:0) : opening>=65 ? Math.max(60,opening-6) : 0;
+    e.p=Math.max(Math.min(prev,floor),prev-d);
   });
   p.champs = p.champs.filter(e=>e.p >= 15);
   for(const c of Object.keys(p.champPractice||{})){
@@ -2706,37 +2763,32 @@ function evolveChampPool(p, metaTable, isOffseason){
     if(p.champPractice[c]<15) delete p.champPractice[c];
   }
 
-  // 2. 自动适应新版本：自发练习 1~2 个本位置英雄（倾向版本加强英雄）
-  const rolePool=PROFESSIONAL_HEROES[p.role]||[];
-  if(rolePool.length){
-    const nLearn = isOffseason ? (p.age<=22 ? 2 : 1 + (rnd()<0.5?1:0)) : 1;
-    const weighted = rolePool.map(c=>({c,w:(metaTable[c]||0)*1.6*proAffinity(p,c)+proAffinity(p,c)+rnd()*1.2})).sort((a,b)=>b.w-a.w);
-    for(let i=0;i<nLearn && i<weighted.length;i++){
-      const c = weighted[i].c;
-      const gain = Math.round(((isOffseason ? 18 : 8) + rnd() * (isOffseason ? 14 : 6))*learn);
-      const prev=champProfVal(p,c);
-      rememberChampProf(p,c,prev?clamp(prev+gain,15,98):clamp(22+gain,25,68));
-    }
+  // 已有职业经验的英雄优先找回手感，版本只是同等候选间的加分项。
+  const candidates=practiceCandidates(p,metaTable);
+  const nLearn=isOffseason ? (p.age<=22?2:1+(rnd()<.5?1:0)) : 1;
+  const practised=candidates.slice(0,nLearn);
+  for(const c of practised){
+    const prev=champProfVal(p,c);
+    const gain=progressMastery(p,prev,(isOffseason?18:8)+rnd()*(isOffseason?14:6));
+    publishMastery(p,c,prev ? Math.max(prev,clamp(prev+gain,15,98)) : clamp(22+gain,25,68));
   }
 
-  // 3. 休赛期定向英雄池特训结算
-  const trainedNames = [];
+  const trainedNames=[];
   if(isOffseason){
-    let targets = Array.isArray(p.trainTargets) ? p.trainTargets.slice(0,2) : [];
-    // AI 选手也会自动定向特训 1 个下版本强势英雄
-    if(p.team !== S.user && !targets.length && rolePool.length){
-      const strong = rolePool.filter(k=>(metaTable[k]||0)>=1).sort((a,b)=>proAffinity(p,b)-proAffinity(p,a)).slice(0,3);
-      if(strong.length) targets = [pick(strong)];
+    let targets=Array.isArray(p.trainTargets) ? p.trainTargets.slice(0,2) : [];
+    if(p.team!==S.user && !targets.length){
+      const candidate=candidates.find(c=>!practised.includes(c));
+      if(candidate) targets=[candidate];
     }
     for(const c of targets){
       if(!CH[c]) continue;
-      const gain = Math.round((28 + (p.age<=22?6:0) + rnd()*10)*learn);
       const prev=champProfVal(p,c);
-      const value=prev?clamp(prev+gain,30,99):clamp(24+gain,46,72);
-      rememberChampProf(p,c,value);
-      trainedNames.push(`${CH[c].cn}（${playerProfTier(p,c,value).name}）`);
+      const gain=progressMastery(p,prev,28+(p.age<=22?6:0)+rnd()*10);
+      const value=prev ? Math.max(prev,clamp(prev+gain,30,99)) : clamp(24+gain,46,72);
+      publishMastery(p,c,value);
+      trainedNames.push(CH[c].cn+'（'+playerProfTier(p,c,value).name+'）');
     }
-    p.trainTargets = [];
+    p.trainTargets=[];
   }
 
   p.champs.sort((a,b)=>b.p - a.p);

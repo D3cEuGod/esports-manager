@@ -207,13 +207,15 @@ function migrateSave(s){
   }
   s.log = s.log || {};
   s.news = s.news || [];
-  s.honors = s.honors || [];
+  s.honors = (s.honors || []).map(migrateHonorEntry).filter(Boolean);
   s.history = s.history || [];
   if(s.players){
     Object.values(s.players).forEach(p=>{
       if(!p.tag) p.tag = p.pid;
       if(typeof p.form!=='number' || isNaN(p.form)) p.form = 0;
       if(typeof p.mental!=='number' || isNaN(p.mental)) p.mental = 0;
+      if(!Number.isFinite(p.mvpN)) p.mvpN = 0;
+      initPlayerRegionalData(p);
       if(!Array.isArray(p.champs)) p.champs = [];
       p.champs = p.champs.filter(x=>x && CH[x.c]).map(x=>({ c:x.c, p:migrateChampProf(x.p) }));
       if(p.champPractice && typeof p.champPractice==='object') p.champPractice=Object.fromEntries(Object.entries(p.champPractice).filter(([c,v])=>CH[c] && Number.isFinite(v) && v>=15 && v<=100));
@@ -322,8 +324,9 @@ function newGame(userTeam){
         const r = srand(hash(pid));
         const age = AGE_FIX[baseId] || p.age || (18 + Math.floor(r()*9));
         const pl = { pid, tag:baseId, name:p.name||baseId, role:p.role, nat:p.nat||(reg==='LPL'?'CN':reg==='LCK'?'KR':'--'),
-          age, rating:p.rating||70, team:key, form:initialForm(baseId), mental:0, champs:[], sub:!!p.sub };
+          age, rating:p.rating||70, team:key, form:initialForm(baseId), mental:0, mvpN:0, champs:[], sub:!!p.sub };
         openingAttrs(pl);
+        initPlayerRegionalData(pl);
         rollStartMood(pl);
         pl.pot = initialPotential(pl);
         pl.ratingYearStart = pl.rating;
@@ -374,13 +377,14 @@ function addLegends(){
   for(const l of LEGENDS.legends||[]){
     if(S.players[l.pid]) continue;
     const pl = { pid:l.pid, tag:l.id, name:l.name||l.id, role:l.role, nat:l.nat||'CN', age:l.age||22, rating:l.rating||85,
-      team:null, form:0, mental:0, champs:[], legend:true };
+      team:null, form:0, mental:0, mvpN:0, champs:[], legend:true };
     pl.pot = l.pot || pl.rating;
     pl.legendBaseRating = pl.rating;
     pl.ratingYearStart = pl.rating;
     pl.salary = fairSalary(pl);
     pl.contract = S.year;
     openingAttrs(pl);
+    initPlayerRegionalData(pl);
     rollStartMood(pl);
     genChampPool(pl,srand(hash(pl.pid)));
     S.players[pl.pid] = pl;
@@ -876,12 +880,207 @@ function traitTags(tr){
   return out;
 }
 
-function playerRegionalTags(p){
+// ================= 荣誉记录、FMVP 与动态赛区杀手标签 =================
+const SPLIT_CN = { s1:'第一赛段', s2:'第二赛段', s3:'第三赛段' };
+const HONOR_EV_ORDER = { lpl_s1:1, fst:2, lpl_s2:3, msi:4, ewc:5, lpl_s3:6, worlds:7 };
+const HONOR_SPLIT_ORDER = { s1:1, s2:3, s3:6 };
+const REGION_PRIOR_K = 12;
+
+function honorSortKey(h){
+  if(!h) return 0;
+  const sub = h.ev==='league' ? (HONOR_SPLIT_ORDER[h.split]||0) : (HONOR_EV_ORDER[h.ev]||0);
+  return (h.year||0)*10 + sub;
+}
+function starterPids(teamKey){
+  const t = T(teamKey);
+  if(!t || !t.lineup) return [];
+  return ROLES.map(r=>t.lineup[r]).filter(Boolean);
+}
+function migrateHonorEntry(h){
+  if(!h || typeof h!=='object') return null;
+  if(h.ev){
+    return {
+      ...h,
+      runner: h.runner ?? null,
+      champRoster: Array.isArray(h.champRoster) ? h.champRoster.slice() : [],
+      runnerRoster: Array.isArray(h.runnerRoster) ? h.runnerRoster.slice() : [],
+      fmvp: h.fmvp ?? null,
+      fmvpTag: h.fmvpTag ?? null
+    };
+  }
+  if(h.worlds){
+    return {
+      year: h.year, ev:'worlds', name:`${h.year} 全球总决赛`,
+      champ: h.worlds, runner: h.runner || null,
+      champRoster: [], runnerRoster: [], fmvp: null, fmvpTag: null
+    };
+  }
+  return null;
+}
+function computeSeriesFmvp(m, games){
+  if(!m || !m.w || !Array.isArray(games) || !games.length) return null;
+  const winSide = m.w===m.a ? 'A' : m.w===m.b ? 'B' : null;
+  if(!winSide) return null;
+  const map = new Map();
+  for(const g of games){
+    const rows = winSide==='A' ? (g.sa||[]) : (g.sb||[]);
+    for(const row of rows){
+      if(!row || !row.pid) continue;
+      let rec = map.get(row.pid);
+      if(!rec){
+        const pl = P(row.pid);
+        rec = { pid:row.pid, tag:row.tag || (pl ? playerTag(pl) : row.pid), perf:0, mvps:0, k:0, d:0, a:0 };
+        map.set(row.pid, rec);
+      }
+      const isMvp = g.mvp===row.pid;
+      rec.perf += gamePerf(row, isMvp);
+      if(isMvp) rec.mvps++;
+      rec.k += row.k||0; rec.d += row.d||0; rec.a += row.a||0;
+    }
+  }
+  const list = [...map.values()];
+  if(!list.length) return null;
+  list.sort((a,b)=>{
+    if(Math.abs(b.perf - a.perf) > 1e-9) return b.perf - a.perf;
+    if(b.mvps !== a.mvps) return b.mvps - a.mvps;
+    return (b.k + b.a)/Math.max(1, b.d) - (a.k + a.a)/Math.max(1, a.d);
+  });
+  return { pid:list[0].pid, tag:list[0].tag };
+}
+function recordHonor({year=S.year, ev, region, split, name, champ, runner=null, finalMatch=null}){
+  if(!champ) return null;
+  const fmvpObj = finalMatch && finalMatch.w===champ ? (finalMatch.fmvp || null) : null;
+  const entry = {
+    year, ev,
+    ...(ev==='league' ? { region, split } : {}),
+    name, champ, runner: runner || null,
+    champRoster: starterPids(champ),
+    runnerRoster: runner ? starterPids(runner) : [],
+    fmvp: fmvpObj ? fmvpObj.pid : null,
+    fmvpTag: fmvpObj ? fmvpObj.tag : null
+  };
+  S.honors = S.honors || [];
+  S.honors.push(entry);
+  if(fmvpObj) addNews(`🏅 ${fmvpObj.tag}（${teamName(champ)}）荣膺 ${name} FMVP！`);
+  return entry;
+}
+function teamHonors(teamKey){
+  const out = [];
+  for(const raw of (S?.honors || [])){
+    const h = raw?.ev ? raw : migrateHonorEntry(raw);
+    if(!h) continue;
+    if(h.champ===teamKey) out.push({ year:h.year, ev:h.ev, split:h.split, name:h.name, place:1, fmvpTag:h.fmvpTag||null });
+    else if(h.runner===teamKey) out.push({ year:h.year, ev:h.ev, split:h.split, name:h.name, place:2, fmvpTag:null });
+  }
+  out.sort((a,b)=>honorSortKey(b) - honorSortKey(a));
+  return out.map(({year,ev,name,place,fmvpTag})=>({year,ev,name,place,fmvpTag}));
+}
+function playerHonors(p){
+  if(!p || !p.pid) return { titles:[], fmvp:[], mvp:0 };
+  const titles = [], fmvp = [];
+  for(const raw of (S?.honors || [])){
+    const h = raw?.ev ? raw : migrateHonorEntry(raw);
+    if(!h) continue;
+    if(Array.isArray(h.champRoster) && h.champRoster.includes(p.pid)){
+      titles.push({ year:h.year, ev:h.ev, split:h.split, name:h.name, team:h.champ });
+    }
+    if(h.fmvp===p.pid){
+      fmvp.push({ year:h.year, ev:h.ev, split:h.split, name:h.name, team:h.champ });
+    }
+  }
+  titles.sort((a,b)=>honorSortKey(b) - honorSortKey(a));
+  fmvp.sort((a,b)=>honorSortKey(b) - honorSortKey(a));
+  return {
+    titles: titles.map(({year,ev,name,team})=>({year,ev,name,team})),
+    fmvp: fmvp.map(({year,ev,name,team})=>({year,ev,name,team})),
+    mvp: p.mvpN || 0
+  };
+}
+function regionEdgeFromRec(rec){
+  if(!rec || !(rec.n > 0)) return 0;
+  return 100 * rec.s / (rec.n + REGION_PRIOR_K);
+}
+function historicalRegionEdges(p){
   if(!p || typeof TRAITS==='undefined') return [];
-  const id=String(playerTag(p));
-  return ((TRAITS[id] || TRAITS[id.toLowerCase()])?.regionEdge || []).map(([region,games,edge])=>({
-    region, games, edge, label:region+' 杀手'
-  }));
+  const id = String(playerTag(p));
+  return (TRAITS[id] || TRAITS[id.toLowerCase()])?.regionEdge || [];
+}
+function initPlayerRegionalData(p){
+  if(!p) return;
+  if(!p.regionRec || typeof p.regionRec!=='object'){
+    p.regionRec = {};
+    for(const [region, games, edge] of historicalRegionEdges(p)){
+      if(!region || !Number.isFinite(games) || !Number.isFinite(edge)) continue;
+      p.regionRec[region] = { n:games, s:edge*(games+REGION_PRIOR_K)/100 };
+    }
+  }
+  if(!Array.isArray(p.regionTags)){
+    p.regionTags = [];
+    for(const [region] of historicalRegionEdges(p)){
+      if(region && !p.regionTags.includes(region)) p.regionTags.push(region);
+    }
+  }
+}
+function updatePlayerRegionalRec(p, oppRegion, won, expected, announce=true){
+  if(!p || !oppRegion) return;
+  initPlayerRegionalData(p);
+  const rec = p.regionRec[oppRegion] || (p.regionRec[oppRegion] = { n:0, s:0 });
+  rec.n += 1;
+  rec.s += (won ? 1 : 0) - expected;
+  const edge = regionEdgeFromRec(rec);
+  const had = p.regionTags.includes(oppRegion);
+  if(!had && rec.n >= 10 && edge >= 8){
+    p.regionTags.push(oppRegion);
+    if(announce && S && p.team===S.user){
+      addNews(`🎯 ${playerTag(p)} 在国际赛对阵 ${oppRegion} 战队表现强势，获得「${oppRegion} 杀手」标签！`);
+    }
+  } else if(had && edge < 5){
+    p.regionTags = p.regionTags.filter(r=>r!==oppRegion);
+    if(announce && S && p.team===S.user){
+      addNews(`📉 ${playerTag(p)} 对阵 ${oppRegion} 战绩回落，失去「${oppRegion} 杀手」标签。`);
+    }
+  }
+}
+function updateRegionalTagsFromSeries(m, games){
+  const ctx = m?.ctx || findMatchCtx(m);
+  if(!ctx || !ctx.intl || !Array.isArray(games) || !games.length) return;
+  const regA = T(m.a)?.region || null, regB = T(m.b)?.region || null;
+  for(const g of games){
+    const expA = Number.isFinite(g.pA) ? g.pA : 0.5;
+    const expB = 1 - expA;
+    if(regB && regB!==regA){
+      for(const row of (g.sa || [])){
+        const p = P(row.pid);
+        if(p) updatePlayerRegionalRec(p, regB, g.w==='A', expA, true);
+      }
+    }
+    if(regA && regA!==regB){
+      for(const row of (g.sb || [])){
+        const p = P(row.pid);
+        if(p) updatePlayerRegionalRec(p, regA, g.w==='B', expB, true);
+      }
+    }
+  }
+}
+function playerRegionalTags(p){
+  if(!p) return [];
+  let recMap = p.regionRec, tags = p.regionTags;
+  if(!recMap || !Array.isArray(tags)){
+    recMap = {}; tags = [];
+    for(const [region, games, edge] of historicalRegionEdges(p)){
+      recMap[region] = { n:games, s:edge*(games+REGION_PRIOR_K)/100 };
+      tags.push(region);
+    }
+  }
+  const out = [];
+  for(const [region, rec] of Object.entries(recMap)){
+    if(!rec || !(rec.n > 0)) continue;
+    const active = tags.includes(region);
+    const edge = Math.round(regionEdgeFromRec(rec)*10)/10;
+    out.push({ region, games:rec.n, edge, label:region+' 杀手', active });
+  }
+  out.sort((a,b)=>(Number(b.active)-Number(a.active)) || (b.edge-a.edge));
+  return out;
 }
 // 比赛场合：intl 国际赛、ko 淘汰赛、decider 决胜局
 function pressureOf(ctx){
@@ -905,6 +1104,10 @@ function matchRating(p, role, ctx){
   let v = effRating(p, role) + mentalTier(p)*2.0*pr;
   if(ctx && ctx.intl) v += tr.big*0.5;
   if(ctx && ctx.ko) v += tr.ko*0.5;
+  if(ctx && ctx.oppRegion){
+    const tags = Array.isArray(p.regionTags) ? p.regionTags : historicalRegionEdges(p).map(x=>x[0]);
+    if(tags.includes(ctx.oppRegion)) v += 1;
+  }
   return v;
 }
 
@@ -1834,6 +2037,8 @@ function coachSuggest(d, side){
 function draftPower(d, side){
   const opp = side==='A' ? 'B' : 'A';
   const team=d[side], lu=lineupMap(team), picks=d.picks[side], oppPicks=d.picks[opp]||{};
+  const oppRegion = T(d[opp])?.region || null;
+  const sideCtx = oppRegion ? {...(d.ctx||{}), oppRegion} : d.ctx;
   let s=0, det=[];
   let earlyP=0, midP=0, lateP=0;
   const ci = compInfo(Object.values(picks).filter(Boolean));
@@ -1841,7 +2046,7 @@ function draftPower(d, side){
 
   for(const r of ROLES){
     const p=lu[r], c=picks[r];
-    const base = draftPlayerRating(p, r, d.ctx);
+    const base = draftPlayerRating(p, r, sideCtx);
     let fit = c? champFit(p,c,r) : 0;
     // 战术奇招情境判定：法核下路补齐 AP、长手上路压制短手坦克等
     if(c && CH[c] && !CH[c].roles.includes(r)){
@@ -2154,6 +2359,7 @@ function applyGameImpact(g, teamA, teamB, random=rnd){
     for(const row of stats){
       const p = P(row.pid); if(!p) continue;
       const isMvp = row.pid === g.mvp;
+      if(isMvp) p.mvpN = (p.mvpN||0) + 1;
       const kda = (row.k + row.a) / Math.max(1, row.d);
       // 状态变化：近期个人表现为主，向个人历来表现基线回归，幅度乘以稳定性，噪声很小
       const tr = playerTraits(p);
@@ -2244,9 +2450,11 @@ function simSeries(m, keepGames){
 }
 function finishSeries(m, wa, wb, games, keep){
   m.s=[wa,wb]; m.w = wa>wb? m.a : m.b; m.l = wa>wb? m.b : m.a;
+  if(m.nid==='GF' || m.nid==='F') m.fmvp = computeSeriesFmvp(m, games);
   settleSeriesMental(m, games);
   growSeriesBonds(m, games);
   updateTraitsFromSeries(m, games);
+  updateRegionalTagsFromSeries(m, games);
   if(keep) m.gm = games.map(g=>({
     w:g.w, dur:g.dur, kA:g.kA, kB:g.kB,
     turA:g.turA, turB:g.turB, dragA:g.dragA, dragB:g.dragB, baronA:g.baronA, baronB:g.baronB, goldDiff:g.goldDiff,
@@ -2484,7 +2692,8 @@ EV.lpl_s1 = {
       ev.res.final=[...top8,...rest];
       addPoints(ev.res.final,[80,50,30,30,20,20,10,10]);
       S.lplOrder=ev.res.final; ev.done=true;
-      ev.res.champ=top8[0];
+      ev.res.champ=top8[0]; ev.res.runner=top8[1];
+      recordHonor({ ev:'lpl_s1', name:`${S.year} LPL 第一赛段`, champ:top8[0], runner:top8[1], finalMatch:st.matches.find(m=>m.nid==='GF') });
       addNews(`🏆 ${teamName(top8[0])} 夺得LPL第一赛段冠军！${teamName(top8[0])}、${teamName(top8[1])} 将代表LPL出战全球先锋赛。`);
       splitEnd('s1', ev.res.final);
     }
@@ -2518,7 +2727,8 @@ EV.lpl_s2 = {
       const rest = ord.filter(t=>!top8.includes(t) && !out2.includes(t));
       ev.res.final=[...top8,...rest,...out2]; ev.res.s3teams=[...top8,...rest];
       addPoints(ev.res.final,[100,70,50,40,30,30,20,20]);
-      S.lplOrder=ev.res.final; ev.done=true; ev.res.champ=top8[0];
+      S.lplOrder=ev.res.final; ev.done=true; ev.res.champ=top8[0]; ev.res.runner=top8[1];
+      recordHonor({ ev:'lpl_s2', name:`${S.year} LPL 第二赛段`, champ:top8[0], runner:top8[1], finalMatch:st.matches.find(m=>m.nid==='GF') });
       addNews(`🏆 ${teamName(top8[0])} 夺得LPL第二赛段冠军！${teamName(top8[0])}、${teamName(top8[1])} 出战MSI。${out2.map(teamName).join('、')} 无缘第三赛段。`);
       splitEnd('s2', ev.res.final);
     }
@@ -2539,7 +2749,8 @@ EV.lpl_s3 = {
       const s2=S.events.find(e=>e.type==='lpl_s2').res;
       ev.res.final=[...top8, ...ord.filter(t=>!top8.includes(t)), ...s2.final.filter(t=>!ord.includes(t))];
       addPoints(ev.res.final.slice(1),[90,70,50,30,30,20,20]);
-      S.lplOrder=ev.res.final; ev.done=true; ev.res.champ=top8[0];
+      S.lplOrder=ev.res.final; ev.done=true; ev.res.champ=top8[0]; ev.res.runner=top8[1];
+      recordHonor({ ev:'lpl_s3', name:`${S.year} LPL 第三赛段`, champ:top8[0], runner:top8[1], finalMatch:st.matches.find(m=>m.nid==='GF') });
       addNews(`🏆 ${teamName(top8[0])} 夺得LPL第三赛段冠军，锁定LPL一号种子出战全球总决赛！`);
       splitEnd('s3', ev.res.final);
     }
@@ -2593,6 +2804,7 @@ EV.fst = {
       const k=seNodes([A[0],B[1],B[0],A[1]],5,5);
       ev.stages.push(mkBR('淘汰赛',k.nodes,k.places));
     } else { const pl=brPlaces(ev.stages[2]); ev.res.champ=pl[0]; ev.res.runner=pl[1]; ev.done=true;
+      recordHonor({ ev:'fst', name:`${S.year} 全球先锋赛`, champ:pl[0], runner:pl[1], finalMatch:ev.stages[2].matches.find(m=>m.nid==='F') });
       addNews(`🏆 ${teamName(pl[0])}（${T(pl[0]).region}）夺得全球先锋赛冠军！${T(pl[0]).region}赛区获得MSI额外直通名额。`);
       awardEventTraits('fst', pl[0], []);
       intlPrize(pl,[600,300,150,150]); }
@@ -2621,6 +2833,7 @@ EV.msi = {
         if(new Set(h1).size===4 && new Set(h2).size===4) break; const i=pick([2,3,4,5,6,7]), j=pick([2,3,4,5,6,7]); [s[i],s[j]]=[s[j],s[i]]; }
       ev.stages.push(mkBR('对阵图阶段',de8Nodes(s,5),DE8_PLACES));
     } else { const pl=brPlaces(ev.stages[1]); ev.res.champ=pl[0]; ev.res.runner=pl[1]; ev.res.order=pl; ev.done=true;
+      recordHonor({ ev:'msi', name:`${S.year} MSI 季中冠军赛`, champ:pl[0], runner:pl[1], finalMatch:ev.stages[1].matches.find(m=>m.nid==='GF') });
       const r1=T(pl[0]).region; const r2Team=pl.find(t=>t&&T(t).region!==r1); const r2=r2Team?T(r2Team).region:(r1==='LCK'?'LPL':'LCK');
       addNews(`🏆 ${teamName(pl[0])} 夺得MSI冠军！${r1}与${r2}赛区获得额外世界赛名额。`);
       awardEventTraits('msi', pl[0], pl.slice(-2));
@@ -2649,7 +2862,8 @@ EV.ewc = {
       const p=[0,1,2,3].map(i=>brPlaces(ev.stages[i]));
       const k=seNodes([p[0][0],p[1][1],p[1][0],p[0][1],p[2][0],p[3][1],p[3][0],p[2][1]],3,5);
       ev.stages.push(mkBR('淘汰赛',k.nodes,k.places));
-    } else { const pl=brPlaces(ev.stages[4]); ev.res.champ=pl[0]; ev.done=true; S.ewcDefending=pl[0];
+    } else { const pl=brPlaces(ev.stages[4]); ev.res.champ=pl[0]; ev.res.runner=pl[1]; ev.done=true; S.ewcDefending=pl[0];
+      recordHonor({ ev:'ewc', name:`${S.year} 电竞世界杯 EWC`, champ:pl[0], runner:pl[1], finalMatch:ev.stages[4].matches.find(m=>m.nid==='F') });
       addNews(`🏆 ${teamName(pl[0])} 夺得电竞世界杯（EWC）英雄联盟项目冠军！`);
       awardEventTraits('ewc', pl[0], []);
       intlPrize(pl,[1200,600,300,300,150,150,150,150]); }
@@ -2685,10 +2899,10 @@ EV.worlds = {
       const k=seNodes([pairs[0],pairs[1],pairs[4],pairs[5],pairs[2],pairs[3],pairs[6],pairs[7]],5,5);
       ev.stages.push(mkBR('淘汰赛（八强-决赛）',k.nodes,k.places));
     } else { const pl=brPlaces(ev.stages[2]); ev.res.champ=pl[0]; ev.res.runner=pl[1]; ev.done=true;
+      recordHonor({ ev:'worlds', name:`${S.year} 全球总决赛`, champ:pl[0], runner:pl[1], finalMatch:ev.stages[2].matches.find(m=>m.nid==='F') });
       addNews(`🏆🏆 ${teamName(pl[0])} 在纽约巴克莱中心捧起召唤师杯，成为${S.year}全球总决赛冠军！`);
       awardEventTraits('worlds', pl[0], []);
-      intlPrize(pl,[3000,1500,700,700,350,350,350,350]);
-      S.honors.push({year:S.year, worlds:pl[0], runner:pl[1]}); }
+      intlPrize(pl,[3000,1500,700,700,350,350,350,350]); }
   }
 };
 EV.window={ init(ev){ ev.done=false; }, next(){} };
@@ -2841,7 +3055,12 @@ function settlePlayerDevelopment(p){
   p.development={games:0,performance:0};
 }
 function splitEnd(split, order){
-  REGIONS.filter(r=>r!=='LPL').forEach(r=>regionRank(r,split));
+  REGIONS.filter(r=>r!=='LPL').forEach(r=>{
+    const rk = regionRank(r,split);
+    if(rk && rk[0]){
+      recordHonor({ ev:'league', region:r, split, name:`${S.year} ${r} ${SPLIT_CN[split]||split}`, champ:rk[0], runner:rk[1]||null });
+    }
+  });
   // 财务：修复优先级 Bug（9-14名正确拿到 300 + 40 = 340 万）
   const prizeTable = [500,300,200,150,100,100,80,80];
   order.forEach((k,i)=>{ const t=T(k); if(!t) return;

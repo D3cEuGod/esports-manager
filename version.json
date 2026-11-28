@@ -1,7 +1,7 @@
 {
-  "version": "2.1.20",
+  "version": "2.1.21",
   "date": "2026-11-28",
-  "notes": "选手卡新增 R/SR/SSR 稀有度边框与传奇动态金框，转会表整行打开资料卡，资料库显示各队战力，新增荣誉墙与选手荣誉栏",
+  "notes": "完整荣誉记录 S.honors、全赛事 FMVP 与单局 MVP 统计、动态国际赛赛区杀手标签（8/5 回滞与对阵 +1 能力），并合入 Supabase 云存档权限修复 SQL",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

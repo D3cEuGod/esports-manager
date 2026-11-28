@@ -25,6 +25,8 @@ npm run build:desktop   # 自动构建 dist/index.html 并编译独立客户端
 2. 在 Supabase Dashboard → **SQL Editor** 中运行本仓库的 [`supabase/schema.sql`](supabase/schema.sql) 创建带行级安全（RLS）的 `user_saves` 表。
 3. 在 Authentication → Providers → Email 中关闭 Confirm email（实现注册即登录），并将 Project URL 与 publishable/anon key 写入 `src/cloud.js` 的 `CLOUD_DEFAULT_CFG` 后重新构建。
 
+已有 user_saves 表的项目只需在 SQL Editor 运行 [权限迁移](supabase/migrations/20261128_user_saves_grants.sql)。
+
 ## 核心特性
 
 - **LoL 海克斯科技风格 BP**：固定左蓝右红、3+2 独立顶置 Ban 栏、Ban（警示猩红）与 Pick（海克斯鎏金青）强区分、Riot Data Dragon 原生英雄头像（离线自动降级海克斯徽章）、教练组建议、无畏征召锁定池与摇摆位实时互换。

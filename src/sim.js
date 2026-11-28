@@ -509,7 +509,10 @@ function createGame5(d, opts){
     const blue = d.blue===side;
     const lu = lineupMap(d[side]);
     const dp = side==='A' ? ev.a : ev.b;
-    const threats=draftThreats(d.picks[side==='A'?'B':'A']);
+    const oppSide = side==='A'?'B':'A';
+    const oppRegion = T(d[oppSide])?.region || null;
+    const sideCtx = oppRegion ? {...(d.ctx||{}), oppRegion} : d.ctx;
+    const threats=draftThreats(d.picks[oppSide]);
     G.team[side] = { side, blue, color: blue?'blue':'red', key:d[side], name:teamName(d[side]), dp,
       drakes:[], soul:null, baronT:0, elderT:0, heraldT:0, grubs:0, kills:0, towers:0, barons:0, gankT: 150 + G.random()*40, roamT: 300 + G.random()*120,
       macro:0, setup:{}, split: null, focus:null, comp: dp.comp, tags: dp.comp.tags, calmT:0,
@@ -517,7 +520,7 @@ function createGame5(d, opts){
       dayForm: randn(G.random)*FORM_SWING.game + ((d.ctx && d.ctx.sform && d.ctx.sform[side]) || 0) };
     ROLES.forEach(r=>{
       const p = lu[r], c = d.picks[side][r];
-      const sk = draftPlayerRating(p,r,d.ctx) + (c ? champFit(p,c,r)*DRAFT_FIT_WEIGHT : 0);
+      const sk = draftPlayerRating(p,r,sideCtx) + (c ? champFit(p,c,r)*DRAFT_FIT_WEIGHT : 0);
       const at={lane:attrOffset(p,'lane'),tf:attrOffset(p,'tf'),react:attrOffset(p,'react'),
         macro:attrOffset(p,'macro'),ment:attrOffset(p,'ment')};
       const laneEdge=.55*at.lane+.15*at.react, fightEdge=.55*at.tf+.15*at.react, skirmEdge=.70*at.react;

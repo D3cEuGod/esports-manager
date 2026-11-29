@@ -54,8 +54,8 @@ const r=run(`(()=>{
   out.budgets=Object.fromEntries(['BLG','AL','T1','GEN','G2'].map(k=>[k,T(k).budget]));
   // 冠军成长：同样条件下 1 冠的成长是无冠的 1.1 倍，结算后清零
   const mk=()=>{ const p={pid:'g-test',role:'MID',age:25,rating:76,pot:84}; openingAttrs(p); p.development={games:12,performance:6}; return p; };
-  const a=mk(), b=mk(); b.titleStacks=1; settlePlayerDevelopment(a); settlePlayerDevelopment(b);
-  out.growth={plain:a.ratingDelta, boosted:b.ratingDelta, reset:b.titleStacks};
+  const a=mk(), b=mk(), c=mk(); b.titleStacks=1; c.titleStacks=3; settlePlayerDevelopment(a); settlePlayerDevelopment(b); settlePlayerDevelopment(c);
+  out.growth={plain:a.ratingDelta, boosted:b.ratingDelta, triple:c.ratingDelta, reset:b.titleStacks};
   // 4. 衰退起点
   out.decline=[90,85,82,77,70].map(pot=>declineAge({pot}));
   return out;
@@ -63,11 +63,11 @@ const r=run(`(()=>{
 console.log(JSON.stringify(r,null,1));
 assert.ok(!r.fail, JSON.stringify(r));
 assert.equal(r.budgetBLG,5000); assert.ok(r.capAll,'cap at start');
-assert.deepEqual([r.custom.roster,r.custom.budget,r.custom.short,r.custom.inLpl],[0,4000,'XH',true]);
+assert.deepEqual([r.custom.roster,r.custom.budget,r.custom.short,r.custom.inLpl],[0,6000,'XH',true]);
 assert.ok(r.customFlow.blocked && r.customFlow.six && r.customFlow.capBlocked && r.customFlow.setup, JSON.stringify(r.customFlow));
 assert.equal(r.seasons,3); assert.ok(r.capEnd);
 assert.ok(r.superLog.some(Boolean),'superteam chase');
 assert.ok(r.titleChecked && r.titleChecked.titles>=1 && r.titleChecked.mul>1, JSON.stringify(r.titleChecked));
-assert.ok(r.growth.boosted>r.growth.plain*1.09 && r.growth.reset===0, JSON.stringify(r.growth));
+assert.ok(r.growth.boosted>r.growth.plain*1.09 && r.growth.reset===0 && r.growth.triple===r.growth.boosted, JSON.stringify(r.growth));
 assert.deepEqual(r.decline,[30,30,29,28,27]);
 console.log('PASS: economy, custom team, roster cap, superteams, title growth, decline.');

@@ -181,7 +181,7 @@ async function main(){
     const game=live.games[0];
     const results=live.phase==='result' && game.masteryChanges.length===5 && !!game.rid;
     const visible=document.querySelector('.match').innerText.includes('熟练度') &&
-      !!document.querySelector('.l14') && document.querySelectorAll('td.cs14').length===10;
+      !!document.querySelector('.l14') && document.querySelectorAll('td.dmgsh').length===10;
     ACT.autoSeries();
     const summary=it.m.gm.length>=2 && it.m.gm.every(g=>g.masteryChanges.length===5 && g.lane14) && !!UI.modal;
     ACT.closeModal(); ACT.view({v:'settings'}); ACT.setTab({t:'replays'});

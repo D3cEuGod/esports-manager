@@ -1,0 +1,70 @@
+# 经典模式 2013 开档名单。格式：简称|全称|中文名|档位|选手; 选手…
+# 选手：ID 位置 出生年(?未知) 当年能力 巅峰能力 [nat=国籍] [sub]
+# 能力为估算值；空位开档时由引擎补齐。
+@LPL
+WE|Team WE|WE|1|CaoMei TOP 1990 81 84; Clearlove JUG 1993 88 93; Misaya MID 1991 86 88; WeiXiao ADC 1992 87 90; Fzzf SUP 1993 79 82
+OMG|Oh My God|OMG|1|Gogoing TOP 1995 82 86; LoveLin JUG 1992 80 82; Cool MID 1993 85 88; San ADC 1993 82 84; Bigpomelo SUP 1993 78 80
+RYL|Royal Club|皇族|1|GoDlike TOP 1993 80 82; Lucky JUG ? 76 78; Wh1t3zZ MID 1994 79 82; Uzi ADC 1997 86 96; Tabe SUP 1992 80 82
+IG|Invictus Gaming|IG|1|PDD TOP 1991 82 84; illuSioN JUG ? 78 80; Zz1tai MID 1997 82 87; Kid ADC 1997 76 82; XiaoXiao SUP ? 77 78
+PE|Positive Energy|PE|2|Aluka JUG ? 74 76; JoJo MID ? 76 78; Ella ADC ? 74 76
+LM|Team LiveMore|LM|2|Ackerman TOP ? 74 76; Mor JUG ? 74 76; XiaoWeiXiao MID 1995 78 84; Vasilii ADC 1993 76 80; IgNar SUP 1993 72 82 nat=KR
+WOA|Wings of Aurora|WOA|3|ClouD MID ? 72 74
+WS|Wayi Spider|WS|3|
+@LSPL
+EDG|Edward Gaming|EDG|3|Aaron TOP 1992 72 74; U MID 1993 74 76; NaMei ADC 1994 76 84
+LGD|LGD Gaming|LGD|3|
+VG|Vici Gaming|VG|3|
+YG|Young Glory|YG|4|
+@LCK
+SKT|SK Telecom T1|SKT T1|1|Impact TOP 1995 87 90; bengi JUG 1993 86 89; Faker MID 1996 91 98; Piglet ADC 1995 87 89; PoohManDu SUP 1991 82 83
+SKTS|SK Telecom T1 S|SKT T1 S|2|MaRin TOP 1993 80 92; H0R0 JUG 1993 76 80; easyhoon MID 1993 81 86; Bang ADC 1996 78 93; Wolf SUP 1996 76 89
+CJB|CJ Entus Blaze|CJ Blaze|1|Flame TOP 1993 86 87; Helios JUG 1993 82 83; Ambition MID 1992 86 88; Space ADC 1993 81 83; Lustboy SUP 1993 81 82
+CJF|CJ Entus Frost|CJ Frost|2|Shy TOP 1993 83 85; CloudTemplar JUG 1990 81 82; Rapidstar MID 1991 79 80; Cpt_Jack ADC 1992 81 82; Madlife SUP 1993 85 86
+NJS|NaJin Black Sword|NaJin Sword|1|Expession TOP 1992 80 81; Watch JUG 1994 80 81; Nagne MID 1993 80 82; PraY ADC 1994 84 88; Cain SUP 1992 80 81
+NJW|NaJin White Shield|NaJin Shield|2|Save TOP 1993 78 80; NoFe JUG 1993 77 78; GBM MID 1993 78 84; Zefa ADC 1993 77 78; Gorilla SUP 1994 78 88
+KTB|KT Rolster Bullets|KT Bullets|1|inSec TOP 1995 82 84; KaKAO JUG 1993 83 86; Ryu MID 1994 84 86; Score ADC 1992 84 86; Mafa SUP 1993 80 82
+KTA|KT Rolster Arrows|KT Arrows|2|ssumday TOP 1996 76 86; Lee JUG 1995 75 78; Rookie MID 1997 78 93; Hachani ADC 1994 74 76; Ripple SUP 1993 74 77
+SSO|Samsung Ozone|三星白|1|Looper TOP 1994 84 87; DanDy JUG 1993 86 89; dade MID 1992 86 87; imp ADC 1996 86 90; Mata SUP 1994 87 90
+SSB|Samsung Blue|三星蓝|1|Acorn TOP 1990 80 82; Spirit JUG 1992 79 84; Deft ADC 1996 80 93; Heart SUP 1994 78 80
+XST|Xenics Storm|Xenics Storm|2|Ragan TOP 1992 77 78; Daydream JUG 1994 78 80; Coco MID 1996 78 86; Arrow ADC 1995 74 82; Comet SUP 1993 75 76
+JAS|Jin Air Green Wings Stealths|Jin Air Stealths|2|TrAce TOP 1993 77 79; Chaser JUG 1993 76 82; HooN MID 1993 77 78; Pilot ADC 1994 75 82; Chei SUP 1994 75 80
+JAF|Jin Air Green Wings Falcons|Jin Air Falcons|2|Miso TOP 1993 76 77; Reapered JUG 1992 78 79; Raven MID 1993 77 78; Roar ADC 1993 75 76; StarLast SUP 1993 75 76
+IM1|Incredible Miracle #1|IM 1|2|Smeb TOP 1995 74 92; Lilac JUG 1993 75 78; Frozen1 MID 1994 74 76; Paragon ADC 1994 74 76; GGyuAng SUP 1994 74 76
+IM2|Incredible Miracle #2|IM 2|3|Sylph TOP 1994 72 74; Swift JUG 1996 72 85; kurO MID 1994 75 86; Scarlett ADC 1994 72 74; BBuing SUP 1994 72 74
+CTU|Chunnam Techno University|CTU|3|Cheonju TOP 1993 70 72; Raccoon JUG 1994 70 72; mima MID 1994 70 72; Ggoggo ADC 1994 70 72; Ryuna SUP 1994 69 71
+@LEC
+FNC|Fnatic|Fnatic|1|sOAZ TOP 1989 78 80 nat=FR; Cyanide JUG ? 74 76 nat=FI; xPeke MID 1991 83 84 nat=ES; Puszu ADC ? 72 72 nat=EE; YellOwStaR SUP ? 77 82 nat=FR; nRated SUP ? 65 65 nat=DE sub
+GMB|Gambit Gaming|Gambit Gaming|1|Darien TOP ? 72 74 nat=RU; Diamondprox JUG ? 79 80 nat=RU; Alex_Ich MID ? 80 81 nat=RU; Genja ADC ? 74 75 nat=RU; Voidle SUP ? 68 68 nat=DE; Darker SUP ? 66 66 nat=RU sub
+EG|Evil Geniuses|Evil Geniuses|1|Wickd TOP ? 73 75; Snoopeh JUG ? 74 76; Froggen MID ? 80 83 nat=DK; Yellowpete ADC ? 71 71; Krepo SUP ? 72 72; Shacker MID ? 64 64 sub
+NIP|Ninjas in Pyjamas|Ninjas in Pyjamas|2|GodBro TOP ? 69 69 nat=DK; Svenskeren JUG 1996 72 84 nat=DK; Bjergsen MID 1996 78 90 nat=DK; TheTess ADC ? 69 69 nat=DK; Deficio SUP ? 68 68 nat=DK; extinkt TOP ? 62 62 nat=DK sub; Malunoo JUG ? 62 62 nat=DK sub
+SK|SK Gaming|SK Gaming|2|Kev1n TOP ? 72 72 nat=DE; hyrqBot JUG ? 70 70 nat=FR; ocelote MID ? 72 72 nat=ES; Candy_Panda ADC ? 72 72 nat=DE; Nyph SUP ? 73 73 nat=DE; Moopz MID ? 64 64 nat=FR sub; Noonia JUG ? 62 62 nat=DK sub
+ATN|ALTERNATE aTTaX|ALTERNATE aTTaX|3|Kerp TOP ? 68 70 nat=DE; Araneae JUG ? 68 70 nat=ES; ForellenLord MID ? 69 69 nat=DE; Creaton ADC ? 68 68 nat=PL; Jree SUP ? 68 68 nat=SE; Metalx SUP ? 60 60 nat=FR sub; WhiteKnight108 MID ? 60 60 nat=FI sub
+LD|Lemondogs|Lemondogs|2|Zorozero TOP ? 71 72 nat=DK; dexter1 JUG ? 70 72 nat=DE; Nukeduck MID ? 75 78 nat=NO; Tabzz ADC ? 73 75 nat=NL; Mithy SUP ? 75 78 nat=ES; wewillfailer SUP ? 62 62 nat=NL sub; MrRalleZ ADC ? 60 60 nat=DK sub
+MYM|MeetYourMakers|MeetYourMakers|3|Kubon TOP ? 66 66 nat=PL; Mokatte JUG ? 66 66 nat=PL; Czaru MID ? 67 67 nat=PL; Makler ADC ? 66 66 nat=PL; Libik SUP ? 65 65 nat=PL; Kikis TOP ? 60 60 nat=PL sub; Overpow MID ? 60 60 nat=PL sub
+@LCS
+TSM|Team SoloMid|Team SoloMid|1|Dyrus TOP 1991 79 80; TheOddOne JUG ? 72 72; Reginald MID ? 76 78; WildTurtle ADC 1994 75 78 nat=CA; Xpecial SUP ? 74 75
+CLG|Counter Logic Gaming|Counter Logic Gaming|1|Nien TOP ? 72 72; bigfatlp JUG ? 70 70; Link MID ? 75 77; Doublelift ADC 1993 82 86; Chauster SUP ? 72 72; HotshotGG TOP ? 70 72 sub; NydusHerMain SUP ? 62 62 sub
+C9|Cloud9|Cloud9|1|Balls TOP ? 75 76; Meteos JUG 1993 78 80; Hai MID 1989 77 80; Sneaky ADC 1994 76 80; LemonNation SUP ? 73 74; MegaZero SUP ? 62 62 sub
+DIG|Team Dignitas|Dignitas|2|Scarra TOP ? 74 76 nat=CA; Crumbz JUG ? 73 74; KiWiKiD MID ? 72 74; Imaqtpie ADC ? 77 79; Patoy SUP ? 69 70; Heartbeat SUP ? 66 66 nat=KR sub; Zamphira MID ? 62 62 nat=CA sub
+CRS|Team Curse|Curse|2|Voyboy TOP ? 76 78; Saintvicious JUG ? 74 75; Nyjacky MID ? 73 74; Cop ADC ? 73 74; Edward SUP ? 74 80 nat=UA; Rhux SUP ? 64 64 sub; Jaximus MID ? 62 62 sub; OneBadBrad JUG ? 62 62 sub
+VUL|Team Vulcun|Vulcun|2|Sycho_Sid TOP ? 71 72; Xmithie JUG ? 75 78; mandatorycloud MID ? 70 70; Zuna ADC ? 71 71; BloodWater SUP ? 71 72
+CST|Team Coast|Coast|3|ZionSpartan TOP ? 70 76; NintendudeX JUG ? 68 68; Shiphtur MID ? 70 70 nat=CA; DontMashMe ADC ? 68 68; Daydreamin SUP ? 66 66; Jintae MID ? 62 62 nat=KR sub
+VEL|Velocity eSports|Velocity|3|Cris TOP ? 66 66; NK_Inc JUG ? 66 66; frommaplestreet MID 1993 67 67 nat=CA; Slackoh ADC ? 65 65; Evaniskus SUP ? 66 66; Prolly MID ? 60 60 sub
+@CBLOL
+PNG|paiN Gaming|paiN|1|Kami MID ? 68 70; brTT ADC ? 64 72; Venon TOP ? 63 65
+CNB|CNB e-Sports Club|CNB|1|Leko TOP ? 65 66; Revolta JUG ? 66 66; Takeshi MID ? 65 66; esA ADC ? 63 64; Aloc SUP ? 62 63; manajj ADC ? 62 63 sub
+KEY|Keyd Team|Keyd|1|Mylon JUG ? 67 68; Haelz ADC ? 63 64
+KBM|KaBuM! e-Sports (ex-Nex Impetus)|KaBuM|1|LEP TOP ? 67 72; TinOwns MID ? 66 68; bit1 JUG ? 63 64; Digolera SUP ? 63 64; dans SUP ? 62 63 sub
+RMA|RMA|RMA|2|
+PLA|playArt|playArt|2|
+PPL|PeesPlay (pPlay)|pPlay|2|
+ACT|Action|Action|2|
+@LCP
+TPA|Taipei Assassins|TPA|1|Stanley TOP ? 78 79; Toyz MID ? 80 80 nat=HK; BeBe ADC ? 76 76; Sarsky JUG ? 72 72; Lilballz JUG ? 74 75 sub; DinTer SUP ? 70 70; Morning TOP ? 70 72
+AHQ|ahq e-Sports Club|ahq|1|Ziv TOP ? 74 75; Mountain JUG ? 72 72; Westdoor MID ? 72 72; An ADC ? 72 72; Albis SUP ? 72 74
+SGS|Singapore Sentinels|SGS|1|Benw TOP ? 68 68 nat=SG; DDan JUG ? 68 68 nat=SG; Chawy MID ? 68 68 nat=SG; Kryonics ADC ? 68 68 nat=SG; Harleluyar SUP ? 66 66 nat=SG
+SAJ|Saigon Jokers|SAJ|1|QTV TOP ? 66 66 nat=VN; Safety JUG ? 65 65 nat=VN; NIXWATER MID ? 66 66 nat=VN; Archie ADC ? 67 67 nat=VN; Junie SUP ? 65 65 nat=VN; Burning ADC ? 60 60 nat=VN sub
+BKT|Bangkok Titans|BKT|2|Roron TOP ? 58 58 nat=TH; NdD JUG ? 60 60 nat=TH; InTreso MID ? 60 60 nat=TH; Sek ADC ? 58 58 nat=TH; SKLz SUP ? 60 60 nat=TH
+KLH|KL Hunters|KLH|2|
+SF5|Saigon Fantastic Five|SF5|2|
+ME|Manila Eagles|ME|2|

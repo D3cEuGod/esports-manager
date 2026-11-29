@@ -1,7 +1,7 @@
 {
-  "version": "2.1.24",
+  "version": "2.2.1",
   "date": "2026-11-29",
-  "notes": "自建战队预算提高到 6000 万；冠军成长加成 ×1.1 不再叠加",
+  "notes": "结算改为伤害占比；冠军后新增 FMVP 庆祝页；常规赛、季后赛、淘汰赛与决赛都能直接模拟本场，并可一键快进到我的下一场",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

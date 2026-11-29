@@ -1466,3 +1466,7 @@ body.cb-lock{overflow:hidden}
 .w5-fight li.b b{color:#4aa3ff}.w5-fight li.r b{color:#ff5a6e}
 .w5-fight li i{font-style:normal;color:#c8c3b4}
 @media (max-width:640px){.w5-fight{max-width:62%;font-size:11px}}
+/* 经典模式：开档模式切换、降级提示 */
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.warn-card{border-color:#c8aa6e;background:linear-gradient(180deg,rgba(200,170,110,.12),rgba(200,170,110,.03))}
+.warn-card .btns{flex-wrap:wrap;gap:6px}

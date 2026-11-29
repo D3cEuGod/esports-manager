@@ -1,0 +1,163 @@
+{
+ "sourceNotes": "经典模式年度配置（2026-11-29 整理）。LPL 队伍数、升降级年代、国际赛事出现年份按真实历史；具体赛制细节（季后赛人数/BO 数、世界赛名额与直通数）按公开资料与记忆整理，部分为近似。外卡赛区未纳入，世界赛入围赛不足时由各赛区后续种子补位。其他赛区只模拟排名，队名在关键年份按真实变化更新。",
+ "years": {
+  "2013": {
+   "regionNames": {"LPL":"LPL","LCK":"OGN Champions","LEC":"EU LCS","LCS":"NA LCS","CBLOL":"CBLOL","LCP":"GPL","LSPL":"LSPL"},
+   "lpl": {"teams":8, "splits":2, "promo":1,
+     "s1": {"rounds":4, "bo":1, "playoffs":4, "ptype":"SE", "note":"原为双循环BO2，这里折算为四循环BO1。"},
+     "s2": {"rounds":4, "bo":1, "playoffs":4, "ptype":"SE", "note":"原为双循环BO2，这里折算为四循环BO1。"}},
+   "msi": null, "ewc": false,
+   "worlds": {"fmt":"groups", "loc":"美国 洛杉矶", "slots":{"LPL":2,"LCK":3,"LEC":3,"LCS":3,"LCP":2,"CBLOL":1}}
+  },
+  "2014": {
+   "lpl": {"teams":8, "splits":2, "promo":2,
+     "s1": {"rounds":4, "bo":1, "playoffs":4, "ptype":"SE", "note":"原为双循环BO2，这里折算为四循环BO1。"},
+     "s2": {"rounds":4, "bo":1, "playoffs":4, "ptype":"SE", "note":"原为双循环BO2，这里折算为四循环BO1。"}},
+   "lplExits": ["WOA","WS"],
+   "lplEntrants": [{"short":"EDG","name":"Edward Gaming","cn":"EDG"},{"short":"LGD","name":"LGD Gaming","cn":"LGD"},{"short":"VG","name":"Vici Gaming","cn":"VG"}],
+   "renames": {"RYL": {"short":"SHR","name":"Star Horn Royal Club","cn":"皇族"}},
+   "regions": {
+     "LEC": [{"short":"FNC"},{"short":"SK"},{"short":"ALL","name":"Alliance","from":"EG"},{"short":"ROC","name":"Team ROCCAT"},{"short":"GMB"},{"short":"SHC","name":"Supa Hot Crew"},{"short":"CW","name":"Copenhagen Wolves","from":"NIP"},{"short":"MIL","name":"Millenium"}],
+     "LCS": [{"short":"TSM"},{"short":"CLG"},{"short":"C9"},{"short":"DIG"},{"short":"CRS"},{"short":"EG","name":"Evil Geniuses NA","from":"VUL"},{"short":"CST"},{"short":"LMQ","name":"LMQ","from":"LM","anyRegion":true}]
+   },
+   "worlds": {"fmt":"groups", "loc":"中国台北 / 新加坡 / 釜山 / 首尔", "slots":{"LPL":3,"LCK":3,"LEC":3,"LCS":3,"LCP":2,"CBLOL":1}}
+  },
+  "2015": {
+   "regionNames": {"LCK":"LCK","LCP":"LMS"},
+   "lpl": {"teams":12, "splits":2, "promo":2,
+     "s1": {"rounds":2, "bo":1, "playoffs":8, "ptype":"SE", "note":"原为双循环BO2，这里折算为双循环BO1。"},
+     "s2": {"rounds":2, "bo":1, "playoffs":8, "ptype":"SE", "note":"原为双循环BO2，这里折算为双循环BO1。"}},
+   "lplEntrants": [{"short":"SS","name":"Snake eSports","cn":"Snake"},{"short":"QG","name":"Qiao Gu Reapers","cn":"QG"},{"short":"M3","name":"Masters3","cn":"M3"},{"short":"KNG","name":"Team King","cn":"KING"}],
+   "renames": {"SHR": {"short":"RNG","name":"Royal Never Give Up","cn":"RNG"}},
+   "regions": {
+     "LCK": [{"short":"SKT","name":"SK Telecom T1"},{"short":"KT","name":"KT Rolster","from":"KTB"},{"short":"SSG","name":"Samsung Galaxy","from":"SSO"},{"short":"CJ","name":"CJ Entus","from":"CJB"},{"short":"NJE","name":"NaJin e-mFire","from":"NJS"},{"short":"JAG","name":"Jin Air Green Wings","from":"JAS"},{"short":"IM","name":"Incredible Miracle","from":"IM1"},{"short":"GET","name":"GE Tigers"},{"short":"SBS","name":"SBENU Sonicboom"},{"short":"RA","name":"Rebels Anarchy"}],
+     "LEC": [{"short":"FNC"},{"short":"H2K","name":"H2K-Gaming"},{"short":"OG","name":"Origen"},{"short":"UOL","name":"Unicorns of Love"},{"short":"GIA","name":"Giants Gaming"},{"short":"SK"},{"short":"ROC"},{"short":"GMB"},{"short":"ELE","name":"Elements","from":"ALL"},{"short":"CW"}],
+     "LCS": [{"short":"TSM"},{"short":"C9"},{"short":"CLG"},{"short":"TL","name":"Team Liquid","from":"CRS"},{"short":"TIP","name":"Team Impulse","from":"LMQ"},{"short":"GV","name":"Gravity"},{"short":"DIG"},{"short":"T8","name":"Team 8"},{"short":"WFX","name":"Winterfox"},{"short":"TDK","name":"Team Dragon Knights"}],
+     "CBLOL": [{"short":"PNG"},{"short":"KBM"},{"short":"CNB"},{"short":"KEY","name":"Keyd Stars"},{"short":"ITZ","name":"INTZ e-Sports"},{"short":"BG","name":"Big Gods"},{"short":"RMA"},{"short":"PLA"}],
+     "LCP": [{"short":"AHQ"},{"short":"FW","name":"Flash Wolves"},{"short":"HKE","name":"Hong Kong Esports"},{"short":"TPA"},{"short":"MSE","name":"Midnight Sun e-Sports"},{"short":"MCX","name":"Machi e-Sports"},{"short":"XG","name":"Xavier Esports"},{"short":"ASN","name":"Taipei Snipers"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"美国 塔拉哈西"},
+   "worlds": {"fmt":"groups", "loc":"欧洲（巴黎/伦敦/布鲁塞尔/柏林）", "slots":{"LPL":3,"LCK":3,"LEC":3,"LCS":3,"LCP":3,"CBLOL":1}}
+  },
+  "2016": {
+   "lpl": {"teams":12, "splits":2, "promo":2,
+     "s1": {"rounds":2, "bo":3, "playoffs":8, "ptype":"SE"},
+     "s2": {"rounds":2, "bo":3, "playoffs":8, "ptype":"SE"}},
+   "renames": {"QG": {"short":"NB","name":"Newbee","cn":"Newbee"}},
+   "regions": {
+     "LCK": [{"short":"SKT"},{"short":"ROX","name":"ROX Tigers","from":"GET"},{"short":"KT"},{"short":"SSG"},{"short":"CJ"},{"short":"JAG"},{"short":"AFS","name":"Afreeca Freecs","from":"RA"},{"short":"LZ","name":"Longzhu Gaming","from":"IM"},{"short":"KDM","name":"Kongdoo Monster","from":"SBS"},{"short":"EEW","name":"ESC Ever"}],
+     "LEC": [{"short":"G2","name":"G2 Esports"},{"short":"H2K"},{"short":"OG"},{"short":"FNC"},{"short":"VIT","name":"Team Vitality"},{"short":"UOL"},{"short":"SPY","name":"Splyce"},{"short":"GIA"},{"short":"ROC"},{"short":"S04","name":"FC Schalke 04"}],
+     "LCS": [{"short":"TSM"},{"short":"C9"},{"short":"CLG"},{"short":"TL"},{"short":"IMT","name":"Immortals"},{"short":"NRG","name":"NRG Esports"},{"short":"REN","name":"Renegades"},{"short":"FOX","name":"Echo Fox"},{"short":"APX","name":"Team Apex","from":"TDK"},{"short":"NV","name":"Team EnVyUs","from":"T8"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"中国 上海"},
+   "worlds": {"fmt":"groups", "loc":"美国（旧金山/芝加哥/纽约/洛杉矶）", "slots":{"LPL":3,"LCK":3,"LEC":3,"LCS":3,"LCP":3,"CBLOL":1}}
+  },
+  "2017": {
+   "lpl": {"teams":12, "splits":2, "promo":2,
+     "s1": {"groups":2, "groupNames":["东部赛区","西部赛区"], "rounds":2, "bo":3, "playoffs":8, "ptype":"SE", "note":"东西部分组，按组内名次交错排季后赛种子。"},
+     "s2": {"groups":2, "groupNames":["东部赛区","西部赛区"], "rounds":2, "bo":3, "playoffs":8, "ptype":"SE", "note":"东西部分组；本年是最后一年升降级，2018 年联盟化。"}},
+   "renames": {"NB": {"short":"JDG","name":"JD Gaming","cn":"京东"}, "M3": {"short":"TOP","name":"Topsports Gaming","cn":"TOP"}},
+   "regions": {
+     "LCK": [{"short":"SKT"},{"short":"KT"},{"short":"SSG"},{"short":"LZ"},{"short":"ROX"},{"short":"AFS"},{"short":"MVP","name":"MVP"},{"short":"JAG"},{"short":"CJ"},{"short":"BBQ","name":"bbq Olivers","from":"EEW"}],
+     "LEC": [{"short":"G2"},{"short":"MSF","name":"Misfits Gaming","from":"OG"},{"short":"FNC"},{"short":"UOL"},{"short":"H2K"},{"short":"ROC"},{"short":"VIT"},{"short":"GIA"},{"short":"SPY"},{"short":"S04"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"巴西 里约热内卢"},
+   "worlds": {"fmt":"playin", "loc":"中国（武汉/广州/上海/北京）", "slots":{"LPL":3,"LCK":3,"LEC":3,"LCS":3,"LCP":3,"CBLOL":1}, "direct":{"LPL":2,"LCK":3,"LEC":2,"LCS":2,"LCP":2,"CBLOL":0}}
+  },
+  "2018": {
+   "regionNames": {"LSPL":"LDL"},
+   "lpl": {"teams":14, "splits":2, "promo":0,
+     "s1": {"groups":2, "groupNames":["东部赛区","西部赛区"], "rounds":2, "bo":3, "playoffs":8, "ptype":"SE", "note":"联盟化元年，取消升降级。"},
+     "s2": {"groups":2, "groupNames":["东部赛区","西部赛区"], "rounds":2, "bo":3, "playoffs":8, "ptype":"SE"}},
+   "renames": {"SS": {"short":"SN","name":"Suning Gaming","cn":"苏宁"}},
+   "lplEntrants": [{"short":"BLG","name":"Bilibili Gaming","cn":"哔哩哔哩"},{"short":"RW","name":"Rogue Warriors","cn":"RW侠"},{"short":"FPX","name":"FunPlus Phoenix","cn":"FPX"},{"short":"LNG","name":"LNG Esports","cn":"LNG"}],
+   "regions": {
+     "LCK": [{"short":"SKT"},{"short":"KT"},{"short":"AFS"},{"short":"GEN","name":"Gen.G","from":"SSG"},{"short":"KZ","name":"Kingzone DragonX","from":"LZ"},{"short":"HLE","name":"Hanwha Life Esports","from":"ROX"},{"short":"JAG"},{"short":"BBQ"},{"short":"MVP"},{"short":"GRF","name":"Griffin","from":"CJ"}],
+     "LCS": [{"short":"TSM"},{"short":"C9"},{"short":"CLG"},{"short":"TL"},{"short":"100","name":"100 Thieves"},{"short":"OPT","name":"OpTic Gaming","from":"IMT"},{"short":"FOX"},{"short":"FLY","name":"FlyQuest","from":"NV"},{"short":"GGS","name":"Golden Guardians","from":"REN"},{"short":"CG","name":"Clutch Gaming","from":"NRG"}],
+     "CBLOL": [{"short":"KBM"},{"short":"FLA","name":"Flamengo eSports"},{"short":"PRG","name":"ProGaming Esports"},{"short":"CNB"},{"short":"KEY","name":"Vivo Keyd"},{"short":"ITZ"},{"short":"RED","name":"RED Canids"},{"short":"PNG"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"德国 柏林 / 法国 巴黎"},
+   "worlds": {"fmt":"playin", "loc":"韩国（首尔/釜山/光州/仁川）", "slots":{"LPL":3,"LCK":3,"LEC":3,"LCS":3,"LCP":3,"CBLOL":1}, "direct":{"LPL":2,"LCK":3,"LEC":2,"LCS":2,"LCP":2,"CBLOL":0}}
+  },
+  "2019": {
+   "regionNames": {"LEC":"LEC","LCS":"LCS"},
+   "lpl": {"teams":16, "splits":2,
+     "s1": {"rounds":1, "bo":3, "playoffs":8, "ptype":"SE"},
+     "s2": {"rounds":1, "bo":3, "playoffs":8, "ptype":"SE"}},
+   "renames": {"TOP": {"short":"TES","name":"Top Esports","cn":"滔搏"}},
+   "lplEntrants": [{"short":"V5","name":"Victory Five","cn":"V5"},{"short":"DMO","name":"Dominus Esports","cn":"DMO"}],
+   "regions": {
+     "LCK": [{"short":"SKT"},{"short":"KT"},{"short":"AFS"},{"short":"GEN"},{"short":"DWG","name":"DAMWON Gaming"},{"short":"SB","name":"SANDBOX Gaming","from":"BBQ"},{"short":"GRF"},{"short":"HLE"},{"short":"JAG"},{"short":"KZ"}],
+     "LEC": [{"short":"G2"},{"short":"FNC"},{"short":"OG"},{"short":"RGE","name":"Rogue"},{"short":"SPY"},{"short":"SK"},{"short":"XL","name":"Excel Esports"},{"short":"VIT"},{"short":"S04"},{"short":"MSF"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"越南 河内 / 中国台北"},
+   "worlds": {"fmt":"playin", "loc":"欧洲（柏林/马德里/巴黎）", "slots":{"LPL":3,"LCK":3,"LEC":3,"LCS":3,"LCP":3,"CBLOL":1}, "direct":{"LPL":2,"LCK":3,"LEC":2,"LCS":2,"LCP":2,"CBLOL":0}}
+  },
+  "2020": {
+   "regionNames": {"LCP":"PCS"},
+   "lpl": {"teams":17, "splits":2,
+     "s1": {"rounds":1, "bo":3, "playoffs":8, "ptype":"SE"},
+     "s2": {"rounds":1, "bo":3, "playoffs":8, "ptype":"SE"}},
+   "renames": {"SKT": {"short":"T1","name":"T1"}},
+   "lplEntrants": [{"short":"ES","name":"eStar Gaming","cn":"eStar"}],
+   "regions": {
+     "LCK": [{"short":"T1"},{"short":"DRX","name":"DRX","from":"KZ"},{"short":"DWG"},{"short":"GEN"},{"short":"AF","name":"Afreeca Freecs","from":"AFS"},{"short":"KT"},{"short":"SB"},{"short":"HLE"},{"short":"DYN","name":"Team Dynamics"},{"short":"SP","name":"SeolHaeOne Prince"}],
+     "LCS": [{"short":"TSM"},{"short":"C9"},{"short":"CLG"},{"short":"TL"},{"short":"100"},{"short":"IMT","name":"Immortals","from":"OPT"},{"short":"EG","name":"Evil Geniuses","from":"FOX"},{"short":"FLY"},{"short":"GGS"},{"short":"DIG","name":"Dignitas","from":"CG"}],
+     "LCP": [{"short":"PSG","name":"PSG Talon"},{"short":"MCX"},{"short":"AHQ"},{"short":"JT","name":"J Team"},{"short":"HKA","name":"Hong Kong Attitude","from":"HKE"},{"short":"BYG","name":"Berjaya Dragons"},{"short":"LGC","name":"Liyab Esports"},{"short":"FW"}]
+   },
+   "msi": {"name":"MSC", "fmt":"msc", "loc":"中国 上海（线上）"},
+   "worlds": {"fmt":"playin", "loc":"中国 上海", "slots":{"LPL":4,"LCK":4,"LEC":4,"LCS":3,"LCP":2,"CBLOL":1}, "direct":{"LPL":3,"LCK":3,"LEC":3,"LCS":2,"LCP":1,"CBLOL":0}}
+  },
+  "2021": {
+   "lpl": {"teams":17, "splits":2,
+     "s1": {"rounds":1, "bo":3, "playoffs":10, "ptype":"SE"},
+     "s2": {"rounds":1, "bo":3, "playoffs":10, "ptype":"SE"}},
+   "renames": {"DMO": {"short":"TT","name":"ThunderTalk Gaming","cn":"TT"}, "ES": {"short":"UP","name":"Ultra Prime","cn":"UP"}, "VG": {"short":"RA","name":"Rare Atom","cn":"RA"}},
+   "regions": {
+     "LCK": [{"short":"T1"},{"short":"DK","name":"DWG KIA","from":"DWG"},{"short":"GEN"},{"short":"HLE"},{"short":"AF"},{"short":"KT"},{"short":"LSB","name":"Liiv SANDBOX","from":"SB"},{"short":"NS","name":"Nongshim RedForce","from":"DYN"},{"short":"BRO","name":"Fredit BRION","from":"SP"},{"short":"DRX"}],
+     "LEC": [{"short":"G2"},{"short":"FNC"},{"short":"MAD","name":"MAD Lions","from":"OG"},{"short":"RGE"},{"short":"SK"},{"short":"XL"},{"short":"VIT"},{"short":"S04"},{"short":"AST","name":"Astralis","from":"MSF"},{"short":"MSF","name":"Misfits Gaming","from":"SPY"}],
+     "CBLOL": [{"short":"LLL","name":"Liberty"},{"short":"FUR","name":"FURIA Esports"},{"short":"KBM"},{"short":"LOS","name":"LOUD"},{"short":"PNG"},{"short":"RED"},{"short":"FLA"},{"short":"ITZ"},{"short":"RNS","name":"Rensga Esports"},{"short":"KEY"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"冰岛 雷克雅未克"},
+   "worlds": {"fmt":"playin", "loc":"冰岛 雷克雅未克", "slots":{"LPL":4,"LCK":4,"LEC":3,"LCS":3,"LCP":2,"CBLOL":1}, "direct":{"LPL":3,"LCK":3,"LEC":2,"LCS":2,"LCP":1,"CBLOL":0}}
+  },
+  "2022": {
+   "renames": {"SN": {"short":"WBG","name":"Weibo Gaming","cn":"微博"}},
+   "regions": {
+     "LEC": [{"short":"G2"},{"short":"FNC"},{"short":"MAD"},{"short":"RGE"},{"short":"SK"},{"short":"XL"},{"short":"VIT"},{"short":"BDS","name":"Team BDS","from":"S04"},{"short":"AST"},{"short":"MSF"}]
+   },
+   "msi": {"name":"MSI", "fmt":"rr", "loc":"韩国 釜山"},
+   "worlds": {"fmt":"playin", "loc":"美国（墨西哥城/纽约/亚特兰大/旧金山）", "slots":{"LPL":4,"LCK":4,"LEC":3,"LCS":3,"LCP":2,"CBLOL":1}, "direct":{"LPL":3,"LCK":3,"LEC":2,"LCS":2,"LCP":1,"CBLOL":0}}
+  },
+  "2023": {
+   "renames": {"V5": {"short":"NIP","name":"Ninjas in Pyjamas","cn":"NIP"}, "RW": {"short":"AL","name":"Anyone's Legend","cn":"AL"}, "AF": {"short":"KDF","name":"Kwangdong Freecs"}},
+   "regions": {
+     "LCS": [{"short":"TSM"},{"short":"C9"},{"short":"TL"},{"short":"100"},{"short":"IMT"},{"short":"EG"},{"short":"FLY"},{"short":"GGS"},{"short":"DIG"},{"short":"NRG","name":"NRG","from":"CLG"}]
+   },
+   "msi": {"name":"MSI", "fmt":"de8", "loc":"英国 伦敦"},
+   "worlds": {"fmt":"swiss", "loc":"韩国（首尔/釜山）", "slots":{"LPL":4,"LCK":4,"LEC":4,"LCS":3,"LCP":2,"CBLOL":1}, "direct":{"LPL":4,"LCK":4,"LEC":2,"LCS":2,"LCP":0,"CBLOL":0}}
+  },
+  "2024": {
+   "ewc": true,
+   "renames": {"LSB": {"short":"FOX","name":"FearX"}},
+   "regions": {
+     "LCS": [{"short":"TL"},{"short":"C9"},{"short":"FLY"},{"short":"100"},{"short":"DIG"},{"short":"IMT"},{"short":"NRG"},{"short":"SR","name":"Shopify Rebellion","from":"GGS"}]
+   },
+   "msi": {"name":"MSI", "fmt":"de8", "loc":"中国 成都"},
+   "worlds": {"fmt":"swiss", "loc":"欧洲（柏林/巴黎/伦敦）", "slots":{"LPL":4,"LCK":4,"LEC":3,"LCS":3,"LCP":2,"CBLOL":1}, "direct":{"LPL":4,"LCK":4,"LEC":3,"LCS":2,"LCP":1,"CBLOL":0}}
+  },
+  "2025": {
+   "regionNames": {"LCP":"LCP"},
+   "lpl": {"teams":16, "splits":3,
+     "s1": {"groups":4, "rounds":1, "bo":3, "playoffs":8, "ptype":"DE", "note":"16 队分 4 组单循环，季后赛 8 队双败。"},
+     "s2": {"rounds":1, "bo":3, "playoffs":8, "ptype":"DE"},
+     "s3": {"rounds":1, "bo":3, "playoffs":8, "ptype":"DE"}},
+   "lplExits": ["RA"],
+   "renames": {"FOX": {"short":"BFX","name":"BNK FEARX"}, "KDF": {"short":"DNS","name":"DN SOOPers"}}
+  },
+  "2026": {
+   "lpl": {"teams":14},
+   "lplExits": ["FPX","RNG"]
+  }
+ }
+}

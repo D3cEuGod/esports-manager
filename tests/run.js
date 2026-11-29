@@ -721,7 +721,7 @@ section('AI BP：对位预判与能力权重');
     const denied={...d,locked:['Poppy']}, eligible=aiChoose(denied,{lookahead:true});
     const opening=newDraft('TES','BLG','A',[]);
     opening.step=6;
-    opening.bans={A:['Aurora','Pyke','Xin Zhao'],B:['Miss Fortune','Nidalee','Viego']};
+    opening.bans={A:['Aurora','Pyke','Xin Zhao'],B:['Miss Fortune','Nidalee','Jax']};  // 禁掉贾克斯：对线克制表里他硬克薇恩，否则本例不再有“可利用的回应”差异
     const immediate=aiDraftCandidates(opening,1,false)[0];
     const planned=aiChoose(opening,{lookahead:true});
     const afterReply=c=>{

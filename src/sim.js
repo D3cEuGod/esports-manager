@@ -480,7 +480,8 @@ const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   const t=i*SIM5.DT;
   return Math.exp(SIM5.LV*Math.min(18,1+t/110)+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
 });
-const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0);
+// c.mu：对线克制表带来的对线期加成（每档 1.5 分，只在对线期生效）
+const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0)+(c.mu||0);
 const skFight = (c, late) => c.sk+(late?1.75:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
 const skSkirm = c => c.sk+.70*(c.at?.react||0);
 const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
@@ -571,6 +572,10 @@ function createGame5(d, opts){
     tm.siegeNeed=clamp(1.02-tm.macro*.006,0.97,1.09);
   }
   G.rosters={A:G.champs.slice(0,5),B:G.champs.slice(5)};
+  for(const c of G.champs){
+    const foe=G.champs.find(x=>x.side!==c.side && x.role===c.role);
+    c.mu=foe ? 1.5*laneCounter(c.role, c.c, foe.c)[0] : 0;
+  }
   G.avgSk = {A: G.champs.filter(c=>c.side==='A').reduce((s,c)=>s+c.sk,0)/5, B: G.champs.filter(c=>c.side==='B').reduce((s,c)=>s+c.sk,0)/5};
   if(G.rec){ G.champs.forEach(c=>c.items.forEach(id=>G.evs.push([0,'B',c.i,id]))); recFrame5(G); recStats5(G); }
   return G;

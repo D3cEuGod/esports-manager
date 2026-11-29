@@ -1566,6 +1566,15 @@ function counterVictims(key, enemy){
   return (hit.length ? hit.slice(0,3) : rows.slice(0,2)).map(x=>CH[x.c].cn);
 }
 
+// 对线克制表查询：返回 [带符号强度, 原因]，正数表示 a 克制 b。
+const LANE_COUNTER_MAP = (()=>{
+  const m = {};
+  for(const [role, rows] of Object.entries(window.LANE_COUNTERS||{}))
+    for(const [a,b,t,why] of rows){ m[role+'|'+a+'|'+b] = [t, why]; m[role+'|'+b+'|'+a] = [-t, why]; }
+  return m;
+})();
+function laneCounter(role, a, b){ return (a && b && LANE_COUNTER_MAP[role+'|'+a+'|'+b]) || [0, '']; }
+const LANE_COUNTER_W = {TOP:0.22, JUG:0.15, MID:0.22, ADC:0.15, SUP:0.15};
 // 后期单带强度（0–1）：20 分钟前不起作用，25 分钟后满额。
 function champSplitPower(c, minute){
   const v = (window.CHAMP_TACTICS[c]?.split || 0) / 3;
@@ -1617,6 +1626,14 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
   const dive = Math.max(0, threats.engage-2)*0.5;
   const exposed = dive / (1+0.45*peel);
   fight -= 0.34 * vulnerable * exposed;
+  // 对线克制表
+  for(const role of ROLES){
+    const [t, why] = laneCounter(role, picks[role], enemy[role]);
+    if(!t) continue;
+    lane += LANE_COUNTER_W[role] * t;
+    if(notes && t>=2) notes.push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 克制 ${CH[enemy[role]].cn}：${why}`);
+    if((risks||notes) && t<=-2) (risks||notes).push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 被 ${CH[enemy[role]].cn} 克制`);
+  }
   if((risks||notes) && vulnerable*exposed>=1.4) {
     // 点名真正缺自保的后排，避免误以为同队有位移的英雄（如伊泽瑞尔）被判缺位移
     const who = immobile.sort((a,b)=>window.CHAMP_TACTICS[a].escape-window.CHAMP_TACTICS[b].escape)
@@ -2334,8 +2351,11 @@ function draftPickReasons(before, after, side, champ, role){
   if(!CH[champ].roles.includes(role)) cons.push(`非本位英雄（打${ROLE_CN[role]}）`);
   const foe=before.picks[opp][role];
   if(foe && CH[foe]){
+    const [mu, why]=laneCounter(role, champ, foe);
     const edge=laneTacticEdge(champ,foe)-laneTacticEdge(foe,champ);
-    if(edge>=0.2) pros.push(`对位${CH[foe].cn}占优`);
+    if(mu>0) pros.push(`克制${CH[foe].cn}：${why}`);
+    else if(mu<0) cons.push(`被${CH[foe].cn}克制：${why}`);
+    else if(edge>=0.2) pros.push(`对位${CH[foe].cn}占优`);
     else if(edge<=-0.2) cons.push(`对位被${CH[foe].cn}压制`);
   }
   const n0=draftNotesSplit(draftPower(before,side)), n1=draftNotesSplit(draftPower(after,side));

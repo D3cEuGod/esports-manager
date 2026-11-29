@@ -107,7 +107,7 @@ window.CHAMPS = [
  ["Samira","莎弥拉",["ADC"],["engage","early"],"AD"],
  ["Vayne","薇恩",["ADC","TOP"],["scale","pick"],"AD"],
  ["Twitch","老鼠",["ADC"],["scale","pick"],"AD"],
- ["Nilah","尼菈",["ADC"],["engage","scale"],"AD"],
+ ["Nilah","尼菈",["ADC"],["scale"],"AD"],
  // ---- 辅助 ----
  ["Rakan","洛",["SUP"],["engage","protect"],"AP"],
  ["Alistar","牛头",["SUP"],["engage","protect"],"AP"],
@@ -236,7 +236,7 @@ window.CHAMP_TACTICS = Object.fromEntries([
  ['Caitlyn',0,1,0,2,1,2], ['Ziggs',0,1,2,1,0,2], ['Smolder',0,2,1,2,0,2],
  ['Draven',0,1,0,2,1,1], ["Kog'Maw",0,0,1,2,0,2], ['Miss Fortune',0,1,0,1,1,2],
  ['Yunara',0,2,1,2,0,1], ['Senna',0,1,0,2,1,2], ['Samira',2,1,0,2,0,0],
- ['Vayne',0,2,0,2,1,1], ['Twitch',0,1,0,2,0,2], ['Nilah',2,2,0,2,2,0],
+ ['Vayne',0,2,0,2,1,1], ['Twitch',0,1,0,2,0,2], ['Nilah',2,2,0,2,1,0],
  // ---- 辅助 ----
  ['Rakan',2,2,2,0,2,1], ['Alistar',2,1,2,1,2,0], ['Nautilus',1,1,2,1,2,1],
  ['Rell',2,1,2,1,2,0], ['Leona',1,0,2,1,2,1], ['Braum',0,2,2,2,1,1],

@@ -474,7 +474,7 @@ const SCUTTLE_POINTS = [[415,380],[585,620]];
 const SCUTTLE_START = 175;
 const DRAKES = [['infernal','炼狱亚龙'],['ocean','海洋亚龙'],['mountain','山脉亚龙'],['cloud','云端亚龙'],['hextech','海克斯科技亚龙'],['chemtech','化学科技亚龙']];
 const BRW = [10,10,12,12,14,16,20,25,28,32.5,35,37.5,40,42.5,45,47.5,50,52.5];
-const SIM5 = { TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.60, LV:0.065, SPD:27, ENC:80, DT:3 };
+const SIM5 = { TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.56, LV:0.065, SPD:27, ENC:80, DT:3 };
 // 推塔强度的参考曲线只取决于时间，所有对局共用。
 const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   const t=i*SIM5.DT;
@@ -1082,7 +1082,7 @@ function plan5(G, side){
 
   // ===== 中后期：抱团、拿资源、分推、推进 =====
   const late = t >= 1500;
-  // 分推手：带 split 标签的上/中单，否则无
+  // 分推手：带 split 标签的上/中单，否则无（保留给敌方抓单判断）
   if(tm.split===null){
     let sp=null;
     for(const c of mine){
@@ -1091,6 +1091,34 @@ function plan5(G, side){
     tm.split = sp ? sp.i : -1;
   }
   const splitter = tm.split>=0 ? G.champs[tm.split] : null;
+  // 基地告急：敌方 3 人以上压到我方高地塔（三塔/水晶/门牙）下，所有人回防，不再有人单带。
+  let baseThreat=null;
+  for(const tw of G.towers){
+    if(tw.side!==tm.color || !tw.alive || tw.tier<3) continue;
+    const n=enemyAt([tw.x,tw.y],230);
+    if(n>=3 && (!baseThreat || tw.tier>baseThreat.tw.tier || n>baseThreat.n)) baseThreat={tw,n,lane:tw.lane||'mid'};
+  }
+  // 阵型：1-4（一人带线，四人抱团）或 1-3-1（两条边路各一人，中路三人）。每 60 秒重新评估一次。
+  if(!tm.form || t>=tm.form.until){
+    const splitCap=c=>(c.tags.has('split')?2:0)+(c.role==='TOP'?1:c.role==='MID'?0.6:0)+(c.combat.escape>0.4?0.5:0)+(c.combat.sustained>0.6?0.4:0);
+    const cand=mine.filter(c=>c.role!=='SUP' && c.role!=='JUG' && splitCap(c)>=1.0).sort((a,b)=>splitCap(b)-splitCap(a)+(skSkirm(b)-skSkirm(a))*0.02);
+    const enEngage=G.team[en].tags.engage||0;
+    let kind='group', who=[];
+    if(t>=1080 && cand.length>=2 && splitCap(cand[0])>=2 && splitCap(cand[1])>=1.0 && enEngage<=3 && G.random()<0.55+tm.macro*0.01){ kind='131'; who=cand.slice(0,2).map(c=>c.i); }
+    else if(t>=1080 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
+    const prevKind=tm.form?.kind, prevWho=tm.form?.who?.join();
+    tm.form={kind, who, until:t+60};
+    if(kind!=='group' && (kind!==prevKind || who.join()!==prevWho) && !G.quiet){
+      const names=who.map(i=>cname(G.champs[i]));
+      feed(G, side, '运营', kind==='131' ? `${tm.name} 摆出 1-3-1：${names[0]} 上路、${names[1]} 下路带线，其余三人中路施压。` :
+        `${tm.name} 转入 1-4 分推：${names[0]} 单带边路，其余四人抱团。`);
+    }
+  }
+  const sideFor=(c, k)=>{
+    if(tm.form.kind==='131') return k===0 ? 'top' : 'bot';
+    const groupLane=focus && focus.pt ? (focus.pt[1] < 500 ? 'top' : 'bot') : siege;
+    return groupLane==='top' ? 'bot' : groupLane==='bot' ? 'top' : (c.role==='ADC' ? 'bot' : 'top');
+  };
   // 资源目标
   let focus = null;
   const objOK = (key, pt, need) => {
@@ -1153,13 +1181,16 @@ function plan5(G, side){
     const front=opposite && (blue?G.front[opposite]:1-G.front[opposite]);
     if(front>clamp(0.44-tm.macro*0.005,0.39,0.49) && myAlive>=3 && R>0.72) siege=opposite;
   }
+  if(baseThreat && (!focus || focus.k!=='go')){ focus={k:'defend', lane:baseThreat.lane}; siege=null; }
+  const allowSplit = !baseThreat && t < 2400 && (!focus || (focus.k!=='defend' && focus.o!=='baron' && focus.o!=='elder' && focus.o!=='nexus') || greed>0.14) &&
+    (G.bountySide!==side || R>0.94) && myAlive>=4;
   const grouped = [];
   for(const c of mine){
     if(c.task.k==='gank' && t <= c.task.until) continue;
-    if(splitter && c===splitter && (!focus || focus.o!=='baron' && focus.o!=='elder' || greed>0.14) && t < 2400 &&
-        (G.bountySide!==side || R>0.94)){
-      const sideLane = focus && focus.pt && focus.pt[1] < 500 ? 'bot' : 'top';
-      setTask(c, {k:'split', lane: c.role==='TOP' ? (focus&&focus.o==='baron'?'bot':'top') : sideLane});
+    const k=tm.form.who.indexOf(c.i);
+    // 带线的人：敌方集结压过来、自己残血或敌方压过河道时不会孤军深入（由 tickChamp 的后撤判断兜底）
+    if(allowSplit && k>=0 && c.alive && c.hp>0.45){
+      setTask(c, {k:'split', lane: sideFor(c,k)});
       continue;
     }
     grouped.push(c);
@@ -1168,6 +1199,10 @@ function plan5(G, side){
   else if(focus && focus.k==='go') grouped.forEach(c=>setTask(c, {k:'go', x:focus.pt[0]+(G.random()-0.5)*40, y:focus.pt[1]+(G.random()-0.5)*40}));
   else if(focus && focus.k==='defend') grouped.forEach(c=>setTask(c, {k:'defend', lane:focus.lane}));
   else if(siege) grouped.forEach(c=>setTask(c, {k:'push', lane:siege}));
+  else if(tm.form.kind==='131' && allowSplit && grouped.length>=3){
+    // 1-3-1：中路三人卡线施压，打野在中路附近野区游走
+    grouped.forEach(c=>setTask(c, c.role==='JUG' && G.random()<0.5 ? {k:'jungle'} : {k:R>=0.95?'push':'lane', lane:'mid'}));
+  }
   else {
     // 均势或落后：分线发育，打野刷野；中期 ADC/辅助常常转中路
     for(const c of grouped){
@@ -1425,6 +1460,13 @@ function localFightBonus(own, enemy, kind, river){
 }
 // 团战/抓人结算：集火、击杀、助攻（严格对账），存活者状态
 const KILL_WEIGHT = {TOP:1,JUG:1.1,MID:1.35,ADC:1.6,SUP:0.3};
+// 输出占比：辅助主要提供控制、保护和视野，自身伤害远低于其他位置。
+// 只有法师型消耗辅助保留较多伤害；这样辅助独自去别的路单杀几乎不会发生。
+const DAMAGE_SHARE = {TOP:1,JUG:1,MID:1.03,ADC:1.04,SUP:0.66};
+function fightDamageShare(c){
+  if(c.role!=='SUP') return DAMAGE_SHARE[c.role]||1;
+  return c.tags.has('poke') && c.combat.magic>0.5 ? 0.85 : DAMAGE_SHARE.SUP;
+}
 const ACTION_TEXT = {engage:'开团命中',engageMiss:'开团落空',cc:'接上控制',ult:'交出大招',flash:'交闪撤出',dodge:'闪现躲掉致死伤害',peel:'回身保护',escape:'拉开撤退',steal:'惩戒抢下资源'};
 
 function startFight(G,A,B,kind,x,y,resource){
@@ -1458,7 +1500,7 @@ function startFight(G,A,B,kind,x,y,resource){
     const position=F.cover[side]<1 ? 1 : resource ? 0.83 : 0.49;
     const coordination=clamp(0.55+position*0.80+exposed*0.55,0,1.40)*ready;
     // Defenders can meet a siege with a grouped counter-engage and shorter reinforcement routes.
-    const holding=0.85+clamp((deficit-1400)/1400,0,1)*0.07;
+    const holding=0.85+clamp((deficit-1400)/1400,0,1)*0.07-clamp((deficit-4600)/2000,0,1)*0.12;
     F.cover[side]*=Math.max(0.266,1-holding*coordination*Math.min(1,deficit/920));
   }
   for(const c of A) joinFight(G,F,c);
@@ -1587,7 +1629,7 @@ function fightTick(G,F){
         fightAction(G,F,c,'cc',target);
       }
     }
-    damage[target.i]+=base*mult*F.power[i]*(0.63+0.37*c.hp)*F.cover[target.side]/
+    damage[target.i]+=base*mult*F.power[i]*fightDamageShare(c)*(0.63+0.37*c.hp)*F.cover[target.side]/
       (1+target.combat.frontline*0.38+(target.lvl-1)*0.023+target.invest/28500);
     F.hits[target.i]|=1<<i;
   }
@@ -1720,7 +1762,7 @@ function applyKill(G, killer, victim, assists, fightId=null){
   const goldEdge=(victim.side==='A'?1:-1)*G.goldEdge;
   const earned=Math.max(0,victim.tg-victim.lastDeathGold-(victim.lastDeathGold===500?1200:750));
   const relief=t>=840 && goldEdge<0?clamp(1+goldEdge/9000,0.20,1):1;
-  const bonus=Math.round((victim.bounty+earned*0.07+Math.max(0,goldEdge)*(t<1200?0.020:0.090))*relief);
+  const bonus=Math.round((victim.bounty+earned*0.07+Math.max(0,goldEdge)*(t<1200?0.045:0.090))*relief);
   const shut=bonus>=90?Math.min(1150,bonus):0;
   victim.streak = 0;
   victim.lastDeathGold=victim.tg;
@@ -1731,7 +1773,9 @@ function applyKill(G, killer, victim, assists, fightId=null){
   killer.bounty+=70;
   killer.gold += gold+shut; killer.tg += gold+shut;
   if(assists.length){ const share = gold*0.5/assists.length; assists.forEach(a=>{ a.gold += share; a.tg += share; }); }
-  const xp = 140 + victim.lvl*28; killer.xp += xp*0.6; assists.forEach(a=>a.xp += xp*0.4/assists.length);
+  // 等级追赶：击杀比自己等级高的对手获得额外经验（真实 LoL 规则的简化版）
+  const catchup = 1 + clamp((victim.lvl-killer.lvl)*0.16, 0, 0.64);
+  const xp = (140 + victim.lvl*28)*catchup; killer.xp += xp*0.6; assists.forEach(a=>a.xp += xp*0.4/assists.length);
   G.team[killer.side].kills++;
   if(G.rec) G.evs.push([t,'K',killer.i,victim.i,assists.map(a=>a.i),victim.rt,fightId]);
   // 战报

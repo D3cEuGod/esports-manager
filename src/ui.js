@@ -2409,6 +2409,7 @@ const ACT = {
   wSpeed:d=>{ Watch.control('speed', d.v); render(); },
   wPause:()=>{ Watch.control('pause'); render(); },
   wTab:()=>{ Watch.control('tab'); render(); },
+  wSlow:()=>{ Watch.control('slow'); render(); },
   wPane:d=>{ Watch.control('pane', d.v); render(); },
   wSkip:()=>{ Watch.control('skip'); },
   wExit:()=>{ Watch.stop(); UI.replay=null; render(); },

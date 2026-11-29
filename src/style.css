@@ -1444,3 +1444,15 @@ body.cb-lock{overflow:hidden}
 .modal:has(>.pcard.rar-legend){border-top-color:#e0a526}
 .rs-card.rar-legend{border-color:transparent;border-top-width:3px;background:linear-gradient(var(--pn),var(--pn)) padding-box,linear-gradient(90deg,#8a5a00,#ffd86b,#fff3c4,#e0a526,#8a5a00,#ffd86b) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 3s linear infinite;box-shadow:0 0 12px rgba(224,165,38,.35)}
 @media(prefers-reduced-motion:reduce){.rar.rar-legend,.pcard.rar-legend,.pcard.rar-legend .pcard-rar,.rs-card.rar-legend{animation:none}}
+
+/* 观战：交战日志浮层 */
+.w5-fight{position:absolute;right:8px;top:8px;max-width:46%;pointer-events:none;font-size:12px;line-height:1.45;color:#f0e6d2}
+.w5-fight:empty{display:none}
+.w5-fight-hd{display:flex;align-items:center;gap:6px;padding:3px 8px;background:rgba(1,10,19,.86);border:1px solid rgba(255,120,80,.7);border-radius:4px 4px 0 0;font-weight:700;color:#ffd27a}
+.w5-fight-hd .slow{padding:0 5px;border-radius:3px;background:#c8283f;color:#fff;font-size:11px}
+.w5-fight ul{margin:0;padding:4px 8px;list-style:none;background:rgba(1,10,19,.78);border:1px solid rgba(255,120,80,.35);border-top:0;border-radius:0 0 4px 4px}
+.w5-fight li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w5-fight li .t{display:inline-block;min-width:30px;color:#a09b8c;font-family:var(--num)}
+.w5-fight li.b b{color:#4aa3ff}.w5-fight li.r b{color:#ff5a6e}
+.w5-fight li i{font-style:normal;color:#c8c3b4}
+@media (max-width:640px){.w5-fight{max-width:62%;font-size:11px}}

@@ -481,7 +481,7 @@ const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   return Math.exp(SIM5.LV*Math.min(18,1+t/110)+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
 });
 const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0);
-const skFight = (c, late) => c.sk+(late?1.34:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
+const skFight = (c, late) => c.sk+(late?1.75:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
 const skSkirm = c => c.sk+.70*(c.at?.react||0);
 const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
 const reaction5 = c => c.react ?? c.sk;
@@ -1104,8 +1104,8 @@ function plan5(G, side){
     const cand=mine.filter(c=>c.role!=='SUP' && c.role!=='JUG' && splitCap(c)>=1.0).sort((a,b)=>splitCap(b)-splitCap(a)+(skSkirm(b)-skSkirm(a))*0.02);
     const enEngage=G.team[en].tags.engage||0;
     let kind='group', who=[];
-    if(t>=1080 && cand.length>=2 && splitCap(cand[0])>=2 && splitCap(cand[1])>=1.0 && enEngage<=3 && G.random()<0.55+tm.macro*0.01){ kind='131'; who=cand.slice(0,2).map(c=>c.i); }
-    else if(t>=1080 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
+    if(t>=1080 && t<1980 && cand.length>=2 && splitCap(cand[0])>=2 && splitCap(cand[1])>=1.0 && enEngage<=3 && G.random()<0.55+tm.macro*0.01){ kind='131'; who=cand.slice(0,2).map(c=>c.i); }
+    else if(t>=1080 && t<2100 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && t<1800 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
     const prevKind=tm.form?.kind, prevWho=tm.form?.who?.join();
     tm.form={kind, who, until:t+60};
     if(kind!=='group' && (kind!==prevKind || who.join()!==prevWho) && !G.quiet){
@@ -1181,7 +1181,7 @@ function plan5(G, side){
     const front=opposite && (blue?G.front[opposite]:1-G.front[opposite]);
     if(front>clamp(0.44-tm.macro*0.005,0.39,0.49) && myAlive>=3 && R>0.72) siege=opposite;
   }
-  if(baseThreat && (!focus || focus.k!=='go')){ focus={k:'defend', lane:baseThreat.lane}; siege=null; }
+  // 基地告急时只取消单带（见 allowSplit），防守与否沿用 defend 判断
   const allowSplit = !baseThreat && t < 2400 && (!focus || (focus.k!=='defend' && focus.o!=='baron' && focus.o!=='elder' && focus.o!=='nexus') || greed>0.14) &&
     (G.bountySide!==side || R>0.94) && myAlive>=4;
   const grouped = [];
@@ -1535,7 +1535,8 @@ function joinFight(G,F,c){
   F.peel[i]=c.combat.protect>0.6;
   F.aim[i]=G.random();
   const skill=F.kind==='team' || F.resource==='baron' || F.resource==='elder' ? skFight(c, G.t>=1500) :
-    F.kind==='lane' ? skLane(c) : c.side===F.hunted ? (skLane(c)+skSkirm(c))*.5 : skSkirm(c);
+    F.kind==='lane' ? skLane(c) : c.side===F.hunted ? (skLane(c)+skSkirm(c))*.5 :
+    G.t>=1500 ? (skSkirm(c)+skFight(c,true))*.5 : skSkirm(c);   // 后期分推与小规模交战同样考验团战能力
   const stress=F.stress[c.side]+pressureOf(G.d.ctx)*.45+(G.d.ctx?.matchPoint?.12:0)+(c.deathStreak>=2?.35:0);
   const mental=Math.exp((c.at?.ment||0)*.012*stress);
   const gear=Math.exp(SIM5.LV*c.lvl + Math.log1p(c.invest/SIM5.IT)*SIM5.EQUIP);
@@ -1762,7 +1763,7 @@ function applyKill(G, killer, victim, assists, fightId=null){
   const goldEdge=(victim.side==='A'?1:-1)*G.goldEdge;
   const earned=Math.max(0,victim.tg-victim.lastDeathGold-(victim.lastDeathGold===500?1200:750));
   const relief=t>=840 && goldEdge<0?clamp(1+goldEdge/9000,0.20,1):1;
-  const bonus=Math.round((victim.bounty+earned*0.07+Math.max(0,goldEdge)*(t<1200?0.045:0.090))*relief);
+  const bonus=Math.round((victim.bounty+earned*0.07+Math.max(0,goldEdge)*(t<1200?0.020:0.090))*relief);
   const shut=bonus>=90?Math.min(1150,bonus):0;
   victim.streak = 0;
   victim.lastDeathGold=victim.tg;
@@ -1773,9 +1774,7 @@ function applyKill(G, killer, victim, assists, fightId=null){
   killer.bounty+=70;
   killer.gold += gold+shut; killer.tg += gold+shut;
   if(assists.length){ const share = gold*0.5/assists.length; assists.forEach(a=>{ a.gold += share; a.tg += share; }); }
-  // 等级追赶：击杀比自己等级高的对手获得额外经验（真实 LoL 规则的简化版）
-  const catchup = 1 + clamp((victim.lvl-killer.lvl)*0.16, 0, 0.64);
-  const xp = (140 + victim.lvl*28)*catchup; killer.xp += xp*0.6; assists.forEach(a=>a.xp += xp*0.4/assists.length);
+  const xp = 140 + victim.lvl*28; killer.xp += xp*0.6; assists.forEach(a=>a.xp += xp*0.4/assists.length);
   G.team[killer.side].kills++;
   if(G.rec) G.evs.push([t,'K',killer.i,victim.i,assists.map(a=>a.i),victim.rt,fightId]);
   // 战报

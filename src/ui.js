@@ -927,7 +927,7 @@ VIEWS.sys = () => {
   ${accountPanelHtml()}
   <hr class="sep">
   <h3>${ico('update')} 版本更新</h3>
-  <p>当前客户端版本：<b>v${esc(upd ? upd.currentVersion : '2.1.12')}</b> · 状态：<b>${esc(upd ? upd.statusText : '已是最新版本')}</b></p>
+  <p>当前客户端版本：<b>v${esc(upd ? upd.currentVersion : '2.1.23')}</b> · 状态：<b>${esc(upd ? upd.statusText : '已是最新版本')}</b></p>
   <div class="btns">
     <button class="btn" data-a="checkAppUpdate">${ico('update')} 立即检查云端更新</button>
     ${upd && upd.available ? `<button class="btn big" data-a="runAppUpdate" ${upd.busy?'disabled':''}>${esc(upd.actionLabel())}</button>${upd.available.mode!=='reload' ? ` <a class="btn ghost" href="${esc(upd.available.url)}" target="_blank" rel="noopener">查看更新说明</a>` : ''}` : ''}

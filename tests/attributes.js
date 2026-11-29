@@ -74,7 +74,7 @@ const result=run(`(()=>{
  const d=newDraft(A,B,'A',[]);
  const p1={TOP:'Ornn',JUG:'Poppy',MID:'Azir',ADC:'Jinx',SUP:'Lulu'};
  const p2={TOP:'Ambessa',JUG:'Vi',MID:'Ahri',ADC:"Kai'Sa",SUP:'Rakan'};
- const n=2000;
+ const n=6000;   // 2000 局时两项指标的抽样误差约 ±1.5 个百分点，固定种子下容易误判，扩大样本
  const out=[{n:0,w:0,g:0,l:0,lw:0,early:0,earlyW:0,avg:0},{n:0,w:0,g:0,l:0,lw:0,early:0,earlyW:0,avg:0}];
  for(let i=0;i<n;i++){
   const side=i%2, z=out[side], lane=side===0?'A':'B';
@@ -91,6 +91,6 @@ const result=run(`(()=>{
 })()`);
 const rows=result.out;
 const late=rows.reduce((s,r)=>s+r.lw,0)/rows.reduce((s,r)=>s+r.l,0);
-console.log('Lane overall %:',rows.map(r=>r.w/10),'lane ahead at 14 %:',rows.map(r=>r.g/10),'teamfight wins after 25 %:',(late*100).toFixed(1));
-assert.ok(rows.every(r=>Math.abs(r.w/1000-.5)<=.03 && r.g/1000>.60));
+console.log('Lane overall %:',rows.map(r=>+(r.w/r.n*100).toFixed(1)),'lane ahead at 14 %:',rows.map(r=>+(r.g/r.n*100).toFixed(1)),'teamfight wins after 25 %:',(late*100).toFixed(1));
+assert.ok(rows.every(r=>Math.abs(r.w/r.n-.5)<=.03 && r.g/r.n>.60));
 assert.ok(late>=.53);

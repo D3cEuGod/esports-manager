@@ -3483,6 +3483,8 @@ function aiSuperteamChase(lplRanked){
   if(log.length) addNews(`🚀 豪门休赛期换血，追逐银河战舰：${log.slice(0,8).join('；')}${log.length>8?` 等 ${log.length} 笔`:''}。`);
   return log;
 }
+// 本赛季最后一个 LPL 赛段（现行为第三赛段；经典模式早年为夏季赛）
+function lastLplSplit(){ return [...S.events].reverse().find(e=>/^lpl_s[123]$/.test(e.type) && e.done) || S.events.find(e=>e.type==='lpl_s3'); }
 function finishOffseason(){
   const y=S.year;
   const np = ensureNextPatch();
@@ -3491,7 +3493,8 @@ function finishOffseason(){
     else if(rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
     else { const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; }
     p.renewed=false; });
-  Object.values(S.players).forEach(p=>{ if(!p.team && !p.retired && p.age>=29 && rnd()<0.5){ p.retired=true; } p.age++; });
+  // 经典模式改用“一整个赛年无人签约 → 退役池”（见 classic.js），不再随机退役
+  Object.values(S.players).forEach(p=>{ if(!S.classic && !p.team && !p.retired && p.age>=29 && rnd()<0.5){ p.retired=true; } p.age++; });
   // 兑现新赛季版本 & 结算全员年度英雄池流转、定向冬训与团队化学反应
   S.year = y + 1;
   Object.values(S.players).forEach(p=>{ p.ratingYearStart=p.rating; p.attrsYearStart={...p.attrs}; p.ratingDelta=0; delete p.attrDelta; });
@@ -3505,10 +3508,11 @@ function finishOffseason(){
     const trained = evolveChampPool(p, S.meta, true);
     if(p.team===S.user && trained.length) userTrainLogs.push(`${playerTag(p)} → ${trained.join('、')}`);
   });
-  for(let i=0;i<20;i++) genRookie(S.year);
+  if(S.classic && typeof classicOffseasonHook==='function') classicOffseasonHook(y);
+  if(!S.classic || S.year>=2025) for(let i=0;i<20;i++) genRookie(S.year);
   Object.values(S.teams).forEach(t=>ensureRoster(t.key));
   {
-    const s3f=S.events.find(e=>e.type==='lpl_s3')?.res?.final||[];
+    const s3f=lastLplSplit()?.res?.final||[];
     const lplRanked=s3f.slice(0,8).concat(S.lplOrder.filter(t=>!s3f.slice(0,8).includes(t)).sort((a,b)=>(S.points[b]||0)-(S.points[a]||0)));
     aiSuperteamChase(lplRanked);
   }
@@ -3516,9 +3520,9 @@ function finishOffseason(){
   Object.values(S.teams).forEach(t=>{ if(t.key!==S.user) trimRoster(t.key); });
   Object.values(S.teams).forEach(t=>{ if(t.key!==S.user) autoLineup(t.key); else { for(const r of ROLES) if(t.lineup[r] && (!P(t.lineup[r]) || P(t.lineup[r]).team!==t.key)) delete t.lineup[r]; } });
   ensureRoster(S.user);
-  const s3=S.events.find(e=>e.type==='lpl_s3').res.final;
+  const s3=(lastLplSplit()?.res?.final||[]).filter(k=>T(k)&&T(k).region==='LPL');
   const ranked=s3.slice(0,8).concat(S.lplOrder.filter(t=>!s3.slice(0,8).includes(t)).sort((a,b)=>(S.points[b]||0)-(S.points[a]||0)));
-  const championOf=type=>S.events.find(e=>e.type===type).res.champ;
+  const championOf=type=>S.events.find(e=>e.type===type)?.res?.champ||null;
   S.history = S.history||[]; S.history.push({year:y, points:{...S.points}, lpl:S.events.filter(e=>/lpl_s/.test(e.type)).map(e=>e.res.champ), fst:championOf('fst'), msi:championOf('msi'), ewc:championOf('ewc'), worlds:championOf('worlds')});
   S.lplOrder=ranked;
   buildSeason();

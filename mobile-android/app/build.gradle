@@ -10,8 +10,8 @@ android {
         applicationId "com.d3ceugod.riftmanager"
         minSdk 24
         targetSdk 34
-        versionCode 234
-        versionName "2.1.24"
+        versionCode 235
+        versionName "2.2.0"
     }
 
     signingConfigs {

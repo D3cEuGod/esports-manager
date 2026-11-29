@@ -95,6 +95,15 @@
 - rec.f 保留原有每 3 秒位置和血量帧，rec.st 保留原有每 12 秒统计帧。可选 rec.fightFrames 补齐战斗中间秒，每块 14 字符，依次为 2 字符的战斗秒数、2 字符的 fightId，以及按全场 10 名英雄顺序各 1 字符的当前血量。解码沿用 dec2 / dec1，血量以 63 为满，0 为阵亡。多个战斗同时进行时，由 FS/FE 区间恢复全部进行中的战斗，同一中间秒仅写入一条按秒数严格递增的 10 人血量帧（fightId 指向该秒主活跃战斗），位置仍从相邻 rec.f 帧读取，缺省 fightFrames 的旧录像沿用原轨道。
 - game5Result 和保留的系列赛单局保留 lane14、cs14 与 gd14，并追加 cs10（A、B 各按 TOP / JUG / MID / ADC / SUP 排列）、gold15（A 减 B，单位金币）及 comeback。15 分钟落后至少 2,000 且最终赢下的一方触发 comeback，未打到快照时点时相应新字段为 null。
 
+## 经典模式接口（v2.2.0）
+
+- 新文件 `src/classic.js`（在 engine.js 之后、sim.js 之前加载，`tests/harness.js` 已同步）。只在 `S.classic` 存在时生效。
+- 它通过重新赋值包装了这些内核函数：`buildSeason`、`eventInfo`、`eventSkipPhase`、`transferWindowOpen`、`playerValue`、`splitEnd`、`intlPrize`、`ensureRoster`、`newGame`、`migrateSave`；并给 `EV.lpl_s1/s2/s3`、`EV.lpl_rf`、`EV.msi`、`EV.worlds` 加了分派：事件对象带 `classic:true` 时走经典实现，否则走原实现。新增事件类型 `c_promo`（升降级赛）。
+- 事件对象新增可选字段 `ev.info`（{name,date,loc,fmt}，`eventInfo` 优先读它）、`ev.classic`、`ev.split`、`ev.cfg`。
+- engine.js 改动：`finishOffseason` 里新增 `lastLplSplit()`（取本赛季最后一个已完成的 LPL 赛段，替代写死的 `lpl_s3`），经典模式不再执行 “29 岁以上自由球员随机退役”，2025 年前不生成随机新秀，并调用 `classicOffseasonHook(y)`。
+- 选手新增可选字段：`real`、`debutYear`、`faSeasons`、`retirePool`、`retiredYear`、`comebackYear`；队伍新增 `defunct`、`formerRegion`；赛区新增 `LSPL`（次级联赛，只模拟排名）与 `DEFUNCT`（已解散）。
+- `CH` / `CHAMP_KEYS` / `PROFESSIONAL_HEROES` 在经典模式下会按存档年份原地移除未上线英雄（`applyChampGate`），开现行档或读档时自动恢复。
+
 ## 约束
 
 - 零外部运行时依赖，原生 JS；`python build_web.py` 仍要产出单文件 `dist/index.html`。

@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path');
 function load(){
   const R=path.join(__dirname,'..','src')+'/';
   globalThis.window=globalThis;
-  const files=['data.js','traits.js','champs.js','engine.js','sim.js'].filter(f=>fs.existsSync(R+f));
+  const files=['data.js','traits.js','champs.js','engine.js','classic.js','sim.js'].filter(f=>fs.existsSync(R+f));
   const src=files.map(f=>fs.readFileSync(R+f,'utf8')).join('\n;\n');
   (0,eval)(src+'\n;globalThis.__run=function(code){ return eval(code); };');
   return globalThis.__run;

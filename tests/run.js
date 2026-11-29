@@ -3,6 +3,7 @@
 //       SEED=123 node tests/run.js   （换一个种子）
 // 先运行 python build_web.py 生成 src/data.js 与 src/traits.js
 const { load } = require('./harness.js');
+const { checkRealism, REALISM_BASELINE } = require('./realism.js');
 
 // 固定随机种子：替换 Math.random，保证每次结果可复现
 const SEED = +(process.env.SEED || 20261124);
@@ -76,7 +77,7 @@ section('5v5：300 局不变量与性能');
   ms.sort((a, b) => a - b);
   const avg = ms.reduce((a, b) => a + b, 0) / ms.length;
   console.log(`  平均 ${avg.toFixed(2)} ms/局  中位 ${ms[ms.length >> 1].toFixed(2)}  P95 ${ms[Math.floor(ms.length * 0.95)].toFixed(2)}  · 平均时长 ${(dur / N).toFixed(1)} 分钟 · 击杀 ${(kills / N).toFixed(1)} · 推塔 ${(towers / N).toFixed(1)}`);
-  ok(avg < 5, `快速模拟平均 < 5ms（${avg.toFixed(2)}ms）`);
+  ok(avg <= REALISM_BASELINE.fastMs*1.5, `快速模拟平均 ≤ 基线 1.5 倍（${avg.toFixed(2)}ms）`);
 }
 
 // ---------------------------------------------------------------- 胜率校准
@@ -349,6 +350,7 @@ section('完整赛季：从 LPL 第一赛段到世界赛 + 休赛期');
     const historyOk=['fst','msi','ewc','worlds'].every(type=>champions[type] && history?.[type]===champions[type]);
     return {log, boundaries, year:S.year, ok: !!S2 && S2.year===S.year, size: ser.length, historyOk, nextEvent:curEvent().type};
   })()`);
+  ok((performance.now()-t0)/1000<=REALISM_BASELINE.seasonSec*1.5,'T8 完整赛季耗时 ≤ 基线 1.5 倍');
   console.log('  ', r.log.join(' → '), ` 用时 ${((performance.now() - t0) / 1000).toFixed(1)}s  存档 ${(r.size / 1024).toFixed(0)}KB`);
   ok(r.log.includes('off') && r.year === 2027 && r.nextEvent === 'lpl_s1', '赛季顺利结束，下一年保留原赛程');
   ok(r.historyOk, '插入组队事件后，国际赛冠军正确写入赛季历史');
@@ -362,10 +364,10 @@ section('内核边界回归');
   const r = run(`(()=>{
     newGame('TES');
     const d = newDraft('BLG', 'TES', 'A', []);
-    const fight = resolveFight;
+    const fight = startFight;
     try {
       const sides = [];
-      resolveFight = (G, a, b) => sides.push([a[0].side, b[0].side].join(''));
+      startFight = (G, a, b) => sides.push([a[0].side, b[0].side].join(''));
       for(const losingSide of ['A', 'B']){
         const G = createGame5(d);
         G.random = () => 0.2;
@@ -378,7 +380,7 @@ section('内核边界回归');
         }
         laneTrades(G);
       }
-      resolveFight = fight;
+      startFight = fight;
 
       const G = createGame5(d);
       G.t = 300;
@@ -434,7 +436,7 @@ section('内核边界回归');
         style: styleEdge('pick', 'poke') === 0.9 && styleEdge('poke', 'pick') === -0.9
       };
     } finally {
-      resolveFight = fight;
+      startFight = fight;
     }
   })()`);
   ok(r.sides.join(',') === 'AB,AB', '对线战斗按真实 A/B 阵营传入');
@@ -945,6 +947,9 @@ section('潜力决定成长速度与上限');
   ok(r.slowAtCap && r.cap, '达到潜力后成长放缓，最多超出潜力 2 分');
   ok(r.fixed && r.none, '新档无人低于潜力；旧档潜力低于能力的选手补到当前能力');
 }
+
+section('真实化验收');
+checkRealism(run,ok);
 
 console.log(fails ? `\n✗ ${fails} 项失败` : '\n✓ 全部通过');
 process.exit(fails ? 1 : 0);

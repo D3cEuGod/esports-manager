@@ -1669,7 +1669,7 @@ const AI_DRAFT_WAIT_MS = 5000;
 const DRAFT_RATING_WEIGHT = 0.64;
 const DRAFT_COMPOSITION_WEIGHT = 1.20;
 const DRAFT_FIT_WEIGHT = 0.95;
-const DRAFT_WIN_SCALE = 5.7;   // v2.1.10：加入临场发挥浮动后重新拟合（原 4.3），让 BP 预测胜率与实战一致
+const DRAFT_WIN_SCALE = 7.4;   // v2.1.10：加入临场发挥浮动后重新拟合（原 4.3），让 BP 预测胜率与实战一致
 function draftPlayerRating(p, role, ctx){
   return 80 + (matchRating(p,role,ctx)-80)*DRAFT_RATING_WEIGHT;
 }
@@ -2458,6 +2458,7 @@ function finishSeries(m, wa, wb, games, keep){
   if(keep) m.gm = games.map(g=>({
     w:g.w, dur:g.dur, kA:g.kA, kB:g.kB,
     turA:g.turA, turB:g.turB, dragA:g.dragA, dragB:g.dragB, baronA:g.baronA, baronB:g.baronB, goldDiff:g.goldDiff,
+    cs10:g.cs10, gold15:g.gold15, comeback:g.comeback,
     mvp:g.mvp, mvpTag:g.mvpTag, picks:g.picks, bans:g.bans, blue:g.blue, events:g.events,
     sa:g.sa, sb:g.sb, lane14:g.lane14, rid:g.rid||null, masteryChanges:g.masteryChanges||[]
   }));

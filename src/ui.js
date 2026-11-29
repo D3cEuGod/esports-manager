@@ -438,9 +438,27 @@ function startScreen(){
       <div class="tgrid">${lpl.map(t=>`<div class="tcard" data-a="newgame" data-k="${t.short}">
         <div class="tn">${esc(t.short)}</div><div class="tf">${esc(t.cn||t.name)}</div>
         <div class="tov">${Math.round(ovr(t))}<small>战力</small></div>
-        <div class="tp">${t.players.filter(p=>!p.sub).map(p=>esc(p.id)).join(' · ')}</div></div>`).join('')}</div>
+        <div class="tbud">转会预算 <b>${fmtMoney(teamStartBudget('LPL', t.tier||3))}</b></div>
+        <div class="tp">${t.players.filter(p=>!p.sub).map(p=>esc(p.id)).join(' · ')}</div></div>`).join('')}
+        <div class="tcard tcustom" data-a="customTeamOpen">
+          <div class="tn">＋ 自建战队</div><div class="tf">自定义队名，从 0 名选手开始</div>
+          <div class="tbud">转会预算 <b>${fmtMoney(CUSTOM_TEAM_BUDGET)}</b></div>
+          <div class="tp">接替一个 LPL 席位，原队选手全部进入自由市场</div></div></div>
       <p class="note">选手名单整理自公开资料，部分队伍/能力值为估算，详见“赛制说明”。本游戏为粉丝向原创作品。</p>` : ''}
   </div>`;
+}
+
+// 自建战队：填写队名/简称，选择接替的 LPL 席位（默认最弱的队伍）
+function customTeamModal(){
+  const ovr = t => { const best={}; t.players.forEach(p=>{ if(!best[p.role]||best[p.role]<p.rating) best[p.role]=p.rating; }); return ROLES.reduce((s,r)=>s+(best[r]||45),0)/5; };
+  const lpl=ROSTER.LPL.teams.slice().sort((a,b)=>ovr(a)-ovr(b));
+  return `<h3>自建战队</h3>
+    <p class="muted">从 0 名选手开始组建你的队伍。开档预算 ${fmtMoney(CUSTOM_TEAM_BUDGET)}，阵容上限 ${ROSTER_MAX} 人（5 名首发 + 1 名替补）。</p>
+    <label>战队名称：<input id="ct-name" type="text" maxlength="24" placeholder="例如：星河电竞" autocomplete="off"></label>
+    <label>战队简称：<input id="ct-short" type="text" maxlength="6" placeholder="2-6 个字符，例如 XH" autocomplete="off"></label>
+    <label>接替的 LPL 席位：<select id="ct-seat">${lpl.map((t,i)=>`<option value="${esc(t.short)}" ${i===0?'selected':''}>${esc(t.short)} · ${esc(t.cn||t.name)} · 战力 ${Math.round(ovr(t))}</option>`).join('')}</select></label>
+    <p class="muted">被接替队伍的选手会全部成为自由球员，你可以直接签下他们。</p>
+    <div class="btns"><button class="btn" data-a="customTeamCreate">创建战队 ▶</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
 }
 
 // ---------- 主页（随当前事件动态切换，单焦点清爽版） ----------
@@ -680,7 +698,7 @@ VIEWS.roster = () => {
   const win = transferWindowOpen();
   const { slots, subs } = dbSquad(t);
   return `<section class="card roster-view"><h2>${esc(t.name)} ${t.cn?`<small>${esc(t.cn)}</small>`:''}</h2>
-   <p>战力 ${ovrBadge(teamOvr(S.user))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span> · 预算 ${fmtMoney(t.budget)} · 年薪总额 ${fmtMoney(sal)} · 首发外援 ${starters(S.user).filter(isForeign).length}/2</p>
+   <p>战力 ${ovrBadge(teamOvr(S.user))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span> · 预算 ${fmtMoney(t.budget)} · 年薪总额 ${fmtMoney(sal)} · 阵容 <b class="${ps.length>ROSTER_MAX?'r':''}">${ps.length}/${ROSTER_MAX}</b> · 首发外援 ${starters(S.user).filter(isForeign).length}/2</p>
    <div class="chem-bar-row">${coresHtml}</div>
    <p class="rs-note muted">${ico('chem')} 默契：选手与当前其余首发队友的平均羁绊（<span class="bd-val hi">72+</span> 高 · <span class="bd-val mid">50–71</span> 中 · <span class="bd-val lo">&lt;50</span> 低），同队出战越久越高，并影响团队化学反应。</p>
    ${probs()}
@@ -744,7 +762,7 @@ function marketEmbedHtml(limit){
   const open=transferWindowOpen();
   const maxShow = limit || 120;
   return `<div class="mk-wrap">
-  <div class="mk-hd"><h3>转会市场 ${open?'<span class="on">窗口开放</span>':'<span class="off">窗口关闭</span>'}</h3><span class="muted">我的预算 <b>${fmtMoney(T(S.user).budget)}</b></span></div>
+  <div class="mk-hd"><h3>转会市场 ${open?'<span class="on">窗口开放</span>':'<span class="off">窗口关闭</span>'}</h3><span class="muted">我的预算 <b>${fmtMoney(T(S.user).budget)}</b> · 阵容 <b>${T(S.user).roster.length}/${ROSTER_MAX}</b></span></div>
   ${open?'':'<p class="warn">当前不在转会窗口内，仅可浏览名单。窗口在第一赛段开赛前、先锋赛后、EWC后及休赛期开放。</p>'}
   <div class="filters">
     <select data-f="region">${['ALL',...REGIONS].map(r=>`<option ${f.region===r?'selected':''} value="${r}">${r==='ALL'?'全部赛区':r}</option>`).join('')}</select>
@@ -792,6 +810,7 @@ function offerModal(pid){
      ${p.team?`<label>转会费（万）：<input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-o="cash" data-p="${esc(pid)}" value="${esc(cashTxt)}"></label>
      <label>附加交换选手：<select data-o="give" data-p="${esc(pid)}"><option value="">（不交换）</option>${me.roster.map(P).filter(Boolean).map(x=>`<option value="${esc(x.pid)}" ${give===x.pid?'selected':''}>${esc(playerTag(x))} · ${ROLE_CN[x.role]} · ${x.rating.toFixed(0)} · 身价${fmtMoney(playerValue(x))}</option>`).join('')}</select></label>
      <p id="offer-eval">${offerEvalHtml(pid,cash,give)}</p>`:'<p>自由球员可直接签约，无需转会费。</p>'}
+     ${rosterFull(S.user)?`<p class="warn">阵容已满（${me.roster.length}/${ROSTER_MAX}，5 名首发 + 1 名替补）。${p.team?'只能用“附加交换选手”做一换一，或先出售/解约。':'请先出售或解约一名选手再签约。'}</p>`:''}
      <div class="btns"><button class="btn" data-a="doOffer" data-p="${esc(pid)}">${p.team?'提交报价':'签约'}</button><button class="btn ghost" data-a="closeModal">取消</button></div>`; };
 }
 function sellModal(pid, bids){
@@ -2155,6 +2174,17 @@ const ACT = {
   showNewTeam:()=>{ UI.pickTeam=true; render(); },
   cancelNewTeam:()=>{ UI.pickTeam=false; render(); },
   newgame:d=>{ newGame(d.k); save(); UI.view='home'; UI.pickTeam=false; render(); },
+  customTeamOpen:()=>{ UI.modal=customTeamModal; render(); },
+  customTeamCreate:()=>{
+    const name=(document.getElementById('ct-name')?.value||'').trim();
+    const short=(document.getElementById('ct-short')?.value||'').trim();
+    const seat=document.getElementById('ct-seat')?.value;
+    if(!name){ toast('请填写战队名称'); return; }
+    if(!short){ toast('请填写战队简称'); return; }
+    const t=ROSTER.LPL.teams.find(x=>x.short===seat); if(!t){ toast('请选择接替的席位'); return; }
+    newGame(seat, {custom:{name, short, seatShort:t.short}}); save();
+    UI.modal=null; UI.view='roster'; UI.pickTeam=false; render(); toast(`${short} 成立！先去转会市场签下 5 名首发吧`);
+  },
   continue:async()=>{ if(await load()){ render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); } else toast('未找到本地存档'); },
   openAccount:()=>{ if(S){ UI.view='settings'; UI.setTab='sys'; UI.modal=null; render(); } else { UI.entry='gate'; render(); } },
   cloudSignIn:async()=>{

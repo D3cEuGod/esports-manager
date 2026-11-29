@@ -8,7 +8,7 @@ const r=run(`(()=>{
   const coherent=p=>validAttrs(p.attrs) && ovrFromAttrs(p.attrs,p.role)===p.rating &&
     validAttrs(p.attrsYearStart) && ovrFromAttrs(p.attrsYearStart,p.role)===p.ratingYearStart;
   const fresh=Object.values(S.players).every(coherent) &&
-    Object.values(ROSTER).every(r=>r.teams.every(t=>t.players.every(p=>T(t.short).roster.map(P).some(player=>player.tag===p.id && player.rating===p.rating)))) &&
+    Object.values(ROSTER).every(r=>r.teams.every(t=>t.players.every(p=>Object.values(S.players).some(player=>player.tag===p.id && player.rating===p.rating && (player.team===t.short || !player.team))))) &&
     Object.values(ATTR_W).every(w=>Math.abs(Object.values(w).reduce((a,b)=>a+b,0)-1)<1e-9);
   const old=structuredClone(S);
   delete old.attrsVer;
@@ -42,7 +42,7 @@ const r=run(`(()=>{
       const factor=p.age<=22?1:p.age<=26?.55:p.age<=29?.24:.10;
       let growth=(Math.max(0,pot-rating)*factor*.135+.6*factor*.80)*DEV_GROWTH_MUL*potentialGrowthMul(pot);
       if(growth>0 && rating>=pot) growth*=POT_OVER_RATE;
-      const aging=p.age<27?0:(p.age-26)*.13*.58;
+      const dAge=declineAge(p), aging=p.age<dAge?0:(p.age-dAge+1)*DECLINE_PER_YEAR*.65;
       const target=clamp(Math.round((rating+clamp(growth-aging,-1.6,3.5))*10)/10,45,98);
       rating=target>rating ? Math.min(target,Math.max(rating,pot+POT_OVER_CAP)) : target;
       p.development={games:12,performance:7.2};

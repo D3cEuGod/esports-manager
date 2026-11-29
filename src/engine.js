@@ -292,14 +292,46 @@ function playerValue(p){
   let v = 30*Math.pow(1.15, p.rating-60);
   const a=p.age;
   const af = a<=19?1.35 : a<=21?1.2 : a<=24?1.05 : a<=27?0.9 : a<=29?0.7 : 0.5;
-  v *= af;
+  v *= af * titleValueMul(p);
   return Math.max(5, Math.round(v));
+}
+// 夺冠溢价（v2.1.22）：近两个赛年（今年 + 去年）的冠军抬高身价，世界赛 +15%、国际赛 +8%、联赛 +5%，最多 +50%
+const TITLE_VALUE_BONUS = { worlds:0.15, msi:0.08, fst:0.08, ewc:0.08 };
+const TITLE_SALARY_RAISE = { worlds:0.12, msi:0.08, fst:0.08, ewc:0.08 };
+function titleValueMul(p){
+  const list = p && p.titles;
+  if(!Array.isArray(list) || !list.length || typeof S==='undefined' || !S) return 1;
+  let b=0;
+  for(const t of list) if(t.y >= S.year-1) b += TITLE_VALUE_BONUS[t.ev] ?? 0.05;
+  return 1 + Math.min(0.5, b);
 }
 function fairSalary(p){ return Math.max(15, Math.round(playerValue(p)*0.18)); }
 const fmtMoney = w => w>=10000 ? (w/10000).toFixed(2)+'亿' : Math.round(w)+'万';
 
 // ================= 初始化 =================
-function newGame(userTeam){
+// 开档转会预算（v2.1.22 整体下调约 45%：LPL/LCK 一档 9000 万 → 5000 万，约够买一名顶级明星）
+const START_BUDGET_BY_TIER = [0,5000,3600,2500,1800,1400,1200,1000,900,850,800];
+function teamStartBudget(region, tier){
+  return Math.round((region==='LPL'||region==='LCK' ? 1 : 0.6) * START_BUDGET_BY_TIER[Math.min(tier||3,10)]);
+}
+const CUSTOM_TEAM_BUDGET = 4000;   // 自建战队从 0 名选手起步的预算
+const ROSTER_MAX = 6;              // 每队最多 5 名首发 + 1 名替补
+function rosterFull(key){ const t=T(key); return !!t && t.roster.length >= ROSTER_MAX; }
+// 超出 6 人时，按当前首发保留 5 人，替补只留评分最高的一人，其余转为自由球员
+function trimRoster(key, announce=false){
+  const t=T(key); if(!t || t.roster.length<=ROSTER_MAX) return [];
+  if(key!==S.user || lineupProblems(key).length) autoLineup(key);
+  const startersSet=new Set(ROLES.map(r=>t.lineup[r]).filter(Boolean));
+  const bench=t.roster.filter(id=>!startersSet.has(id)).map(P).filter(Boolean).sort((a,b)=>b.rating-a.rating);
+  const cut=[];
+  while(t.roster.length>ROSTER_MAX && bench.length){
+    const p=bench.pop();
+    t.roster=t.roster.filter(x=>x!==p.pid); p.team=null; p.sub=false; cut.push(p);
+  }
+  if(announce && cut.length) addNews(`✂️ ${teamName(key)} 精简阵容，${cut.map(playerTag).join('、')} 离队成为自由球员。`);
+  return cut;
+}
+function newGame(userTeam, opts={}){
   S = { ver:4, year:2026, user:userTeam, teams:{}, players:{}, events:[], evIdx:0,
         news:[], honors:[], history:[], points:{}, rr:{}, meta:{}, patchNo:1, uid:1, lplOrder:null,
         log:{}, bonds:{} };
@@ -310,7 +342,7 @@ function newGame(userTeam){
       let key=t.short; if(S.teams[key]) key=t.short+'_'+reg;
       const tier=t.tier||3;
       S.teams[key] = { key, short:t.short, name:t.name, cn:t.cn&&t.cn!==t.name?t.cn:'', region:reg, tier,
-        budget: Math.round((reg==='LPL'||reg==='LCK'? 1:0.6)*[0,9000,6500,4500,3200,2400,2000,1800,1600,1500,1400][Math.min(tier,10)]),
+        budget: teamStartBudget(reg, tier),
         roster:[], lineup:{} };
       for(const p of t.players){
         const baseId = String(p.id).trim();
@@ -345,13 +377,25 @@ function newGame(userTeam){
   addLegends();
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
   for(let i=0;i<24;i++) genRookie(2026);
-  Object.values(S.teams).forEach(t=>autoLineup(t.key));
+  if(opts.custom) setupCustomTeam(userTeam, opts.custom);
+  Object.values(S.teams).forEach(t=>{ autoLineup(t.key); trimRoster(t.key); });
   initTeamBonds();
   // LPL 2026 第一赛段分组（官方：按2025排名）
   S.lplOrder = ['BLG','AL','TES','IG','JDG','WBG','NIP','WE','EDG','TT','LGD','UP','LNG','OMG'].filter(k=>S.teams[k]);
   Object.values(S.teams).filter(t=>t.region==='LPL'&&!S.lplOrder.includes(t.key)).forEach(t=>S.lplOrder.push(t.key));
   buildSeason({rosterSetup:true});
-  addNews(`欢迎来到 ${S.year} 赛季！你执掌 ${teamName(userTeam)}。目标：拿下LPL世界赛资格，问鼎全球总决赛。`);
+  addNews(opts.custom
+    ? `欢迎来到 ${S.year} 赛季！你创建了 ${S.teams[userTeam].name}（${teamName(userTeam)}），接替原 ${opts.custom.seatShort} 的 LPL 席位。阵容从 0 开始，预算 ${fmtMoney(CUSTOM_TEAM_BUDGET)}，先在组队窗口签下 5 名首发。`
+    : `欢迎来到 ${S.year} 赛季！你执掌 ${teamName(userTeam)}。目标：拿下LPL世界赛资格，问鼎全球总决赛。`);
+}
+// 自建战队：接替一个 LPL 席位，原队选手全部转为自由球员
+function setupCustomTeam(seatKey, {name, short}){
+  const t=S.teams[seatKey]; if(!t) return;
+  for(const pid of t.roster){ const p=P(pid); if(p){ p.team=null; p.sub=false; } }
+  t.roster=[]; t.lineup={};
+  t.name=String(name||'').trim().slice(0,24) || '我的战队';
+  t.short=String(short||'').trim().slice(0,6) || t.name.slice(0,4);
+  t.cn=''; t.custom=true; t.budget=CUSTOM_TEAM_BUDGET;
 }
 // 潜力（v2.1.17）：职业选手 = 当前能力 + 按年龄和天赋随机的上升空间，开档时不会低于当前能力；
 // 新秀仍按天赋大范围随机（至少比当前高 3），保证有人能成长为明星。
@@ -961,9 +1005,24 @@ function recordHonor({year=S.year, ev, region, split, name, champ, runner=null, 
   };
   S.honors = S.honors || [];
   S.honors.push(entry);
+  applyTitleRewards(entry);
   if(fmvpObj) addNews(`🏅 ${fmvpObj.tag}（${teamName(champ)}）荣膺 ${name} FMVP！`);
   return entry;
 }
+// 夺冠奖励（v2.1.22）：冠军首发下一次成长结算 ×1.1（同一周期多冠叠乘），并立即涨薪、抬高身价
+function applyTitleRewards(entry){
+  const raise = TITLE_SALARY_RAISE[entry.ev] ?? 0.06;
+  const raised=[];
+  for(const pid of entry.champRoster||[]){
+    const p=P(pid); if(!p || p.retired) continue;
+    p.titleStacks=(p.titleStacks||0)+1;
+    p.titles=(p.titles||[]).filter(t=>t.y>=entry.year-1);
+    p.titles.push({y:entry.year, ev:entry.ev});
+    if(p.team===entry.champ){ p.salary=Math.round(p.salary*(1+raise)); raised.push(p); }
+  }
+  if(entry.champ===S.user && raised.length) addNews(`📈 夺冠后选手身价上涨，${raised.length} 名首发年薪上调 ${Math.round(raise*100)}%。`);
+}
+function titleGrowthMul(p){ return Math.pow(1.1, p.titleStacks||0); }
 function teamHonors(teamKey){
   const out = [];
   for(const raw of (S?.honors || [])){
@@ -3021,6 +3080,13 @@ const AGING_BY_AGE = [
   {lane:.30,tf:.20,react:.50,macro:0,pool:0,ment:0},
   {lane:.25,tf:.15,react:.60,macro:0,pool:0,ment:0}
 ];
+// 衰退（v2.1.22）：潜力 85+ 的选手 30 岁开始下滑，潜力越低越早（80-84 → 29 岁、75-79 → 28 岁、更低 → 27 岁）；
+// 过了起点每多一岁，每赛段多掉 0.2 分，打满首发能减缓 35%
+const DECLINE_PER_YEAR = 0.2;
+function declineAge(p){
+  const pot = Number.isFinite(p.pot) ? p.pot : 80;
+  return pot>=85 ? 30 : pot>=80 ? 29 : pot>=75 ? 28 : 27;
+}
 function settlePlayerDevelopment(p){
   if(!validAttrs(p.attrs)) openingAttrs(p);
   const games=p.development?.games||0;
@@ -3033,7 +3099,10 @@ function settlePlayerDevelopment(p){
   // 年度成长整体 ×1.15，再按潜力 ×0.9~1.1；达到潜力后成长降为四分之一，最多超出潜力 2 分
   let growth=(room*ageFactor*(0.035+reps*0.10)+quality*reps*ageFactor*0.80)*DEV_GROWTH_MUL*potentialGrowthMul(p.pot);
   if(growth>0 && Number.isFinite(p.pot) && p.rating>=p.pot) growth*=POT_OVER_RATE;
-  const aging=p.age<27?0:(p.age-26)*0.13*(1-reps*0.42);
+  if(growth>0) growth*=titleGrowthMul(p);
+  p.titleStacks=0;
+  const dAge=declineAge(p);
+  const aging=p.age<dAge?0:(p.age-dAge+1)*DECLINE_PER_YEAR*(1-reps*0.35);
   let next=clamp(Math.round((p.rating+clamp(growth-aging,-1.6,3.5))*10)/10,45,98);
   if(next>p.rating && Number.isFinite(p.pot)) next=Math.min(next, Math.max(p.rating, p.pot+POT_OVER_CAP));
   p.ratingDelta=roundTenth(next-p.rating);
@@ -3054,6 +3123,9 @@ function settlePlayerDevelopment(p){
   else delete p.attrDelta;
   p.development={games:0,performance:0};
 }
+// 赛段收入（v2.1.22 随预算一起下调，避免几年后预算又膨胀回去）：LPL 基础 300 → 180 万，外赛区 400 → 250 万
+const SPLIT_BASE_INCOME = 180;
+const OTHER_REGION_INCOME = 250;
 function splitEnd(split, order){
   REGIONS.filter(r=>r!=='LPL').forEach(r=>{
     const rk = regionRank(r,split);
@@ -3065,11 +3137,11 @@ function splitEnd(split, order){
   const prizeTable = [500,300,200,150,100,100,80,80];
   order.forEach((k,i)=>{ const t=T(k); if(!t) return;
     const prize = prizeTable[i]!=null ? prizeTable[i] : 40;
-    const income = 300 + prize;
+    const income = SPLIT_BASE_INCOME + prize;
     t.budget += income;
     const pay = t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3; t.budget -= Math.round(pay);
     if(k===S.user) addNews(`💼 赛段结算：收入 ${fmtMoney(income)}，支付薪资 ${fmtMoney(pay)}，余额 ${fmtMoney(t.budget)}。`); });
-  Object.values(S.teams).filter(t=>t.region!=='LPL').forEach(t=>{ t.budget += 400 - Math.round(t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3*0.6); });
+  Object.values(S.teams).filter(t=>t.region!=='LPL').forEach(t=>{ t.budget += OTHER_REGION_INCOME - Math.round(t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3*0.8); });
   evolveTeamBonds(false);
   awardEventTraits('lpl', order[0], order.slice(-4));
   newPatch();
@@ -3300,6 +3372,7 @@ function evaluateOffer(pid, cash, givePid){
 function makeOffer(pid, cash, givePid){
   const p=P(pid), me=T(S.user);
   if(cash>me.budget) return {ok:false,msg:'预算不足'};
+  if(rosterFull(S.user) && !givePid) return {ok:false,msg:`阵容已满（最多 ${ROSTER_MAX} 人：5 名首发 + 1 名替补），请先出售、解约或用交换报价。`};
   if(!p.team){
     signPlayer(pid,S.user,Math.round(p.salary*1.1),S.year+2); me.budget-=cash;
     addNews(`签约：${teamName(S.user)} 签下自由球员 ${playerTag(p)}（${ROLE_CN[p.role]}）。`); return {ok:true,msg:`签约成功！${playerTag(p)} 加盟。`};
@@ -3318,7 +3391,7 @@ function makeOffer(pid, cash, givePid){
   me.budget-=cash; T(seller).budget+=cash;
   signPlayer(pid,S.user,Math.max(p.salary,Math.round(fairSalary(p)*1.05)),S.year+2);
   if(givePid){ signPlayer(givePid,seller,P(givePid).salary,P(givePid).contract); }
-  ensureRoster(seller);
+  ensureRoster(seller); trimRoster(seller, true);
   addNews(`转会：${playerTag(p)} 从 ${teamName(seller)} 加盟 ${teamName(S.user)}${cash?`，转会费 ${fmtMoney(cash)}`:''}${givePid?`，${playerTag(P(givePid))} 反向加盟 ${teamName(seller)}`:''}。`);
   return {ok:true,msg:'交易达成！'};
 }
@@ -3337,10 +3410,10 @@ function bidsFor(pid){
 function sellPlayer(pid, buyer, price){
   const p=P(pid); const me=T(S.user);
   me.budget+=price; T(buyer).budget-=price;
-  signPlayer(pid,buyer,p.salary,Math.max(p.contract,S.year+1)); autoLineup(buyer);
+  signPlayer(pid,buyer,p.salary,Math.max(p.contract,S.year+1)); autoLineup(buyer); trimRoster(buyer, true);
   addNews(`转会：${teamName(S.user)} 将 ${playerTag(p)} 以 ${fmtMoney(price)} 出售给 ${teamName(buyer)}。`);
 }
-function releasePlayer(pid){ const p=P(pid); const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`); }
+function releasePlayer(pid){ const p=P(pid); if(!p || !p.team) return; const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`); }
 function aiTransfers(n){
   const mid = isMidSeasonWindow();
   // 年中转会窗：AI 几乎不主动拆队（避免破坏化学反应），仅极少次数补强短板
@@ -3364,11 +3437,51 @@ function aiTransfers(n){
     const crossTag = T(from).region !== buyer.region ? '【重磅跨赛区转会】' : '';
     buyer.budget-=price; T(from).budget+=price;
     signPlayer(p.pid,buyer.key,fairSalary(p),S.year+2);
-    autoLineup(buyer.key); ensureRoster(from);
+    autoLineup(buyer.key); trimRoster(buyer.key, true); ensureRoster(from);
     addNews(`${crossTag}${playerTag(p)} 以 ${fmtMoney(price)} 从 ${teamName(from)} 转会至 ${teamName(buyer.key)}。`);
   }
 }
 // ================= 休赛期 / 新赛季 =================
+// AI 休赛期换血（v2.1.22）：各赛区排名前 3 的队伍追逐顶级选手、组建银河战舰（可跨赛区），每队最多引进 2 人
+const SUPERTEAM_TOP_N = 3;
+const SUPERTEAM_MAX_BUYS = 2;
+function offseasonRegionOrder(region, lplRanked){
+  if(region==='LPL') return (lplRanked||S.lplOrder||[]).filter(k=>T(k));
+  return regionRank(region,'s3').filter(k=>T(k));
+}
+function aiSuperteamChase(lplRanked){
+  const log=[], moved=new Set(), chasers=new Set();
+  for(const region of REGIONS){
+    const top=offseasonRegionOrder(region, lplRanked).filter(k=>k!==S.user).slice(0,SUPERTEAM_TOP_N);
+    for(const key of top){
+      const buyer=T(key); let buys=0; chasers.add(key);
+      // 先补最弱的位置：按“全联盟可得最强选手 - 当前首发”的差距排序
+      const roles=ROLES.map(r=>({r, cur:P(buyer.lineup[r])})).sort((a,b)=>(a.cur?.rating||0)-(b.cur?.rating||0));
+      for(const {r} of roles){
+        if(buys>=SUPERTEAM_MAX_BUYS) break;
+        const cur=P(buyer.lineup[r]); const curR=cur?cur.rating:0;
+        // 同一个休赛期内，刚换过队的选手和已经出手的豪门首发不会被再次挖走，避免一名球星连转几次
+        const cands=Object.values(S.players).filter(p=>p.role===r && !p.retired && !p.legend && p.team!==key && p.team!==S.user
+          && !moved.has(p.pid) && !(chasers.has(p.team) && Object.values(T(p.team).lineup).includes(p.pid))
+          && p.rating>=Math.max(84, curR+1.5) && canTeamFitForeign(buyer,p))
+          .map(p=>({p, price:p.team?askPrice(p,key):0}))
+          .filter(c=>c.price<=buyer.budget*0.9 && fairSalary(c.p)*1.1<=Math.max(400,buyer.budget*0.25))
+          .sort((a,b)=>b.p.rating-a.p.rating || a.p.age-b.p.age);
+        const c=cands[0]; if(!c) continue;
+        const p=c.p, from=p.team;
+        buyer.budget-=c.price; if(from) T(from).budget+=c.price;
+        signPlayer(p.pid,key,Math.round(fairSalary(p)*1.1),S.year+2);
+        autoLineup(key); trimRoster(key);
+        if(from){ ensureRoster(from); if(from!==S.user) autoLineup(from); }
+        buys++; moved.add(p.pid);
+        const cross=from && T(from).region!==region;
+        log.push(`${cross?'【跨赛区】':''}${playerTag(p)} ${from?`从 ${teamName(from)} `:'以自由身'}加盟 ${teamName(key)}${c.price?`（${fmtMoney(c.price)}）`:''}`);
+      }
+    }
+  }
+  if(log.length) addNews(`🚀 豪门休赛期换血，追逐银河战舰：${log.slice(0,8).join('；')}${log.length>8?` 等 ${log.length} 笔`:''}。`);
+  return log;
+}
 function finishOffseason(){
   const y=S.year;
   const np = ensureNextPatch();
@@ -3393,7 +3506,13 @@ function finishOffseason(){
   });
   for(let i=0;i<20;i++) genRookie(S.year);
   Object.values(S.teams).forEach(t=>ensureRoster(t.key));
+  {
+    const s3f=S.events.find(e=>e.type==='lpl_s3')?.res?.final||[];
+    const lplRanked=s3f.slice(0,8).concat(S.lplOrder.filter(t=>!s3f.slice(0,8).includes(t)).sort((a,b)=>(S.points[b]||0)-(S.points[a]||0)));
+    aiSuperteamChase(lplRanked);
+  }
   aiTransfers(12);
+  Object.values(S.teams).forEach(t=>{ if(t.key!==S.user) trimRoster(t.key); });
   Object.values(S.teams).forEach(t=>{ if(t.key!==S.user) autoLineup(t.key); else { for(const r of ROLES) if(t.lineup[r] && (!P(t.lineup[r]) || P(t.lineup[r]).team!==t.key)) delete t.lineup[r]; } });
   ensureRoster(S.user);
   const s3=S.events.find(e=>e.type==='lpl_s3').res.final;

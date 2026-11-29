@@ -1,7 +1,7 @@
 {
-  "version": "2.1.21",
-  "date": "2026-11-28",
-  "notes": "完整荣誉记录 S.honors、全赛事 FMVP 与单局 MVP 统计、动态国际赛赛区杀手标签（8/5 回滞与对阵 +1 能力），并合入 Supabase 云存档权限修复 SQL",
+  "version": "2.1.22",
+  "date": "2026-11-29",
+  "notes": "转会预算下调并在选队页显示，新增自建战队（从 0 人起步），阵容上限 5+1，AI 豪门休赛期追逐银河战舰，冠军成长 ×1.1，30 岁后按潜力衰退，夺冠涨薪涨身价",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

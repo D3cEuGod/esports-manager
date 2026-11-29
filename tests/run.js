@@ -258,6 +258,8 @@ section('新档组队和存档兼容');
   const r = run(`(()=>{
     newGame('TES');
     const setup=curEvent(), team=T(S.user), initial={...team.lineup};
+    // 阵容上限 6 人：腾出一个替补位给下面的自由球员签约
+    if(rosterFull(S.user)){ const on=new Set(Object.values(team.lineup)); const b=team.roster.find(id=>!on.has(id)); team.roster=team.roster.filter(x=>x!==b); P(b).team=null; }
     const opens=isRosterSetup(setup) && eventInfo(setup).name==='重新启航（组队）' && transferWindowOpen() && !isMidSeasonWindow();
     const budget=team.budget;
     simUntilUser(true); advanceEvent();

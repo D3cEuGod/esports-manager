@@ -1,0 +1,73 @@
+// v2.1.22 转会经济：预算、自建战队、6 人阵容上限、豪门换血、冠军成长、30 岁衰退、夺冠涨薪
+const assert=require('node:assert/strict');
+const {load}=require('./harness.js');
+const run=load();
+const r=run(`(()=>{
+  Math.random=srand(2222);
+  const out={};
+  // 1. 预算下调：LPL 一档 5000 万
+  newGame('BLG');
+  out.budgetBLG=T('BLG').budget; out.budgetLGD=T('LGD').budget;
+  out.capAll=Object.values(S.teams).every(t=>t.roster.length<=ROSTER_MAX && lineupProblems(t.key).length===0);
+  // 2. 自建战队
+  newGame('LGD',{custom:{name:'星河电竞',short:'XH',seatShort:'LGD'}});
+  const me=T(S.user);
+  out.custom={name:me.name, short:me.short, roster:me.roster.length, budget:me.budget, region:me.region, inLpl:S.lplOrder.includes('LGD')};
+  const blocked=finishRosterSetup().ok===false;
+  for(const role of ROLES){
+    const fa=freeAgents().filter(p=>p.role===role).sort((a,b)=>b.rating-a.rating)[0];
+    makeOffer(fa.pid,0,null);
+  }
+  const sub=freeAgents().sort((a,b)=>b.rating-a.rating)[0]; makeOffer(sub.pid,0,null);
+  const extra=freeAgents().sort((a,b)=>b.rating-a.rating)[0];
+  const capped=makeOffer(extra.pid,0,null);
+  autoLineup(S.user);
+  out.customFlow={blocked, six:me.roster.length===6, capBlocked:!capped.ok, setup:finishRosterSetup().ok};
+  // 3. 跑 3 个赛季
+  const ages=[], superLog=[]; let guard=0, seasons=0;
+  const vet=Object.values(S.players).filter(p=>p.team && p.age>=30 && !p.retired).slice(0,6).map(p=>({pid:p.pid,age:p.age,pot:p.pot,r:p.rating}));
+  let titleChecked=null;
+  while(seasons<3 && guard++<400){
+    const ev=curEvent();
+    if(isRosterSetup(ev)){ finishRosterSetup(); continue; }
+    if(ev.type==='off'){
+      const before=S.news.length; finishOffseason(); seasons++;
+      superLog.push(S.news.slice(0,S.news.length-before+5).find(n=>n.t.includes('银河战舰'))?.t||null);
+      if(!Object.values(S.teams).filter(t=>t.key!==S.user).every(t=>t.roster.length<=ROSTER_MAX)) return {fail:'cap after off', year:S.year};
+      continue;
+    }
+    if(ev.type==='window'){ ev.done=true; aiTransfers(4); advanceEvent(); continue; }
+    startEvent();
+    const h0=(S.honors||[]).length;
+    simUntilUser(true);
+    for(let k=0;k<200 && !ev.done && nextReadyMatch();k++){ const m=nextReadyMatch(); simSeries(m,false); afterMatch(ev.stages[ev.si],m); }
+    if(!titleChecked && (S.honors||[]).length>h0){
+      const h=S.honors[S.honors.length-1];
+      const p=P(h.champRoster[0]);
+      titleChecked={ev:h.ev, stacks:p.titleStacks||0, titles:(p.titles||[]).length, mul:titleValueMul(p)};
+    }
+    if(ev.done) advanceEvent(); else return {fail:'stuck', type:ev.type};
+  }
+  out.seasons=seasons; out.year=S.year; out.superLog=superLog; out.titleChecked=titleChecked;
+  out.vets=vet.map(v=>({...v, now:P(v.pid).rating, dAge:declineAge(P(v.pid))}));
+  out.capEnd=Object.values(S.teams).filter(t=>t.key!==S.user).every(t=>t.roster.length<=ROSTER_MAX);
+  out.budgets=Object.fromEntries(['BLG','AL','T1','GEN','G2'].map(k=>[k,T(k).budget]));
+  // 冠军成长：同样条件下 1 冠的成长是无冠的 1.1 倍，结算后清零
+  const mk=()=>{ const p={pid:'g-test',role:'MID',age:25,rating:76,pot:84}; openingAttrs(p); p.development={games:12,performance:6}; return p; };
+  const a=mk(), b=mk(); b.titleStacks=1; settlePlayerDevelopment(a); settlePlayerDevelopment(b);
+  out.growth={plain:a.ratingDelta, boosted:b.ratingDelta, reset:b.titleStacks};
+  // 4. 衰退起点
+  out.decline=[90,85,82,77,70].map(pot=>declineAge({pot}));
+  return out;
+})()`);
+console.log(JSON.stringify(r,null,1));
+assert.ok(!r.fail, JSON.stringify(r));
+assert.equal(r.budgetBLG,5000); assert.ok(r.capAll,'cap at start');
+assert.deepEqual([r.custom.roster,r.custom.budget,r.custom.short,r.custom.inLpl],[0,4000,'XH',true]);
+assert.ok(r.customFlow.blocked && r.customFlow.six && r.customFlow.capBlocked && r.customFlow.setup, JSON.stringify(r.customFlow));
+assert.equal(r.seasons,3); assert.ok(r.capEnd);
+assert.ok(r.superLog.some(Boolean),'superteam chase');
+assert.ok(r.titleChecked && r.titleChecked.titles>=1 && r.titleChecked.mul>1, JSON.stringify(r.titleChecked));
+assert.ok(r.growth.boosted>r.growth.plain*1.09 && r.growth.reset===0, JSON.stringify(r.growth));
+assert.deepEqual(r.decline,[30,30,29,28,27]);
+console.log('PASS: economy, custom team, roster cap, superteams, title growth, decline.');

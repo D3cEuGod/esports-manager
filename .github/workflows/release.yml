@@ -272,3 +272,25 @@ jobs:
               --notes-file release_notes.md \
               --latest
           fi
+
+      - name: Prune older releases (keep git tags)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          # 只保留版本号最高的一个正式 release，其余 release 删除，但 git tag 全部保留。
+          # 自动更新读取 releases/latest/download/latest.json，所以最新 release 必须留着。
+          # 按版本号而不是本次 tag 判断，其它线程并发发版时也不会误删更新的版本。
+          gh api "repos/${REPO}/releases?per_page=100" --paginate \
+            --jq '.[] | select(.draft == false and .prerelease == false) | "\(.id) \(.tag_name)"' > releases.txt
+          cat releases.txt
+          KEEP=$(awk '{print $2}' releases.txt | sort -V | tail -n 1)
+          test -n "$KEEP"
+          echo "保留最新 release: ${KEEP}"
+          while read -r ID NAME; do
+            if [ "$NAME" != "$KEEP" ]; then
+              echo "删除 release ${NAME}（tag 保留）"
+              gh api -X DELETE "repos/${REPO}/releases/${ID}"
+            fi
+          done < releases.txt
+          gh release edit "${KEEP}" --latest -R "${REPO}"

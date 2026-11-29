@@ -1,7 +1,7 @@
 {
-  "version": "2.2.2",
+  "version": "2.2.5",
   "date": "2026-11-29",
-  "notes": "BP 提示“后排缺位移”会点名真正缺自保的英雄，伊泽瑞尔等有位移的英雄不再被误会；凯特琳、吉格斯、佐伊的自保值上调",
+  "notes": "新增对线克制表：五个位置共 479 组克制关系，影响 BP 胜率、选人提示与比赛对线期",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

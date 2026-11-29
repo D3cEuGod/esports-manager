@@ -1426,10 +1426,11 @@ function styleEdge(a,b){
 
 // ---------- 英雄机制克制与分路联动 ----------
 const HARD_SUPPORTS = new Set(['Alistar','Amumu','Braum','Blitzcrank','Galio','Gragas','Leona','Malphite','Maokai','Nautilus','Poppy','Rakan','Rell','Tahm Kench','Taric','Thresh','Zac',"Sett","Shen"]);
-const PEEL_CHAMPS = new Set(['Braum','Gragas','Janna','Lulu','Milio','Poppy','Renata Glasc','Tahm Kench','Taric','Thresh',"Zilean","Shen","Anivia"]);
+const PEEL_CHAMPS = new Set(['Braum','Gragas','Janna','Lulu','Milio','Poppy','Renata Glasc','Tahm Kench','Taric','Thresh',"Zilean","Shen","Anivia",
+  'Alistar','Rakan','Nami','Soraka','Sona','Morgana','Karma','Yuumi','Orianna','Ivern','Kayle']);
 const PROJECTILE_PRESSURE = new Set(['Ahri','Ashe','Caitlyn','Corki','Ezreal','Jhin','Jinx','Kai\'Sa','Kalista','Kennen','Lucian','Miss Fortune','Nidalee','Sivir','Taliyah','Varus','Xayah','Zoe',"Lux","Xerath","Vel'Koz","Heimerdinger","Akshan","Quinn"]);
-const FRONTLINE_CHAMPS = new Set(['Alistar','Braum','Dr. Mundo','Galio','Gragas','K\'Sante','Leona','Malphite','Maokai','Nautilus','Ornn','Poppy','Rell','Sejuani','Shen','Sion','Skarner','Tahm Kench','Taric','Zac',"Sett","Rammus","Nunu & Willump"]);
-const RELIABLE_CONTROL = new Set(['Alistar','Annie','Camille','Galio','Leona','Lissandra','Malzahar','Maokai','Nautilus','Ornn','Pantheon','Poppy','Rakan','Rell','Renekton','Sejuani','Skarner','Twisted Fate','Vi','Zac',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Lux","Veigar","Anivia","Warwick","Zilean"]);
+const FRONTLINE_CHAMPS = new Set(['Alistar','Braum','Dr. Mundo','Galio','Gragas','K\'Sante','Leona','Malphite','Maokai','Nautilus','Ornn','Poppy','Rell','Sejuani','Shen','Sion','Skarner','Tahm Kench','Taric','Zac',"Sett","Rammus","Nunu & Willump","Cho'Gath"]);
+const RELIABLE_CONTROL = new Set(['Alistar','Annie','Camille','Galio','Leona','Lissandra','Malzahar','Maokai','Nautilus','Ornn','Pantheon','Poppy','Rakan','Rell','Renekton','Sejuani','Skarner','Twisted Fate','Vi','Zac',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Lux","Veigar","Anivia","Warwick","Zilean",'Malphite','Jarvan IV',"Cho'Gath","K'Sante",'Kennen','Morgana','Thresh','Amumu','Syndra']);
 const COMBAT_PROFILES = Object.fromEntries(CHAMP_KEYS.map(c=>{
   const kit=window.CHAMP_TACTICS[c], tags=CH[c].tags;
   return [c,{frontline:FRONTLINE_CHAMPS.has(c)?1:tags.includes('tank')?0.5:0,
@@ -1476,7 +1477,9 @@ const SUP_STYLE = {
   "Lulu":'enchanter', "Janna":'enchanter', "Milio":'enchanter', "Nami":'enchanter', "Soraka":'enchanter',
   "Yuumi":'enchanter', "Sona":'enchanter', "Renata Glasc":'enchanter',
   "Karma":'mage', "Zyra":'mage', "Brand":'mage', "Hwei":'mage', "Morgana":'mage', "Swain":'mage',
-  "Seraphine":'mage', "Senna":'mage', "Ashe":'mage', "Bard":'mage'
+  "Seraphine":'mage', "Senna":'mage', "Ashe":'mage', "Bard":'mage',
+  "Shen":'warden', "Sett":'engage', "Fiddlesticks":'engage', "Zilean":'enchanter',
+  "Lux":'mage', "Xerath":'mage', "Anivia":'mage', "Heimerdinger":'mage'
 };
 const ADC_STYLE_CN = {aggro:'进攻型', hyper:'后期核心', poke:'消耗型'};
 const SUP_STYLE_CN = {engage:'硬开辅', warden:'护卫辅', enchanter:'软辅', mage:'法师辅'};
@@ -1488,6 +1491,12 @@ const BOT_STYLE_SYNERGY = {
 };
 // 开团＋跟进：可靠的先手开团配上范围大招跟进。
 const ENGAGE_STARTERS = new Set(['Alistar','Amumu','Diana','Galio','Gragas','Hecarim','Jarvan IV','Leona','Lissandra','Malphite','Maokai','Nautilus','Nocturne','Ornn','Rakan','Rell','Sejuani','Skarner','Vi','Wukong','Zac','Annie',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Warwick","Zaahen"]);
+// 浮空控制（击飞、击退、拉拽）：亚索大招只能接这类控制。
+const AIRBORNE_SOURCES = new Set(['Malphite','Ornn','Zac','Sion','Jarvan IV','Vi','Wukong','Xin Zhao','Sejuani','Maokai','Hecarim',
+  'Lee Sin','Gnar',"K'Sante","Cho'Gath","Rek'Sai",'Diana','Orianna','Azir','Galio','Taliyah','Alistar','Rakan','Nautilus','Rell',
+  'Thresh','Blitzcrank','Janna','Lulu','Tahm Kench','Sett','Kalista','Yone','Gragas','Poppy','Rammus','Nunu & Willump','Qiyana',
+  'Aurelion Sol','Pyke','Kayn',"Vel'Koz",'Zyra','Syndra']);
+const needsAirborne = c => c==='Yasuo';
 const AOE_FOLLOWUPS = new Set(['Orianna','Miss Fortune','Kennen','Yasuo','Yone','Diana','Rumble','Seraphine','Sona','Samira','Wukong','Galio','Azir',"Fiddlesticks","Qiyana","Vex","Aurelion Sol","Katarina"]);
 const BOT_DUOS = {
   'Ezreal+Karma': [0.56,0.36,'EZ＋卡尔玛的远程换血'],
@@ -1557,6 +1566,20 @@ function counterVictims(key, enemy){
   return (hit.length ? hit.slice(0,3) : rows.slice(0,2)).map(x=>CH[x.c].cn);
 }
 
+// 对线克制表查询：返回 [带符号强度, 原因]，正数表示 a 克制 b。
+const LANE_COUNTER_MAP = (()=>{
+  const m = {};
+  for(const [role, rows] of Object.entries(window.LANE_COUNTERS||{}))
+    for(const [a,b,t,why] of rows){ m[role+'|'+a+'|'+b] = [t, why]; m[role+'|'+b+'|'+a] = [-t, why]; }
+  return m;
+})();
+function laneCounter(role, a, b){ return (a && b && LANE_COUNTER_MAP[role+'|'+a+'|'+b]) || [0, '']; }
+const LANE_COUNTER_W = {TOP:0.22, JUG:0.15, MID:0.22, ADC:0.15, SUP:0.15};
+// 后期单带强度（0–1）：20 分钟前不起作用，25 分钟后满额。
+function champSplitPower(c, minute){
+  const v = (window.CHAMP_TACTICS[c]?.split || 0) / 3;
+  return v * Math.max(0, Math.min(1, (minute-20)/5));
+}
 function laneTacticEdge(champ, enemy){
   const own = window.CHAMP_TACTICS[champ], opp = window.CHAMP_TACTICS[enemy];
   if(!own || !opp) return 0;
@@ -1603,6 +1626,14 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
   const dive = Math.max(0, threats.engage-2)*0.5;
   const exposed = dive / (1+0.45*peel);
   fight -= 0.34 * vulnerable * exposed;
+  // 对线克制表
+  for(const role of ROLES){
+    const [t, why] = laneCounter(role, picks[role], enemy[role]);
+    if(!t) continue;
+    lane += LANE_COUNTER_W[role] * t;
+    if(notes && t>=2) notes.push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 克制 ${CH[enemy[role]].cn}：${why}`);
+    if((risks||notes) && t<=-2) (risks||notes).push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 被 ${CH[enemy[role]].cn} 克制`);
+  }
   if((risks||notes) && vulnerable*exposed>=1.4) {
     // 点名真正缺自保的后排，避免误以为同队有位移的英雄（如伊泽瑞尔）被判缺位移
     const who = immobile.sort((a,b)=>window.CHAMP_TACTICS[a].escape-window.CHAMP_TACTICS[b].escape)
@@ -1636,12 +1667,21 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
   // 开团＋跟进：有可靠先手时，范围大招英雄能接上团战
   const team = ROLES.map(r=>picks[r]).filter(Boolean);
   const starters = team.filter(c=>ENGAGE_STARTERS.has(c));
-  const followers = team.filter(c=>AOE_FOLLOWUPS.has(c) && starters.some(s=>s!==c));
+  const airborne = team.filter(c=>AIRBORNE_SOURCES.has(c));
+  const canFollow = c => needsAirborne(c) ? airborne.some(s=>s!==c) : starters.some(s=>s!==c);
+  const followers = team.filter(c=>AOE_FOLLOWUPS.has(c) && canFollow(c));
   if(followers.length){
     fight += 0.22*Math.min(2, followers.length);
     if(notes){
-      const lead = starters.find(s=>!followers.includes(s)) || starters.find(s=>s!==followers[0]);
-      notes.push(`${CH[lead].cn}先手开团，${followers.filter(c=>c!==lead).slice(0,2).map(c=>CH[c].cn).join('、')}范围大招跟进`);
+      const general = followers.filter(c=>!needsAirborne(c));
+      if(general.length){
+        const lead = starters.find(s=>!general.includes(s)) || starters.find(s=>s!==general[0]);
+        notes.push(`${CH[lead].cn}先手开团，${general.filter(c=>c!==lead).slice(0,2).map(c=>CH[c].cn).join('、')}范围大招跟进`);
+      }
+      for(const c of followers.filter(needsAirborne)){
+        const src = airborne.find(s=>s!==c);
+        notes.push(`${CH[src].cn}击飞，${CH[c].cn}接大`);
+      }
     }
   } else if(!starters.length && team.length>=4 && team.filter(c=>AOE_FOLLOWUPS.has(c)).length>=2){
     fight -= 0.25;
@@ -1660,9 +1700,26 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
     if(!hard && (risks||notes)) (risks||notes).push('炸弹人下路缺少硬辅留人与保护');
   }
 
+  // 上单慎：大招远程护住后期核心
+  if(picks.TOP==='Shen' && (ADC_STYLE[picks.ADC]==='hyper' || ROLES.some(r=>r!=='TOP' && CH[picks[r]]?.tags.includes('scale')))){
+    fight += 0.12;
+    if(notes) notes.push('慎大招远程保护后排');
+  }
+  // 后期单带：只看最强的一名单带手，权重保持小幅
+  const splitOf = side => Math.max(0, ...ROLES.filter(r=>r!=='SUP').map(r=>window.CHAMP_TACTICS[side[r]]?.split||0));
+  const ownSplit = splitOf(picks), oppSplit = splitOf(enemy);
+  let splitLate = 0;
+  if(ownSplit>=2){
+    splitLate = 0.16*(ownSplit-1) + (oppSplit<2 ? 0.08 : 0);
+    if(notes && ownSplit>=3){
+      const sp = ROLES.map(r=>picks[r]).find(c=>(window.CHAMP_TACTICS[c]?.split||0)===ownSplit);
+      notes.push(`后期单带：${CH[sp].cn}`);
+    }
+  }
+
   const early = clamp(lane*1.25 + fight*0.28,-2.7,2.7);
   const midgame = clamp(lane*0.34 + fight,-3.35,3.35);
-  const late = clamp(lane*0.18 + fight*0.92,-3.08,3.08);
+  const late = clamp(lane*0.18 + fight*0.92 + splitLate,-3.08,3.08);
   return {early, mid:midgame, late, score:early*0.30 + midgame*0.35 + late*0.35};
 }
 
@@ -1710,12 +1767,13 @@ function aiChooseSide(meKey, oppKey, locked, gameSeed){
 }
 
 // 赛前峡谷 1v1 SOLO 选边赛：默认推选本队最佳 SOLO 选手与英雄
+const SOLO_ROLES = ['TOP','MID','ADC'];
 function defaultSoloPick(teamKey){
   const lu = lineupMap(teamKey);
-  // 优先中上/ADC 等操作位 + 能力最高者
-  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0, JUG:0.6, SUP:-3.0};
+  // 1v1 只派中单 / 上单 / 射手，打野与辅助不出场；同等实力下中 > 上 > 射手
+  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0};
   let bestR = 'MID', bestScore = -1e9;
-  for(const r of ROLES){
+  for(const r of SOLO_ROLES){
     const p = lu[r]; if(!p) continue;
     const sc = effRating(p, r) + (roleBias[r]||0);
     if(sc > bestScore){ bestScore = sc; bestR = r; }
@@ -2293,8 +2351,11 @@ function draftPickReasons(before, after, side, champ, role){
   if(!CH[champ].roles.includes(role)) cons.push(`非本位英雄（打${ROLE_CN[role]}）`);
   const foe=before.picks[opp][role];
   if(foe && CH[foe]){
+    const [mu, why]=laneCounter(role, champ, foe);
     const edge=laneTacticEdge(champ,foe)-laneTacticEdge(foe,champ);
-    if(edge>=0.2) pros.push(`对位${CH[foe].cn}占优`);
+    if(mu>0) pros.push(`克制${CH[foe].cn}：${why}`);
+    else if(mu<0) cons.push(`被${CH[foe].cn}克制：${why}`);
+    else if(edge>=0.2) pros.push(`对位${CH[foe].cn}占优`);
     else if(edge<=-0.2) cons.push(`对位被${CH[foe].cn}压制`);
   }
   const n0=draftNotesSplit(draftPower(before,side)), n1=draftNotesSplit(draftPower(after,side));

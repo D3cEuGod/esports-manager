@@ -483,7 +483,8 @@ const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   // 中后期按真实规则分经验后英雄等级更高，参考曲线同步抬高约 2 级，推塔节奏不变
   return Math.exp(SIM5.LV*(Math.min(18,1+t/110)+clamp((t-840)/420,0,2.6))+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
 });
-const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0);
+// c.mu：对线克制表带来的对线期加成（每档 1.5 分，只在对线期生效）
+const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0)+(c.mu||0);
 const skFight = (c, late) => c.sk+(late?SIM5.TF_LATE:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
 const skSkirm = c => c.sk+.70*(c.at?.react||0);
 const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
@@ -574,6 +575,10 @@ function createGame5(d, opts){
     tm.siegeNeed=clamp(1.02-tm.macro*.006,0.97,1.09);
   }
   G.rosters={A:G.champs.slice(0,5),B:G.champs.slice(5)};
+  for(const c of G.champs){
+    const foe=G.champs.find(x=>x.side!==c.side && x.role===c.role);
+    c.mu=foe ? 1.5*laneCounter(c.role, c.c, foe.c)[0] : 0;
+  }
   G.avgSk = {A: G.champs.filter(c=>c.side==='A').reduce((s,c)=>s+c.sk,0)/5, B: G.champs.filter(c=>c.side==='B').reduce((s,c)=>s+c.sk,0)/5};
   if(G.rec){ G.champs.forEach(c=>c.items.forEach(id=>G.evs.push([0,'B',c.i,id]))); recFrame5(G); recStats5(G); }
   return G;
@@ -609,6 +614,8 @@ function champPow(G, c, pressure){
   if(tm.baronT > G.t) p *= 1.10;
   if(tm.elderT > G.t) p *= 1.35;
   p *= 1 + tm.drakes.length*0.011 + (tm.soul?0.044:0);
+  // 后期单带：在边路带线时一打一与推塔更强（最高 +15%）
+  if(c.task && c.task.k==='split' && G.t>=1200) p *= 1 + 0.15*champSplitPower(c.c, G.t/60);
   return p;
 }
 function teamPow(G, side){ let s=0; for(const c of G.champs) if(c.side===side) s += c.pw||0; return s; }

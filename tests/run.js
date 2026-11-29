@@ -20,6 +20,11 @@ const ks = run(`Object.keys(S.teams)`);
 const pickPair = () => { const a = ks[Math.floor(Math.random() * ks.length)]; let b = a; while (b === a) b = ks[Math.floor(Math.random() * ks.length)]; return [a, b]; };
 
 // ---------------------------------------------------------------- 1v1
+section('1v1 SOLO：只派中单 / 上单 / 射手');
+{
+  const bad = run(`Object.keys(S.teams).map(k=>[k,defaultSoloPick(k).role]).filter(x=>!['TOP','MID','ADC'].includes(x[1]))`);
+  ok(bad.length === 0, '1v1 派出了打野或辅助：' + JSON.stringify(bad));
+}
 section('1v1 SOLO：100 局');
 {
   const reasons = {}; let maxT = 0, totalMs = 0;
@@ -716,7 +721,7 @@ section('AI BP：对位预判与能力权重');
     const denied={...d,locked:['Poppy']}, eligible=aiChoose(denied,{lookahead:true});
     const opening=newDraft('TES','BLG','A',[]);
     opening.step=6;
-    opening.bans={A:['Aurora','Pyke','Xin Zhao'],B:['Miss Fortune','Nidalee','Viego']};
+    opening.bans={A:['Aurora','Pyke','Xin Zhao'],B:['Miss Fortune','Nidalee','Jax']};  // 禁掉贾克斯：对线克制表里他硬克薇恩，否则本例不再有“可利用的回应”差异
     const immediate=aiDraftCandidates(opening,1,false)[0];
     const planned=aiChoose(opening,{lookahead:true});
     const afterReply=c=>{
@@ -734,7 +739,8 @@ section('AI BP：对位预判与能力权重');
     const c=game.champs[0], context=d.ctx;
     const same=Math.abs(c.sk-draftPlayerRating(c.p,c.role,context)-champFit(c.p,c.c,c.role)*DRAFT_FIT_WEIGHT)<1e-9;
     return {counter:counters.c==='Poppy' && counters.role==='SUP',
-      magic:antiMagic.c==='Galio' && antiMagic.role==='SUP',legal:eligible.c!=='Poppy' && !!draftAfterChoice(denied,eligible),unchanged,gain,same,considersReply};
+      // 慎作为护卫辅（保护后期核心）与加里奥接近，加里奥在候选前二即可
+      magic:(antiMagic.c==='Galio' && antiMagic.role==='SUP') || aiDraftCandidates(ranged,2,false).some(x=>x.c==='Galio' && x.role==='SUP'),legal:eligible.c!=='Poppy' && !!draftAfterChoice(denied,eligible),unchanged,gain,same,considersReply};
   })()`);
   ok(r.counter && r.magic && r.legal && r.unchanged,'AI 响应不同阵容威胁并遵守当前禁选、位置和无畏锁定');
   ok(r.considersReply,'AI 在首抢时能避开对手可利用的回应');

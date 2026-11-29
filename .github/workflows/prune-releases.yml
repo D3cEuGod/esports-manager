@@ -1,0 +1,30 @@
+name: Prune older releases (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep only the newest release (git tags kept)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/${REPO}/releases?per_page=100" --paginate \
+            --jq '.[] | select(.draft == false and .prerelease == false) | "\(.id) \(.tag_name)"' > releases.txt
+          cat releases.txt
+          KEEP=$(awk '{print $2}' releases.txt | sort -V | tail -n 1)
+          test -n "$KEEP"
+          echo "保留最新 release: ${KEEP}"
+          while read -r ID NAME; do
+            if [ "$NAME" != "$KEEP" ]; then
+              echo "删除 release ${NAME}（tag 保留）"
+              gh api -X DELETE "repos/${REPO}/releases/${ID}"
+            fi
+          done < releases.txt
+          gh release edit "${KEEP}" --latest -R "${REPO}"

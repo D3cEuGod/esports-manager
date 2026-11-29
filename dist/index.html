@@ -1518,7 +1518,7 @@ window.CHAMPS = [
  ["Malphite","石头人",["TOP","SUP"],["engage"],"AP"],
  ["Poppy","波比",["TOP","JUG","SUP"],["protect","pick"],"AD"],
  ["Rengar","狮子狗",["TOP","JUG"],["pick","early"],"AD"],
- ["Udyr","乌迪尔",["TOP","JUG"],["early","protect"],"AP"],
+ ["Udyr","乌迪尔",["TOP","JUG"],["early","engage"],"AP"],
  ["Volibear","狗熊",["TOP","JUG"],["early","engage"],"MIX"],
  ["Olaf","奥拉夫",["TOP","JUG"],["early","split"],"AD"],
  ["Cho'Gath","大虫子",["TOP","MID"],["protect","scale"],"AP"],
@@ -1645,7 +1645,7 @@ window.CHAMPS = [
  ["Irelia","刀妹",["TOP","MID"],["early","pick"],"AD"],
  ["Kassadin","卡萨丁",["MID"],["scale","pick"],"AP"],
  ["Katarina","卡特",["MID"],["pick","scale"],"AP"],
- ["Kayle","天使",["TOP"],["scale"],"MIX"],
+ ["Kayle","天使",["TOP"],["scale","protect"],"MIX"],
  ["Kayn","凯隐",["JUG"],["pick","scale"],"AD"],
  ["Lux","拉克丝",["SUP","MID"],["poke","pick"],"AP"],
  ["Master Yi","剑圣",["JUG"],["scale"],"AD"],
@@ -1696,7 +1696,7 @@ window.CHAMP_TACTICS = Object.fromEntries([
  // ---- 上野 ----
  ['Aatrox',1,1,0,1,1,1], ['Ambessa',2,2,0,1,2,1], ['Camille',2,2,0,2,2,0],
  ['Gnar',2,2,1,2,1,1], ['Gwen',1,2,2,2,0,1], ['Jax',2,2,1,2,2,0],
- ['Jayce',1,1,0,1,1,2], ["K'Sante",1,2,0,1,1,1], ['Kennen',0,2,2,1,2,1],
+ ['Jayce',1,1,0,1,1,2], ["K'Sante",1,2,0,1,2,1], ['Kennen',0,2,2,1,2,1],
  ['Renekton',2,2,0,1,2,0], ['Rumble',0,1,2,1,1,2], ['Sion',0,1,1,1,2,1],
  ['Ornn',2,1,2,1,2,2], ['Fiora',2,2,0,2,0,0], ['Gangplank',0,1,0,1,1,2],
  ['Gragas',1,2,2,1,2,1], ['Mordekaiser',0,1,2,1,2,1], ['Yorick',0,0,0,1,1,1],
@@ -1716,7 +1716,7 @@ window.CHAMP_TACTICS = Object.fromEntries([
  ['Azir',2,2,2,2,2,2], ['Orianna',0,1,2,1,2,2], ['Syndra',0,1,2,0,2,2],
  ['Ahri',1,2,2,0,2,2], ['Sylas',2,1,2,1,2,1], ['LeBlanc',2,2,2,0,1,1],
  ['Taliyah',0,1,2,0,1,2], ['Viktor',0,1,2,1,1,2], ['Corki',0,2,1,2,0,2],
- ['Yone',1,2,1,2,2,0], ['Yasuo',1,1,0,2,1,0], ['Akali',2,2,2,1,1,0],
+ ['Yone',1,2,1,2,2,0], ['Yasuo',1,0,0,2,1,0], ['Akali',2,2,2,1,1,0],
  ['Galio',1,1,2,1,2,1], ['Ryze',0,1,2,0,1,1], ['Hwei',0,1,2,0,2,2],
  ['Aurora',1,2,2,1,1,1], ['Annie',0,1,2,0,2,1], ['Mel',0,1,2,1,1,2],
  ['Zoe',0,1,2,1,1,2], ['Cassiopeia',0,1,2,0,1,1], ['Twisted Fate',0,1,2,2,2,1],
@@ -1758,6 +1758,19 @@ window.CHAMP_TACTICS = Object.fromEntries([
  ['Warwick',2,1,1,2,2,0], ['Xerath',0,0,2,0,1,2], ['Zed',0,2,0,1,1,0],
  ['Zilean',0,1,2,0,1,2], ['Zaahen',2,1,0,2,2,0]
 ].map(([id,dash,escape,magic,autos,engage,range]) => [id,{dash,escape,magic,autos,engage,range}]));
+// 后期单带（0–3）：后期一打一、推塔与边线牵制能力。3 顶尖单带，2 能稳定带线，1 偶尔可带，未列出为 0。
+// 读取：CHAMP_TACTICS[c].split；随时间的强度见 engine.js champSplitPower。
+const CHAMP_SPLIT = {
+  3: ['Jax','Fiora','Tryndamere','Camille','Yorick','Nasus','Gwen','Kayle'],
+  2: ['Riven','Irelia','Quinn','Shen','Gangplank','Trundle','Sion','Darius','Illaoi','Master Yi','Ambessa','Vayne',"Bel'Veth",'Zaahen'],
+  1: ['Aatrox','Garen','Teemo','Singed','Udyr','Olaf','Volibear','Renekton','Jayce','Yone','Yasuo','Akali','Fizz','Ekko',
+      'Twisted Fate','Kled','Mordekaiser','Urgot','Gnar',"K'Sante",'Kennen','Akshan','Kassadin','Viego','Shyvana','Talon',
+      'Zed','Warwick','Rengar','Kayn','Xin Zhao','Wukong','Sett','Dr. Mundo','Tristana','Sivir','Ziggs','Corki','Nilah',
+      'Graves','Aurora','Ryze']
+};
+for(const [v,list] of Object.entries(CHAMP_SPLIT)) for(const c of list) if(window.CHAMP_TACTICS[c]) window.CHAMP_TACTICS[c].split=+v;
+for(const k of Object.keys(window.CHAMP_TACTICS)) if(window.CHAMP_TACTICS[k].split==null) window.CHAMP_TACTICS[k].split=0;
+
 
 // --- Generated professional data ---
 window.PRO_PLAYER_DATA = {
@@ -2942,6 +2955,499 @@ pairs: {
   "zeka|zeus": 208,
   "zhuo|zika": 39
 }
+};
+
+// 对线克制表：[克制方, 被克制方, 强度 1 小优 / 2 明显 / 3 硬克, 原因]，按位置区分。未列出的对位按 laneTacticEdge 公式估算。
+window.LANE_COUNTERS = {
+  TOP: [
+    ["Fiora", "Renekton", 2, "格挡眩晕，长线换血稳赢"],
+    ["Fiora", "Sion", 2, "真伤破坦，格挡蓄力击飞"],
+    ["Fiora", "K'Sante", 2, "真伤打坦，格挡关键控制"],
+    ["Fiora", "Ornn", 2, "真伤克坦克，持续点破绽"],
+    ["Fiora", "Malphite", 1, "格挡大招，后期压制坦克"],
+    ["Fiora", "Mordekaiser", 1, "格挡大招与 Q，近身换血占优"],
+    ["Fiora", "Shen", 1, "真伤破盾，后期单挑占优"],
+    ["Fiora", "Cho'Gath", 2, "真伤打坦，格挡沉默"],
+    ["Fiora", "Dr. Mundo", 2, "真伤与重伤压制回复"],
+    ["Fiora", "Garen", 1, "格挡沉默，后期单挑占优"],
+    ["Jax", "Irelia", 2, "反击风暴挡普攻，近身换血占优"],
+    ["Jax", "Tryndamere", 2, "反击风暴克普攻英雄"],
+    ["Jax", "Yasuo", 2, "反击风暴克普攻英雄"],
+    ["Jax", "Yone", 2, "反击风暴克普攻英雄"],
+    ["Jax", "Vayne", 2, "反击风暴挡普攻，跳脸留人"],
+    ["Jax", "Riven", 1, "闪避普攻，后期单挑占优"],
+    ["Jax", "Nasus", 1, "前期压刀，后期单挑占优"],
+    ["Jax", "Gwen", 1, "反击风暴打断换血"],
+    ["Renekton", "Aatrox", 1, "拉近距离躲 Q 甜点"],
+    ["Renekton", "Yasuo", 2, "前期爆发压制"],
+    ["Renekton", "Yone", 2, "前期强势压制"],
+    ["Renekton", "Kayle", 3, "前期压死天使"],
+    ["Renekton", "Vladimir", 2, "前期压制，打断发育"],
+    ["Renekton", "Gwen", 1, "前期压制"],
+    ["Renekton", "Riven", 1, "前期换血占优"],
+    ["Renekton", "Nasus", 2, "前期压刀"],
+    ["Renekton", "Kled", 1, "眩晕打断冲锋"],
+    ["Jayce", "Sion", 2, "长手消耗压制"],
+    ["Jayce", "Ornn", 1, "远程消耗压制"],
+    ["Jayce", "K'Sante", 1, "远程消耗压制"],
+    ["Jayce", "Kayle", 2, "前期压制"],
+    ["Jayce", "Nasus", 2, "长手压刀"],
+    ["Jayce", "Cho'Gath", 1, "远程消耗压制"],
+    ["Jayce", "Yorick", 1, "远程清墓碑压线"],
+    ["Jayce", "Gragas", 1, "远程消耗压制"],
+    ["Gnar", "Sion", 1, "远程消耗压制"],
+    ["Gnar", "Ornn", 1, "远程消耗压制"],
+    ["Gnar", "Darius", 2, "远程风筝，不让叠血怒"],
+    ["Gnar", "Garen", 2, "远程风筝"],
+    ["Gnar", "Sett", 1, "远程风筝"],
+    ["Gnar", "Mordekaiser", 1, "远程风筝"],
+    ["Gnar", "Illaoi", 1, "远程躲触手"],
+    ["Gnar", "Nasus", 1, "远程压刀"],
+    ["Kennen", "Sion", 2, "远程消耗加眩晕"],
+    ["Kennen", "Gragas", 1, "远程消耗压制"],
+    ["Kennen", "Darius", 2, "远程风筝"],
+    ["Kennen", "Garen", 2, "远程风筝"],
+    ["Kennen", "Sett", 2, "远程风筝"],
+    ["Kennen", "Mordekaiser", 1, "远程消耗压制"],
+    ["Kennen", "Ornn", 1, "远程消耗压制"],
+    ["Kennen", "Nasus", 2, "远程压刀"],
+    ["Rumble", "Sion", 1, "喷火与减速压制近战"],
+    ["Rumble", "K'Sante", 1, "喷火压制近战"],
+    ["Rumble", "Ornn", 1, "喷火压制近战"],
+    ["Rumble", "Kled", 1, "减速拉开距离"],
+    ["Rumble", "Aatrox", 1, "减速躲 Q 甜点"],
+    ["Rumble", "Nasus", 1, "前期压刀"],
+    ["Teemo", "Darius", 2, "致盲普攻并风筝"],
+    ["Teemo", "Garen", 2, "致盲普攻并风筝"],
+    ["Teemo", "Nasus", 2, "致盲普攻压刀"],
+    ["Teemo", "Tryndamere", 2, "致盲普攻"],
+    ["Teemo", "Sett", 1, "致盲普攻"],
+    ["Teemo", "Jax", 1, "致盲普攻"],
+    ["Quinn", "Darius", 2, "远程风筝"],
+    ["Quinn", "Garen", 2, "远程风筝"],
+    ["Quinn", "Nasus", 2, "远程压刀"],
+    ["Quinn", "Sion", 1, "远程消耗压制"],
+    ["Quinn", "Ornn", 1, "远程消耗压制"],
+    ["Quinn", "Kayle", 2, "前期压制"],
+    ["Quinn", "Rengar", 1, "致盲反制突进"],
+    ["Vayne", "Garen", 2, "远程风筝"],
+    ["Vayne", "Sion", 2, "百分比真伤打坦"],
+    ["Vayne", "Ornn", 2, "百分比真伤打坦"],
+    ["Vayne", "K'Sante", 1, "百分比真伤打坦"],
+    ["Vayne", "Cho'Gath", 2, "百分比真伤打坦"],
+    ["Vayne", "Dr. Mundo", 2, "百分比真伤打坦"],
+    ["Vayne", "Darius", 1, "远程风筝"],
+    ["Malphite", "Tryndamere", 2, "护甲与减攻速"],
+    ["Malphite", "Yasuo", 2, "护甲与减攻速"],
+    ["Malphite", "Yone", 1, "护甲与减攻速"],
+    ["Malphite", "Riven", 1, "护甲克物理爆发"],
+    ["Malphite", "Irelia", 1, "护甲与减攻速"],
+    ["Malphite", "Vayne", 2, "护甲与减攻速"],
+    ["Malphite", "Quinn", 1, "护甲与减攻速"],
+    ["Malphite", "Jayce", 1, "护甲克物理消耗"],
+    ["Poppy", "Irelia", 2, "W 打断突进"],
+    ["Poppy", "Yone", 2, "W 打断突进"],
+    ["Poppy", "Yasuo", 2, "W 打断突进"],
+    ["Poppy", "Camille", 2, "W 拦截钩索"],
+    ["Poppy", "Riven", 1, "W 打断突进"],
+    ["Poppy", "Jax", 1, "W 打断跳斩"],
+    ["Poppy", "Kled", 1, "W 打断冲锋"],
+    ["Poppy", "Aatrox", 1, "W 打断位移"],
+    ["Darius", "Nasus", 1, "前期压制"],
+    ["Darius", "Yorick", 1, "前期压制"],
+    ["Darius", "Sion", 1, "流血压制坦克"],
+    ["Darius", "Cho'Gath", 1, "流血压制坦克"],
+    ["Darius", "Dr. Mundo", 2, "重伤压制回复"],
+    ["Darius", "K'Sante", 1, "流血压制坦克"],
+    ["Darius", "Tryndamere", 1, "拉人与重伤压制"],
+    ["Mordekaiser", "Ornn", 1, "法术伤害打坦"],
+    ["Mordekaiser", "Cho'Gath", 1, "法术伤害打坦"],
+    ["Mordekaiser", "Malphite", 1, "法术伤害无视护甲"],
+    ["Mordekaiser", "K'Sante", 1, "大招单挑压制"],
+    ["Mordekaiser", "Sion", 1, "法术伤害打坦"],
+    ["Gwen", "K'Sante", 2, "真伤与 W 免伤"],
+    ["Gwen", "Ornn", 1, "百分比伤害打坦"],
+    ["Gwen", "Sion", 1, "百分比伤害打坦"],
+    ["Gwen", "Cho'Gath", 1, "百分比伤害打坦"],
+    ["Gwen", "Malphite", 1, "法术伤害无视护甲"],
+    ["Camille", "Sion", 1, "真伤打坦"],
+    ["Camille", "K'Sante", 1, "真伤打坦"],
+    ["Camille", "Cho'Gath", 1, "真伤打坦"],
+    ["Camille", "Ornn", 1, "真伤打坦"],
+    ["Irelia", "Kayle", 2, "前期压制"],
+    ["Irelia", "Vladimir", 1, "前期压制"],
+    ["Irelia", "Yasuo", 1, "前期换血占优"],
+    ["Irelia", "Gangplank", 1, "近身压制"],
+    ["Shen", "Yasuo", 2, "W 格挡普攻"],
+    ["Shen", "Tryndamere", 2, "W 格挡普攻"],
+    ["Shen", "Yone", 1, "W 格挡普攻"],
+    ["Shen", "Irelia", 1, "W 格挡普攻"],
+    ["Trundle", "Ornn", 2, "吸取坦克属性"],
+    ["Trundle", "Sion", 2, "吸取坦克属性"],
+    ["Trundle", "K'Sante", 2, "吸取坦克属性"],
+    ["Trundle", "Cho'Gath", 2, "吸取坦克属性"],
+    ["Trundle", "Malphite", 2, "吸取坦克属性"],
+    ["Trundle", "Dr. Mundo", 2, "吸取坦克属性"],
+    ["Pantheon", "Kayle", 2, "前期压制"],
+    ["Pantheon", "Gangplank", 1, "前期压制"],
+    ["Pantheon", "Vladimir", 1, "前期压制"],
+    ["Urgot", "Sion", 1, "百分比伤害打坦"],
+    ["Urgot", "Ornn", 1, "百分比伤害打坦"],
+    ["Urgot", "Dr. Mundo", 1, "斩杀克制坦克"],
+    ["Garen", "Kayle", 2, "沉默与前期压制"],
+    ["Garen", "Vladimir", 1, "前期压制"],
+    ["Yorick", "Sion", 1, "食尸鬼压线"],
+    ["Yorick", "Ornn", 1, "食尸鬼压线"],
+    ["Tryndamere", "Sion", 1, "暴击打坦"],
+    ["Varus", "Sion", 1, "远程消耗压制"],
+    ["Varus", "Ornn", 1, "远程消耗压制"],
+    ["Sett", "Gwen", 1, "近身换血占优"],
+    ["Illaoi", "Cho'Gath", 1, "触手压制坦克"],
+    ["Illaoi", "Ornn", 1, "触手压制坦克"],
+    ["Aatrox", "Sion", 1, "续航与消耗压制"],
+    ["Aatrox", "Ornn", 1, "续航与消耗压制"],
+    ["Olaf", "Trundle", 1, "前期换血占优"],
+    ["Olaf", "Sion", 1, "真伤打坦"],
+    ["Kled", "Ornn", 1, "冲锋留人压制"],
+    ["Akali", "Sion", 1, "法术伤害与机动压制"],
+    ["Volibear", "Gnar", 1, "近身压制"],
+    ["Gangplank", "Kayle", 1, "前期压制"],
+    ["Gangplank", "Nasus", 1, "远程消耗压刀"],
+    ["Sion", "Kayle", 1, "前期压制"],
+    ["K'Sante", "Yone", 1, "控制打断位移"],
+    ["Cho'Gath", "Yone", 1, "沉默打断位移"],
+    ["Ornn", "Gragas", 1, "前排对拼占优"],
+    ["Riven", "Garen", 1, "机动换血占优"],
+    ["Ambessa", "Jayce", 1, "近身压制长手"],
+    ["Ambessa", "Ornn", 1, "百分比伤害打坦"],
+    ["Aurora", "Sion", 1, "远程消耗压制"]
+  ],
+  JUG: [
+    ["Lee Sin", "Karthus", 2, "前期入侵压制"],
+    ["Lee Sin", "Master Yi", 2, "前期入侵压制"],
+    ["Lee Sin", "Shyvana", 2, "前期入侵压制"],
+    ["Lee Sin", "Fiddlesticks", 2, "前期入侵压制"],
+    ["Lee Sin", "Evelynn", 1, "前期入侵压制"],
+    ["Lee Sin", "Lillia", 1, "前期入侵压制"],
+    ["Lee Sin", "Bel'Veth", 1, "前期入侵压制"],
+    ["Lee Sin", "Amumu", 1, "前期入侵压制"],
+    ["Xin Zhao", "Master Yi", 2, "前期入侵压制"],
+    ["Xin Zhao", "Karthus", 2, "前期入侵压制"],
+    ["Xin Zhao", "Lillia", 1, "前期入侵压制"],
+    ["Xin Zhao", "Bel'Veth", 1, "前期入侵压制"],
+    ["Xin Zhao", "Kindred", 1, "近身压制"],
+    ["Rek'Sai", "Kindred", 1, "前期入侵压制"],
+    ["Rek'Sai", "Karthus", 2, "前期入侵压制"],
+    ["Rek'Sai", "Master Yi", 2, "前期入侵压制"],
+    ["Rek'Sai", "Shyvana", 1, "前期入侵压制"],
+    ["Elise", "Karthus", 2, "前期入侵压制"],
+    ["Elise", "Master Yi", 2, "前期入侵压制"],
+    ["Elise", "Shyvana", 1, "前期入侵压制"],
+    ["Elise", "Fiddlesticks", 1, "前期入侵压制"],
+    ["Nidalee", "Sejuani", 1, "前期入侵压制"],
+    ["Nidalee", "Maokai", 1, "前期入侵压制"],
+    ["Nidalee", "Zac", 1, "前期入侵压制"],
+    ["Nidalee", "Amumu", 1, "前期入侵压制"],
+    ["Graves", "Ivern", 2, "前期入侵压制"],
+    ["Graves", "Karthus", 2, "前期入侵压制"],
+    ["Graves", "Master Yi", 1, "前期入侵压制"],
+    ["Graves", "Sejuani", 1, "刷野快、入侵压制"],
+    ["Rammus", "Master Yi", 2, "嘲讽与反伤克普攻"],
+    ["Rammus", "Kindred", 2, "嘲讽与反伤克普攻"],
+    ["Rammus", "Graves", 2, "嘲讽与反伤克普攻"],
+    ["Rammus", "Bel'Veth", 2, "嘲讽与反伤克普攻"],
+    ["Rammus", "Kha'Zix", 1, "护甲克物理刺客"],
+    ["Rammus", "Viego", 1, "嘲讽克普攻"],
+    ["Rammus", "Shyvana", 1, "嘲讽克普攻"],
+    ["Trundle", "Sejuani", 1, "吸取坦克属性"],
+    ["Trundle", "Maokai", 1, "吸取坦克属性"],
+    ["Trundle", "Skarner", 1, "吸取坦克属性"],
+    ["Trundle", "Zac", 1, "吸取坦克属性"],
+    ["Shaco", "Karthus", 2, "前期入侵压制"],
+    ["Shaco", "Ivern", 1, "前期入侵压制"],
+    ["Kha'Zix", "Ivern", 2, "孤立击杀"],
+    ["Kha'Zix", "Lillia", 1, "孤立击杀"],
+    ["Kha'Zix", "Karthus", 2, "孤立击杀"],
+    ["Pantheon", "Karthus", 2, "前期入侵压制"],
+    ["Pantheon", "Master Yi", 1, "前期压制"],
+    ["Pantheon", "Kindred", 1, "前期压制"],
+    ["Jarvan IV", "Karthus", 1, "前期压制"],
+    ["Jarvan IV", "Lillia", 1, "前期压制"],
+    ["Viego", "Karthus", 1, "前期压制"],
+    ["Wukong", "Karthus", 1, "前期压制"],
+    ["Vi", "Karthus", 1, "前期压制"],
+    ["Vi", "Kindred", 1, "大招锁定压制"],
+    ["Poppy", "Kayn", 1, "W 打断突进"],
+    ["Poppy", "Lee Sin", 1, "W 打断突进"],
+    ["Poppy", "Rek'Sai", 1, "W 打断突进"],
+    ["Briar", "Karthus", 1, "前期压制"],
+    ["Taliyah", "Lee Sin", 1, "岩墙限制突进"],
+    ["Volibear", "Lillia", 1, "前期压制"],
+    ["Skarner", "Kindred", 1, "压制留人"],
+    ["Warwick", "Master Yi", 1, "压制打断"],
+    ["Hecarim", "Ivern", 1, "前期压制"],
+    ["Diana", "Kindred", 1, "前期压制"],
+    ["Zed", "Karthus", 1, "前期压制"]
+  ],
+  MID: [
+    ["Malzahar", "Yasuo", 2, "被动挡技能，压制打断"],
+    ["Malzahar", "Zed", 2, "压制大招克刺客"],
+    ["Malzahar", "Talon", 2, "压制打断突进"],
+    ["Malzahar", "Katarina", 2, "压制打断大招"],
+    ["Malzahar", "Akali", 1, "压制留人"],
+    ["Malzahar", "Yone", 1, "压制留人"],
+    ["Malzahar", "Naafiri", 1, "压制留人"],
+    ["Lissandra", "Zed", 2, "大招自保反手"],
+    ["Lissandra", "Katarina", 2, "控制打断大招"],
+    ["Lissandra", "Akali", 1, "控制留人"],
+    ["Lissandra", "Yasuo", 2, "控制克近战"],
+    ["Lissandra", "Yone", 2, "控制克近战"],
+    ["Lissandra", "Fizz", 1, "控制留人"],
+    ["Lissandra", "Talon", 1, "控制克刺客"],
+    ["Lissandra", "Qiyana", 1, "控制克刺客"],
+    ["Lissandra", "Irelia", 1, "控制克近战"],
+    ["Annie", "Yasuo", 1, "点燃与眩晕压制"],
+    ["Annie", "Katarina", 1, "眩晕打断大招"],
+    ["Vex", "Yasuo", 2, "恐惧打断位移"],
+    ["Vex", "Yone", 2, "恐惧打断位移"],
+    ["Vex", "Akali", 2, "恐惧打断位移"],
+    ["Vex", "Katarina", 2, "恐惧打断位移"],
+    ["Vex", "Irelia", 2, "恐惧打断位移"],
+    ["Vex", "Fizz", 1, "恐惧打断位移"],
+    ["Vex", "Ekko", 1, "恐惧打断位移"],
+    ["Vex", "Zed", 1, "恐惧打断位移"],
+    ["Vex", "Sylas", 1, "恐惧打断位移"],
+    ["Vex", "Qiyana", 1, "恐惧打断位移"],
+    ["Vex", "Naafiri", 1, "恐惧打断位移"],
+    ["Galio", "Katarina", 2, "魔抗被动加嘲讽"],
+    ["Galio", "LeBlanc", 2, "魔抗被动加嘲讽"],
+    ["Galio", "Syndra", 1, "魔抗被动吸收爆发"],
+    ["Galio", "Ahri", 1, "魔抗被动吸收爆发"],
+    ["Galio", "Fizz", 1, "魔抗被动吸收爆发"],
+    ["Galio", "Akali", 1, "魔抗被动加嘲讽"],
+    ["Galio", "Veigar", 1, "魔抗被动吸收爆发"],
+    ["Talon", "Xerath", 2, "远程法师怕近身"],
+    ["Talon", "Vel'Koz", 2, "远程法师怕近身"],
+    ["Talon", "Lux", 2, "远程法师怕近身"],
+    ["Talon", "Ziggs", 2, "远程法师怕近身"],
+    ["Talon", "Aurelion Sol", 1, "前期压制"],
+    ["Talon", "Twisted Fate", 2, "刺杀脆皮法师"],
+    ["Zed", "Xerath", 2, "远程法师怕近身"],
+    ["Zed", "Vel'Koz", 2, "远程法师怕近身"],
+    ["Zed", "Lux", 2, "远程法师怕近身"],
+    ["Zed", "Ziggs", 1, "远程法师怕近身"],
+    ["Zed", "Hwei", 1, "近身刺杀"],
+    ["Zed", "Viktor", 1, "近身刺杀"],
+    ["Zed", "Twisted Fate", 2, "刺杀脆皮法师"],
+    ["Fizz", "Xerath", 2, "E 躲技能近身秒杀"],
+    ["Fizz", "Vel'Koz", 2, "E 躲技能近身秒杀"],
+    ["Fizz", "Lux", 2, "E 躲技能近身秒杀"],
+    ["Fizz", "Syndra", 1, "E 躲眩晕"],
+    ["Fizz", "Orianna", 1, "近身压制"],
+    ["Fizz", "Viktor", 1, "近身压制"],
+    ["Fizz", "Aurelion Sol", 2, "近身压制"],
+    ["Fizz", "Twisted Fate", 1, "近身刺杀"],
+    ["Kassadin", "Twisted Fate", 2, "魔抗被动加闪现追击"],
+    ["Kassadin", "Aurelion Sol", 1, "魔抗被动压制"],
+    ["Kassadin", "Syndra", 1, "后期魔抗被动反压"],
+    ["Akali", "Twisted Fate", 2, "近身刺杀"],
+    ["Akali", "Xerath", 2, "烟雾躲技能近身"],
+    ["Akali", "Vel'Koz", 1, "烟雾躲技能近身"],
+    ["Katarina", "Twisted Fate", 1, "近身刺杀"],
+    ["Katarina", "Xerath", 1, "近身刺杀"],
+    ["Qiyana", "Twisted Fate", 1, "近身刺杀"],
+    ["Qiyana", "Xerath", 1, "近身刺杀"],
+    ["Yasuo", "Ziggs", 1, "风墙挡弹道"],
+    ["Yasuo", "Zoe", 2, "风墙挡飞星与睡眠"],
+    ["Yasuo", "Lux", 1, "风墙挡禁锢"],
+    ["Yasuo", "Ahri", 1, "风墙挡魅惑"],
+    ["Yasuo", "Xerath", 1, "近身压制"],
+    ["LeBlanc", "Xerath", 2, "近身爆发"],
+    ["LeBlanc", "Ziggs", 1, "近身爆发"],
+    ["LeBlanc", "Lux", 1, "近身爆发"],
+    ["LeBlanc", "Vel'Koz", 1, "近身爆发"],
+    ["Cassiopeia", "Yasuo", 2, "缚地限制位移"],
+    ["Cassiopeia", "Irelia", 2, "缚地限制位移"],
+    ["Cassiopeia", "Yone", 1, "缚地限制位移"],
+    ["Cassiopeia", "Ekko", 1, "缚地限制位移"],
+    ["Cassiopeia", "Tristana", 1, "缚地限制跳跃"],
+    ["Cassiopeia", "Akali", 1, "缚地限制位移"],
+    ["Taliyah", "Yasuo", 1, "岩墙限制位移"],
+    ["Taliyah", "Yone", 1, "岩墙限制位移"],
+    ["Taliyah", "Qiyana", 1, "岩墙限制位移"],
+    ["Mel", "Ahri", 1, "反射弹道技能"],
+    ["Mel", "Lux", 1, "反射禁锢"],
+    ["Mel", "Zoe", 1, "反射飞星"],
+    ["Mel", "Ziggs", 1, "反射弹道技能"],
+    ["Mel", "Xerath", 1, "前期换血占优"],
+    ["Syndra", "Yasuo", 1, "眩晕打断突进"],
+    ["Syndra", "Katarina", 1, "眩晕打断大招"],
+    ["Orianna", "Katarina", 1, "护盾与控制打断大招"],
+    ["Orianna", "Yasuo", 1, "远程消耗压制"],
+    ["Viktor", "Yasuo", 1, "远程消耗压制"],
+    ["Viktor", "Akali", 1, "引力场限制近身"],
+    ["Ahri", "Yone", 1, "魅惑打断突进"],
+    ["Azir", "Yasuo", 1, "沙兵远程压制"],
+    ["Azir", "Ryze", 1, "远程压制"],
+    ["Tristana", "Orianna", 1, "前期压制"],
+    ["Tristana", "Viktor", 1, "前期压制"],
+    ["Sylas", "Annie", 1, "偷大招反打"],
+    ["Sylas", "Galio", 1, "近身压制"],
+    ["Ekko", "Lux", 1, "近身刺杀"],
+    ["Ekko", "Xerath", 1, "近身刺杀"],
+    ["Naafiri", "Xerath", 1, "近身刺杀"],
+    ["Naafiri", "Vel'Koz", 1, "近身刺杀"],
+    ["Vladimir", "Annie", 1, "血池躲爆发"],
+    ["Vladimir", "Ahri", 1, "血池躲爆发"],
+    ["Veigar", "Katarina", 1, "牢笼困住近身"],
+    ["Anivia", "Katarina", 1, "冰墙与控制克近战"],
+    ["Anivia", "Yasuo", 1, "冰墙限制突进"],
+    ["Corki", "Ryze", 1, "远程消耗压制"],
+    ["Hwei", "Ryze", 1, "远程消耗压制"],
+    ["Xerath", "Malzahar", 1, "超远消耗压制"],
+    ["Xerath", "Swain", 1, "超远消耗压制"],
+    ["Ziggs", "Swain", 1, "远程推线压制"],
+    ["Lux", "Swain", 1, "远程消耗压制"],
+    ["Diana", "Katarina", 1, "护盾与拉扯打断"],
+    ["Irelia", "Viktor", 1, "近身压制"],
+    ["Yone", "Viktor", 1, "近身压制"],
+    ["Twisted Fate", "Ryze", 1, "前期压制"],
+    ["Swain", "Yasuo", 1, "拉扯与续航压制"]
+  ],
+  ADC: [
+    ["Caitlyn", "Jinx", 1, "射程压制"],
+    ["Caitlyn", "Kog'Maw", 2, "射程压制前期"],
+    ["Caitlyn", "Aphelios", 1, "射程压制"],
+    ["Caitlyn", "Vayne", 2, "射程压制"],
+    ["Caitlyn", "Twitch", 2, "射程压制"],
+    ["Caitlyn", "Yunara", 1, "射程压制"],
+    ["Caitlyn", "Smolder", 2, "射程压制叠层"],
+    ["Caitlyn", "Zeri", 1, "射程压制"],
+    ["Caitlyn", "Kai'Sa", 1, "射程压制"],
+    ["Caitlyn", "Senna", 1, "射程压制"],
+    ["Draven", "Smolder", 2, "前期压制叠层"],
+    ["Draven", "Jinx", 1, "前期压制"],
+    ["Draven", "Kog'Maw", 2, "前期压制"],
+    ["Draven", "Vayne", 1, "前期压制"],
+    ["Draven", "Twitch", 1, "前期压制"],
+    ["Draven", "Aphelios", 1, "前期压制"],
+    ["Draven", "Senna", 1, "前期压制"],
+    ["Draven", "Zeri", 1, "前期压制"],
+    ["Draven", "Yunara", 1, "前期压制"],
+    ["Lucian", "Smolder", 2, "前期换血压制"],
+    ["Lucian", "Jinx", 1, "前期换血压制"],
+    ["Lucian", "Kog'Maw", 1, "前期换血压制"],
+    ["Lucian", "Vayne", 1, "前期换血压制"],
+    ["Lucian", "Aphelios", 1, "前期换血压制"],
+    ["Lucian", "Yunara", 1, "前期换血压制"],
+    ["Kalista", "Smolder", 2, "前期压制叠层"],
+    ["Kalista", "Jinx", 1, "前期压制"],
+    ["Kalista", "Kog'Maw", 1, "前期压制"],
+    ["Kalista", "Aphelios", 1, "前期压制"],
+    ["Samira", "Smolder", 1, "前期压制"],
+    ["Samira", "Ezreal", 1, "风幕挡弹道"],
+    ["Samira", "Varus", 1, "风幕挡弹道"],
+    ["Samira", "Jhin", 1, "风幕挡弹道"],
+    ["Nilah", "Draven", 1, "规避普攻"],
+    ["Nilah", "Caitlyn", 1, "规避普攻"],
+    ["Nilah", "Lucian", 1, "规避普攻"],
+    ["Miss Fortune", "Smolder", 1, "前期压制"],
+    ["Miss Fortune", "Kog'Maw", 1, "前期压制"],
+    ["Tristana", "Smolder", 1, "前期压制"],
+    ["Tristana", "Kog'Maw", 1, "前期压制"],
+    ["Varus", "Vayne", 1, "远程消耗压制"],
+    ["Varus", "Kog'Maw", 1, "远程消耗压制"],
+    ["Ashe", "Vayne", 1, "减速风筝"],
+    ["Ashe", "Samira", 1, "减速与远程消耗"],
+    ["Jhin", "Kog'Maw", 1, "远程消耗压制"],
+    ["Jhin", "Smolder", 1, "远程消耗压制"],
+    ["Ezreal", "Kog'Maw", 1, "远程消耗压制"],
+    ["Ziggs", "Kog'Maw", 1, "远程消耗压制"],
+    ["Ziggs", "Smolder", 1, "远程消耗压制"],
+    ["Sivir", "Ezreal", 1, "法术护盾挡技能"],
+    ["Sivir", "Jhin", 1, "法术护盾挡技能"],
+    ["Xayah", "Samira", 1, "大招躲爆发"],
+    ["Xayah", "Draven", 1, "大招躲爆发"],
+    ["Senna", "Kog'Maw", 1, "远程消耗压制"],
+    ["Corki", "Kog'Maw", 1, "远程消耗压制"],
+    ["Jinx", "Vayne", 1, "射程压制"],
+    ["Kai'Sa", "Kog'Maw", 1, "机动压制"]
+  ],
+  SUP: [
+    ["Morgana", "Blitzcrank", 2, "黑盾挡钩"],
+    ["Morgana", "Thresh", 2, "黑盾挡钩"],
+    ["Morgana", "Nautilus", 2, "黑盾挡钩与大招"],
+    ["Morgana", "Leona", 2, "黑盾挡先手控制"],
+    ["Morgana", "Pyke", 1, "黑盾挡钩"],
+    ["Morgana", "Rell", 1, "黑盾挡先手控制"],
+    ["Morgana", "Alistar", 1, "黑盾挡先手控制"],
+    ["Braum", "Blitzcrank", 1, "盾牌挡钩"],
+    ["Braum", "Nautilus", 1, "盾牌挡钩"],
+    ["Braum", "Thresh", 1, "盾牌挡钩"],
+    ["Janna", "Leona", 2, "位移打断与击飞反手"],
+    ["Janna", "Alistar", 2, "击飞打断突进"],
+    ["Janna", "Rell", 2, "击飞打断突进"],
+    ["Janna", "Nautilus", 1, "护盾与击飞反手"],
+    ["Janna", "Rakan", 1, "击飞打断突进"],
+    ["Janna", "Sett", 1, "位移拉开距离"],
+    ["Milio", "Leona", 1, "大招驱散控制"],
+    ["Milio", "Nautilus", 1, "大招驱散控制"],
+    ["Leona", "Soraka", 2, "先手压制"],
+    ["Leona", "Yuumi", 2, "先手压制"],
+    ["Leona", "Sona", 2, "先手压制"],
+    ["Leona", "Lux", 1, "先手压制"],
+    ["Leona", "Senna", 1, "先手压制"],
+    ["Leona", "Zyra", 1, "先手压制"],
+    ["Leona", "Xerath", 2, "先手压制"],
+    ["Nautilus", "Yuumi", 2, "先手压制"],
+    ["Nautilus", "Soraka", 1, "先手压制"],
+    ["Nautilus", "Sona", 2, "先手压制"],
+    ["Nautilus", "Xerath", 1, "先手压制"],
+    ["Nautilus", "Zyra", 1, "先手压制"],
+    ["Blitzcrank", "Yuumi", 1, "钩子抓脆皮"],
+    ["Blitzcrank", "Soraka", 1, "钩子抓脆皮"],
+    ["Blitzcrank", "Sona", 2, "钩子抓脆皮"],
+    ["Blitzcrank", "Xerath", 1, "钩子抓脆皮"],
+    ["Blitzcrank", "Senna", 1, "钩子抓脆皮"],
+    ["Pyke", "Yuumi", 1, "钩子抓脆皮"],
+    ["Pyke", "Sona", 2, "钩子抓脆皮"],
+    ["Pyke", "Soraka", 1, "钩子抓脆皮"],
+    ["Alistar", "Sona", 2, "先手压制"],
+    ["Alistar", "Soraka", 1, "先手压制"],
+    ["Alistar", "Yuumi", 1, "先手压制"],
+    ["Rell", "Yuumi", 1, "先手压制"],
+    ["Rell", "Sona", 1, "先手压制"],
+    ["Thresh", "Sona", 1, "钩子抓脆皮"],
+    ["Thresh", "Soraka", 1, "钩子抓脆皮"],
+    ["Zyra", "Taric", 1, "远程消耗压制"],
+    ["Zyra", "Tahm Kench", 1, "远程消耗压制"],
+    ["Zyra", "Braum", 1, "远程消耗压制"],
+    ["Brand", "Taric", 1, "远程消耗压制"],
+    ["Brand", "Tahm Kench", 1, "远程消耗压制"],
+    ["Xerath", "Taric", 1, "远程消耗压制"],
+    ["Xerath", "Tahm Kench", 1, "远程消耗压制"],
+    ["Vel'Koz", "Taric", 1, "远程消耗压制"],
+    ["Karma", "Sona", 1, "远程消耗压制"],
+    ["Karma", "Soraka", 1, "远程消耗压制"],
+    ["Karma", "Taric", 1, "远程消耗压制"],
+    ["Nami", "Yuumi", 1, "换血压制"],
+    ["Nami", "Soraka", 1, "换血压制"],
+    ["Lulu", "Rakan", 1, "变形打断突进"],
+    ["Lulu", "Pyke", 1, "变形打断突进"],
+    ["Poppy", "Rakan", 2, "W 拦截突进"],
+    ["Poppy", "Alistar", 1, "W 拦截突进"],
+    ["Poppy", "Pyke", 1, "W 拦截突进"],
+    ["Senna", "Taric", 1, "远程消耗压制"],
+    ["Renata Glasc", "Leona", 1, "反手大招"],
+    ["Bard", "Yuumi", 1, "游走压制"],
+    ["Seraphine", "Yuumi", 1, "远程消耗压制"],
+    ["Swain", "Taric", 1, "拉扯与续航压制"],
+    ["Lux", "Taric", 1, "远程消耗压制"],
+    ["Tahm Kench", "Blitzcrank", 1, "吞下队友反钩"],
+    ["Taric", "Pyke", 1, "无敌反制刺杀"],
+    ["Neeko", "Sona", 1, "先手压制"],
+    ["Heimerdinger", "Taric", 1, "炮台消耗压制"]
+  ]
 };
 </script>
 <script>// ================= 基础工具 =================
@@ -4372,10 +4878,11 @@ function styleEdge(a,b){
 
 // ---------- 英雄机制克制与分路联动 ----------
 const HARD_SUPPORTS = new Set(['Alistar','Amumu','Braum','Blitzcrank','Galio','Gragas','Leona','Malphite','Maokai','Nautilus','Poppy','Rakan','Rell','Tahm Kench','Taric','Thresh','Zac',"Sett","Shen"]);
-const PEEL_CHAMPS = new Set(['Braum','Gragas','Janna','Lulu','Milio','Poppy','Renata Glasc','Tahm Kench','Taric','Thresh',"Zilean","Shen","Anivia"]);
+const PEEL_CHAMPS = new Set(['Braum','Gragas','Janna','Lulu','Milio','Poppy','Renata Glasc','Tahm Kench','Taric','Thresh',"Zilean","Shen","Anivia",
+  'Alistar','Rakan','Nami','Soraka','Sona','Morgana','Karma','Yuumi','Orianna','Ivern','Kayle']);
 const PROJECTILE_PRESSURE = new Set(['Ahri','Ashe','Caitlyn','Corki','Ezreal','Jhin','Jinx','Kai\'Sa','Kalista','Kennen','Lucian','Miss Fortune','Nidalee','Sivir','Taliyah','Varus','Xayah','Zoe',"Lux","Xerath","Vel'Koz","Heimerdinger","Akshan","Quinn"]);
-const FRONTLINE_CHAMPS = new Set(['Alistar','Braum','Dr. Mundo','Galio','Gragas','K\'Sante','Leona','Malphite','Maokai','Nautilus','Ornn','Poppy','Rell','Sejuani','Shen','Sion','Skarner','Tahm Kench','Taric','Zac',"Sett","Rammus","Nunu & Willump"]);
-const RELIABLE_CONTROL = new Set(['Alistar','Annie','Camille','Galio','Leona','Lissandra','Malzahar','Maokai','Nautilus','Ornn','Pantheon','Poppy','Rakan','Rell','Renekton','Sejuani','Skarner','Twisted Fate','Vi','Zac',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Lux","Veigar","Anivia","Warwick","Zilean"]);
+const FRONTLINE_CHAMPS = new Set(['Alistar','Braum','Dr. Mundo','Galio','Gragas','K\'Sante','Leona','Malphite','Maokai','Nautilus','Ornn','Poppy','Rell','Sejuani','Shen','Sion','Skarner','Tahm Kench','Taric','Zac',"Sett","Rammus","Nunu & Willump","Cho'Gath"]);
+const RELIABLE_CONTROL = new Set(['Alistar','Annie','Camille','Galio','Leona','Lissandra','Malzahar','Maokai','Nautilus','Ornn','Pantheon','Poppy','Rakan','Rell','Renekton','Sejuani','Skarner','Twisted Fate','Vi','Zac',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Lux","Veigar","Anivia","Warwick","Zilean",'Malphite','Jarvan IV',"Cho'Gath","K'Sante",'Kennen','Morgana','Thresh','Amumu','Syndra']);
 const COMBAT_PROFILES = Object.fromEntries(CHAMP_KEYS.map(c=>{
   const kit=window.CHAMP_TACTICS[c], tags=CH[c].tags;
   return [c,{frontline:FRONTLINE_CHAMPS.has(c)?1:tags.includes('tank')?0.5:0,
@@ -4422,7 +4929,9 @@ const SUP_STYLE = {
   "Lulu":'enchanter', "Janna":'enchanter', "Milio":'enchanter', "Nami":'enchanter', "Soraka":'enchanter',
   "Yuumi":'enchanter', "Sona":'enchanter', "Renata Glasc":'enchanter',
   "Karma":'mage', "Zyra":'mage', "Brand":'mage', "Hwei":'mage', "Morgana":'mage', "Swain":'mage',
-  "Seraphine":'mage', "Senna":'mage', "Ashe":'mage', "Bard":'mage'
+  "Seraphine":'mage', "Senna":'mage', "Ashe":'mage', "Bard":'mage',
+  "Shen":'warden', "Sett":'engage', "Fiddlesticks":'engage', "Zilean":'enchanter',
+  "Lux":'mage', "Xerath":'mage', "Anivia":'mage', "Heimerdinger":'mage'
 };
 const ADC_STYLE_CN = {aggro:'进攻型', hyper:'后期核心', poke:'消耗型'};
 const SUP_STYLE_CN = {engage:'硬开辅', warden:'护卫辅', enchanter:'软辅', mage:'法师辅'};
@@ -4434,6 +4943,12 @@ const BOT_STYLE_SYNERGY = {
 };
 // 开团＋跟进：可靠的先手开团配上范围大招跟进。
 const ENGAGE_STARTERS = new Set(['Alistar','Amumu','Diana','Galio','Gragas','Hecarim','Jarvan IV','Leona','Lissandra','Malphite','Maokai','Nautilus','Nocturne','Ornn','Rakan','Rell','Sejuani','Skarner','Vi','Wukong','Zac','Annie',"Rammus","Nunu & Willump","Fiddlesticks","Sett","Shen","Qiyana","Vex","Warwick","Zaahen"]);
+// 浮空控制（击飞、击退、拉拽）：亚索大招只能接这类控制。
+const AIRBORNE_SOURCES = new Set(['Malphite','Ornn','Zac','Sion','Jarvan IV','Vi','Wukong','Xin Zhao','Sejuani','Maokai','Hecarim',
+  'Lee Sin','Gnar',"K'Sante","Cho'Gath","Rek'Sai",'Diana','Orianna','Azir','Galio','Taliyah','Alistar','Rakan','Nautilus','Rell',
+  'Thresh','Blitzcrank','Janna','Lulu','Tahm Kench','Sett','Kalista','Yone','Gragas','Poppy','Rammus','Nunu & Willump','Qiyana',
+  'Aurelion Sol','Pyke','Kayn',"Vel'Koz",'Zyra','Syndra']);
+const needsAirborne = c => c==='Yasuo';
 const AOE_FOLLOWUPS = new Set(['Orianna','Miss Fortune','Kennen','Yasuo','Yone','Diana','Rumble','Seraphine','Sona','Samira','Wukong','Galio','Azir',"Fiddlesticks","Qiyana","Vex","Aurelion Sol","Katarina"]);
 const BOT_DUOS = {
   'Ezreal+Karma': [0.56,0.36,'EZ＋卡尔玛的远程换血'],
@@ -4503,6 +5018,20 @@ function counterVictims(key, enemy){
   return (hit.length ? hit.slice(0,3) : rows.slice(0,2)).map(x=>CH[x.c].cn);
 }
 
+// 对线克制表查询：返回 [带符号强度, 原因]，正数表示 a 克制 b。
+const LANE_COUNTER_MAP = (()=>{
+  const m = {};
+  for(const [role, rows] of Object.entries(window.LANE_COUNTERS||{}))
+    for(const [a,b,t,why] of rows){ m[role+'|'+a+'|'+b] = [t, why]; m[role+'|'+b+'|'+a] = [-t, why]; }
+  return m;
+})();
+function laneCounter(role, a, b){ return (a && b && LANE_COUNTER_MAP[role+'|'+a+'|'+b]) || [0, '']; }
+const LANE_COUNTER_W = {TOP:0.22, JUG:0.15, MID:0.22, ADC:0.15, SUP:0.15};
+// 后期单带强度（0–1）：20 分钟前不起作用，25 分钟后满额。
+function champSplitPower(c, minute){
+  const v = (window.CHAMP_TACTICS[c]?.split || 0) / 3;
+  return v * Math.max(0, Math.min(1, (minute-20)/5));
+}
 function laneTacticEdge(champ, enemy){
   const own = window.CHAMP_TACTICS[champ], opp = window.CHAMP_TACTICS[enemy];
   if(!own || !opp) return 0;
@@ -4549,6 +5078,14 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
   const dive = Math.max(0, threats.engage-2)*0.5;
   const exposed = dive / (1+0.45*peel);
   fight -= 0.34 * vulnerable * exposed;
+  // 对线克制表
+  for(const role of ROLES){
+    const [t, why] = laneCounter(role, picks[role], enemy[role]);
+    if(!t) continue;
+    lane += LANE_COUNTER_W[role] * t;
+    if(notes && t>=2) notes.push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 克制 ${CH[enemy[role]].cn}：${why}`);
+    if((risks||notes) && t<=-2) (risks||notes).push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 被 ${CH[enemy[role]].cn} 克制`);
+  }
   if((risks||notes) && vulnerable*exposed>=1.4) {
     // 点名真正缺自保的后排，避免误以为同队有位移的英雄（如伊泽瑞尔）被判缺位移
     const who = immobile.sort((a,b)=>window.CHAMP_TACTICS[a].escape-window.CHAMP_TACTICS[b].escape)
@@ -4582,12 +5119,21 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
   // 开团＋跟进：有可靠先手时，范围大招英雄能接上团战
   const team = ROLES.map(r=>picks[r]).filter(Boolean);
   const starters = team.filter(c=>ENGAGE_STARTERS.has(c));
-  const followers = team.filter(c=>AOE_FOLLOWUPS.has(c) && starters.some(s=>s!==c));
+  const airborne = team.filter(c=>AIRBORNE_SOURCES.has(c));
+  const canFollow = c => needsAirborne(c) ? airborne.some(s=>s!==c) : starters.some(s=>s!==c);
+  const followers = team.filter(c=>AOE_FOLLOWUPS.has(c) && canFollow(c));
   if(followers.length){
     fight += 0.22*Math.min(2, followers.length);
     if(notes){
-      const lead = starters.find(s=>!followers.includes(s)) || starters.find(s=>s!==followers[0]);
-      notes.push(`${CH[lead].cn}先手开团，${followers.filter(c=>c!==lead).slice(0,2).map(c=>CH[c].cn).join('、')}范围大招跟进`);
+      const general = followers.filter(c=>!needsAirborne(c));
+      if(general.length){
+        const lead = starters.find(s=>!general.includes(s)) || starters.find(s=>s!==general[0]);
+        notes.push(`${CH[lead].cn}先手开团，${general.filter(c=>c!==lead).slice(0,2).map(c=>CH[c].cn).join('、')}范围大招跟进`);
+      }
+      for(const c of followers.filter(needsAirborne)){
+        const src = airborne.find(s=>s!==c);
+        notes.push(`${CH[src].cn}击飞，${CH[c].cn}接大`);
+      }
     }
   } else if(!starters.length && team.length>=4 && team.filter(c=>AOE_FOLLOWUPS.has(c)).length>=2){
     fight -= 0.25;
@@ -4606,9 +5152,26 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
     if(!hard && (risks||notes)) (risks||notes).push('炸弹人下路缺少硬辅留人与保护');
   }
 
+  // 上单慎：大招远程护住后期核心
+  if(picks.TOP==='Shen' && (ADC_STYLE[picks.ADC]==='hyper' || ROLES.some(r=>r!=='TOP' && CH[picks[r]]?.tags.includes('scale')))){
+    fight += 0.12;
+    if(notes) notes.push('慎大招远程保护后排');
+  }
+  // 后期单带：只看最强的一名单带手，权重保持小幅
+  const splitOf = side => Math.max(0, ...ROLES.filter(r=>r!=='SUP').map(r=>window.CHAMP_TACTICS[side[r]]?.split||0));
+  const ownSplit = splitOf(picks), oppSplit = splitOf(enemy);
+  let splitLate = 0;
+  if(ownSplit>=2){
+    splitLate = 0.16*(ownSplit-1) + (oppSplit<2 ? 0.08 : 0);
+    if(notes && ownSplit>=3){
+      const sp = ROLES.map(r=>picks[r]).find(c=>(window.CHAMP_TACTICS[c]?.split||0)===ownSplit);
+      notes.push(`后期单带：${CH[sp].cn}`);
+    }
+  }
+
   const early = clamp(lane*1.25 + fight*0.28,-2.7,2.7);
   const midgame = clamp(lane*0.34 + fight,-3.35,3.35);
-  const late = clamp(lane*0.18 + fight*0.92,-3.08,3.08);
+  const late = clamp(lane*0.18 + fight*0.92 + splitLate,-3.08,3.08);
   return {early, mid:midgame, late, score:early*0.30 + midgame*0.35 + late*0.35};
 }
 
@@ -4656,12 +5219,13 @@ function aiChooseSide(meKey, oppKey, locked, gameSeed){
 }
 
 // 赛前峡谷 1v1 SOLO 选边赛：默认推选本队最佳 SOLO 选手与英雄
+const SOLO_ROLES = ['TOP','MID','ADC'];
 function defaultSoloPick(teamKey){
   const lu = lineupMap(teamKey);
-  // 优先中上/ADC 等操作位 + 能力最高者
-  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0, JUG:0.6, SUP:-3.0};
+  // 1v1 只派中单 / 上单 / 射手，打野与辅助不出场；同等实力下中 > 上 > 射手
+  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0};
   let bestR = 'MID', bestScore = -1e9;
-  for(const r of ROLES){
+  for(const r of SOLO_ROLES){
     const p = lu[r]; if(!p) continue;
     const sc = effRating(p, r) + (roleBias[r]||0);
     if(sc > bestScore){ bestScore = sc; bestR = r; }
@@ -5239,8 +5803,11 @@ function draftPickReasons(before, after, side, champ, role){
   if(!CH[champ].roles.includes(role)) cons.push(`非本位英雄（打${ROLE_CN[role]}）`);
   const foe=before.picks[opp][role];
   if(foe && CH[foe]){
+    const [mu, why]=laneCounter(role, champ, foe);
     const edge=laneTacticEdge(champ,foe)-laneTacticEdge(foe,champ);
-    if(edge>=0.2) pros.push(`对位${CH[foe].cn}占优`);
+    if(mu>0) pros.push(`克制${CH[foe].cn}：${why}`);
+    else if(mu<0) cons.push(`被${CH[foe].cn}克制：${why}`);
+    else if(edge>=0.2) pros.push(`对位${CH[foe].cn}占优`);
     else if(edge<=-0.2) cons.push(`对位被${CH[foe].cn}压制`);
   }
   const n0=draftNotesSplit(draftPower(before,side)), n1=draftNotesSplit(draftPower(after,side));
@@ -7682,7 +8249,8 @@ const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   const t=i*SIM5.DT;
   return Math.exp(SIM5.LV*Math.min(18,1+t/110)+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
 });
-const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0);
+// c.mu：对线克制表带来的对线期加成（每档 1.5 分，只在对线期生效）
+const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0)+(c.mu||0);
 const skFight = (c, late) => c.sk+(late?1.75:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
 const skSkirm = c => c.sk+.70*(c.at?.react||0);
 const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
@@ -7773,6 +8341,10 @@ function createGame5(d, opts){
     tm.siegeNeed=clamp(1.02-tm.macro*.006,0.97,1.09);
   }
   G.rosters={A:G.champs.slice(0,5),B:G.champs.slice(5)};
+  for(const c of G.champs){
+    const foe=G.champs.find(x=>x.side!==c.side && x.role===c.role);
+    c.mu=foe ? 1.5*laneCounter(c.role, c.c, foe.c)[0] : 0;
+  }
   G.avgSk = {A: G.champs.filter(c=>c.side==='A').reduce((s,c)=>s+c.sk,0)/5, B: G.champs.filter(c=>c.side==='B').reduce((s,c)=>s+c.sk,0)/5};
   if(G.rec){ G.champs.forEach(c=>c.items.forEach(id=>G.evs.push([0,'B',c.i,id]))); recFrame5(G); recStats5(G); }
   return G;
@@ -7808,6 +8380,8 @@ function champPow(G, c, pressure){
   if(tm.baronT > G.t) p *= 1.10;
   if(tm.elderT > G.t) p *= 1.35;
   p *= 1 + tm.drakes.length*0.011 + (tm.soul?0.044:0);
+  // 后期单带：在边路带线时一打一与推塔更强（最高 +15%）
+  if(c.task && c.task.k==='split' && G.t>=1200) p *= 1 + 0.15*champSplitPower(c.c, G.t/60);
   return p;
 }
 function teamPow(G, side){ let s=0; for(const c of G.champs) if(c.side===side) s += c.pw||0; return s; }
@@ -10036,7 +10610,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.2',
+  currentVersion: '2.2.5',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }
@@ -12695,7 +13269,7 @@ function matchScreen(){
         <div class="solo-setup">
           <div class="solo-box">
             <h4>1. 选择出战选手（${teamName(myKey)}）</h4>
-            <div class="solo-players">${ROLES.map(r=>{
+            <div class="solo-players">${SOLO_ROLES.map(r=>{
               const p = myLu[r]; if(!p) return '';
               const on = M.soloMyRole===r;
               return `<button class="sp-btn ${on?'on':''}" data-a="soloRole" data-r="${r}">
@@ -13357,7 +13931,7 @@ const ACT = {
   // ---- 比赛 / 1v1 / BP 交互 ----
   toggleLocked:()=>{ if(UI.match){ UI.match.showLocked=!UI.match.showLocked; render(); } },
   soloRole:d=>{
-    const M=UI.match; if(!M) return;
+    const M=UI.match; if(!M || !SOLO_ROLES.includes(d.r)) return;
     M.soloMyRole = d.r;
     const myLu = lineupMap(M.item.m[M.me==='A'?'a':'b']);
     const p = myLu[d.r];

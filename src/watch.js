@@ -634,6 +634,7 @@ const Watch = (()=>{
     if(W.kind==='g5'){
       const V = W.replay ? view5Rec(W.rec, W.t) : view5Live(W.g, Math.min(1, W.acc));
       const cv = document.getElementById('w5-map'); if(cv) drawMap(cv, V);
+      multiKillFx(V, cv);
       const now = performance.now();
       if(forceDom || now - _domT > 220){
         _domT = now;
@@ -656,6 +657,28 @@ const Watch = (()=>{
       }
     }
   }
+  // 连杀动画：三杀起，闪现 TRIPLE / QUADRA / PENTA KILL 后淡出
+  const MK = {'三杀':'TRIPLE KILL','四杀':'QUADRA KILL','五杀':'PENTA KILL'};
+  function multiKillFx(V, cv){
+    if(!cv || !V.feed || W.done) return;
+    let hit = null;
+    for(let i=V.feed.length-1, n=0; i>=0 && n<10; i--, n++){
+      const f = V.feed[i];
+      if(V.t - f.sec > 4) break;
+      if(MK[f.tag]){ hit = f; break; }
+    }
+    if(!hit) return;
+    const key = hit.sec+'|'+hit.text;
+    if(W.mkLast === key) return;
+    W.mkLast = key;
+    const host = cv.parentNode; if(!host) return;
+    let el = host.querySelector('.w5-mk');
+    if(!el){ el = document.createElement('div'); el.className = 'w5-mk'; host.appendChild(el); }
+    const who = String(hit.text).replace(/^🔥\s*/,'').split(' 拿下')[0];
+    el.className = 'w5-mk '+(hit.side ? (hit.side===V.blueSide?'b':'r') : '')+(hit.tag==='五杀'?' penta':'');
+    el.innerHTML = `<b>${MK[hit.tag]}</b><span>${esc(who)}</span>`;
+    void el.offsetWidth; el.classList.add('go');
+  }
   const _htmlCache = {};
   function setHtml(id, html){ const el = document.getElementById(id); if(!el) return; if(el._h === html) return; el._h = html; el.innerHTML = html; }
   function finish(){
@@ -667,7 +690,12 @@ const Watch = (()=>{
     if(ban){
       const wn = W.kind==='g5' ? W.g.team[W.g.winner].name : W.g.F[W.g.winner].tag;
       ban.style.display = 'flex';
-      ban.innerHTML = `<b>${W.kind==='g5'?'VICTORY':'1v1 结束'}</b><span>${esc(wn)} ${W.kind==='g5'?'赢下本局':'赢得选边权'}</span>`;
+      // 我方输了显示 DEFEAT；没有我方（纯观战）时按胜者显示 VICTORY
+      const lost = W.kind==='g5' && (W.me==='A' || W.me==='B') && W.me!==W.g.winner;
+      ban.classList.toggle('lose', lost);
+      ban.innerHTML = W.kind==='g5'
+        ? `<b>${lost?'DEFEAT':'VICTORY'}</b><span>${esc(wn)} 赢下本局</span>`
+        : `<b>1v1 结束</b><span>${esc(wn)} 赢得选边权</span>`;
     }
     const cb = W.onEnd;
     setTimeout(()=>{ if(W && W.done && !W.replay){ const w = W; stop(); cb && cb(w); } }, W.skipped ? 200 : 2200);

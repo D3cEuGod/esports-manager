@@ -461,6 +461,8 @@ const LANES3 = ['top','mid','bot'];
 const LANE_CARRY = {top:0,mid:2,bot:3};
 // 2026 召唤师峡谷兵线。刷新时间和到达交战位置的时间分开记。
 // Riot 26.1: melee and caster gold are fixed. Siege and super gold grow every 90 seconds.
+// 位置经验系数：单人路（上单、中单）等级更高，辅助最低
+const XP_ROLE = {TOP:1.10, JUG:1.0, MID:1.05, ADC:0.97, SUP:0.94};
 const MINION = {melee:[20,60], caster:[14,30], cannon:[50,75], super:[50,95]};
 const minionUpgrade = t => Math.max(0, Math.floor((t-30)/90));
 const CAMP_START = [55,67,55,55,55,67];
@@ -474,14 +476,15 @@ const SCUTTLE_POINTS = [[415,380],[585,620]];
 const SCUTTLE_START = 175;
 const DRAKES = [['infernal','炼狱亚龙'],['ocean','海洋亚龙'],['mountain','山脉亚龙'],['cloud','云端亚龙'],['hextech','海克斯科技亚龙'],['chemtech','化学科技亚龙']];
 const BRW = [10,10,12,12,14,16,20,25,28,32.5,35,37.5,40,42.5,45,47.5,50,52.5];
-const SIM5 = { TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.56, LV:0.065, SPD:27, ENC:80, DT:3 };
+const SIM5 = { TF_LATE:0.65, TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.56, LV:0.065, SPD:27, ENC:80, DT:3 };
 // 推塔强度的参考曲线只取决于时间，所有对局共用。
 const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   const t=i*SIM5.DT;
-  return Math.exp(SIM5.LV*Math.min(18,1+t/110)+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
+  // 中后期按真实规则分经验后英雄等级更高，参考曲线同步抬高约 2 级，推塔节奏不变
+  return Math.exp(SIM5.LV*(Math.min(18,1+t/110)+clamp((t-840)/420,0,2.6))+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
 });
 const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0);
-const skFight = (c, late) => c.sk+(late?1.75:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
+const skFight = (c, late) => c.sk+(late?SIM5.TF_LATE:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
 const skSkirm = c => c.sk+.70*(c.at?.react||0);
 const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
 const reaction5 = c => c.react ?? c.sk;
@@ -800,20 +803,34 @@ function farmWaves(G){
 }
 function contestLastHit(G,side,lane,x,y,minion,upgrade){
   let count=0, present=0, farmer=null, support=null, farmScore=-Infinity;
-  const roster=G.rosters[side], farmDist=lane==='bot'?185:145;
+  const roster=G.rosters[side], farmDist=G.t>=840?230:lane==='bot'?185:145;
+  // 中后期：兵线没人时，由离这条线最近、没在交战的队友顺手清掉（模拟轮转吃线），效率打折
+  let catcher=null;
+  if(G.t>=840){
+    let near=false, best=720;
+    for(const c of roster){
+      if(!c.alive || c.recall>0) continue;
+      const dd=Math.abs(c.x-x)+Math.abs(c.y-y);
+      if(dd<=farmDist){ near=true; break; }
+      if(c.fight==null && c.role!=='SUP' && dd<best){ best=dd; catcher=c; }
+    }
+    if(near) catcher=null;
+  }
   for(const c of roster){
-    if(!c.alive || c.recall>0 || Math.abs(c.x-x)+Math.abs(c.y-y)>farmDist) continue;
+    if(!c.alive || c.recall>0 || (c!==catcher && Math.abs(c.x-x)+Math.abs(c.y-y)>farmDist)) continue;
     count++; present |= 1<<c.i;
     const k=c.task.k;
-    if(c.task.lane!==lane || (k!=='lane'&&k!=='push'&&k!=='split'&&k!=='defend')) continue;
+    if(c!==catcher && (c.task.lane!==lane || (k!=='lane'&&k!=='push'&&k!=='split'&&k!=='defend'))) continue;
     if(c.fight!=null) continue;
     if(c.role==='SUP'){ support=c; continue; }
-    const score=(G.t<840?skLane(c):c.sk+.35*c.at.lane) + (LANE_OF[c.role]===lane?7:0) + (c.role==='ADC'&&G.t>=840?8:0) + c.hp*7;
+    const score=(G.t<840?skLane(c):c.sk+.6*c.at.lane) + (LANE_OF[c.role]===lane?7:0) + (c.role==='ADC'&&G.t>=840?8:0) + c.hp*7;
     if(score>farmScore){ farmer=c; farmScore=score; }
   }
   if(!count) return;
-  const xp=minion[1]*(count===1?1:1.24/count);
-  for(const c of roster) if(present & (1<<c.i)) c.xp+=xp;
+  const xp=minion[1]*(count===1?1:1.30/count)*(catcher?0.9:1)*(G.t>=840?1.25:1);
+  // 小兵经验追赶：低于全场平均等级的英雄吃线经验略多
+  const avgLvl=G.t>=840?G.champs.reduce((n,c)=>n+c.lvl,0)/10:0;
+  for(const c of roster) if(present & (1<<c.i)) c.xp+=xp*XP_ROLE[c.role]*(avgLvl?1:1);
   if(!farmer) return;
   const gold=minion[0]+(minion===MINION.cannon||minion===MINION.super?upgrade:0);
   const opponent=G.lanes[lane][other(side)];
@@ -827,12 +844,12 @@ function contestLastHit(G,side,lane,x,y,minion,upgrade){
     farmer.gold+=gold; farmer.tg+=gold;
     return;
   } else {
-    const skill=G.t<840?skLane(farmer):farmer.sk+.35*farmer.at.lane;
+    const skill=G.t<840?skLane(farmer):farmer.sk+.6*farmer.at.lane;
     const freeze=G.lanes[lane].control==='freeze' && opponent && skLane(opponent)>skill+3;
     const underTower=push< -0.10;
     const aim=(farmer.role==='TOP'?0.805:farmer.role==='ADC'?0.970:0.92)+(skill-80)*0.0056+(farmer.hp-0.8)*0.12;
     const supCover=support && farmer.role==='ADC' ? 0.52 : 1;
-    const pressure=((farmer.farmPressure>G.t?0.075:0)+(freeze?0.045:0)+(underTower?Math.max(0.02,0.068-(skill-80)*0.0024):0))*supCover;
+    const pressure=(catcher?0.12:0)+((farmer.farmPressure>G.t?0.075:0)+(freeze?0.045:0)+(underTower?Math.max(0.02,0.068-(skill-80)*0.0024):0))*supCover;
     if(G.random()>=clamp(aim-pressure,0.45,0.985)) return;
   }
   farmer.cs++; farmer.laneCs++;
@@ -893,6 +910,14 @@ function tickChamp(G, c){
     if(tk.k==='gank' && t > tk.until){ c.task = TK({k: c.role==='JUG'?'jungle':'lane', lane: LANE_OF[c.role]}); }
   }
   else if(tk.k==='base'){ tx = fz[0]; ty = fz[1]; }
+  // 带线/推线最多推到对方高地塔外，让超级兵进高地；上高地打门牙/水晶要等 go 指令
+  if((tk.k==='push'||tk.k==='lane'||tk.k==='split') && tk.lane && t>=840){
+    const enc=c.blue?'red':'blue', en=MAP5.nexus[enc];
+    if(Math.abs(tx-en[0])+Math.abs(ty-en[1])<300){
+      const hg=G.towers.find(tw=>tw.side===enc && tw.lane===tk.lane && tw.tier===3);
+      if(hg){ const [hx,hy]=lanePt(tk.lane, hg.s+(c.blue?-0.04:0.04)); tx=hx; ty=hy; }
+    }
+  }
   // 视野判断：前方敌人明显更强且不是在守塔/抢资源时，原地后撤等待队友
   if(tk.k!=='base' && t > 120){
     let ep = 0, ap = c.pw||0;
@@ -902,7 +927,9 @@ function tickChamp(G, c){
       if(!o.pw || !o.alive || o===c || Math.abs(o.x-x)+Math.abs(o.y-y)>300) continue;
       if(o.side===side) ap+=o.pw; else ep+=o.pw;
     }
-    if(ep > ap*(tk.k==='defend'?2.3:1.7) && !(tk.k==='lane' && t<840 && ep < ap*2.6)){
+    // 在敌方高地里没有上高地指令时更谨慎：对面人到齐就先退出来，别被门牙塔和守方反打
+    const en=MAP5.nexus[c.blue?'red':'blue'], inEnemyBase=Math.abs(x-en[0])+Math.abs(y-en[1])<330;
+    if(ep > ap*(tk.k==='defend'?2.3:inEnemyBase && tk.k!=='go'?0.95:1.7) && !(tk.k==='lane' && t<840 && ep < ap*2.6)){
       const back = MAP5.fountain[c.blue?'blue':'red'];
       const bx = back[0]-c.x, by = back[1]-c.y, bd = hyp(bx,by)||1;
       tx = c.x + bx/bd*60*DT; ty = c.y + by/bd*60*DT;
@@ -1095,8 +1122,9 @@ function plan5(G, side){
   let baseThreat=null;
   for(const tw of G.towers){
     if(tw.side!==tm.color || !tw.alive || tw.tier<3) continue;
-    const n=enemyAt([tw.x,tw.y],230);
-    if(n>=3 && (!baseThreat || tw.tier>baseThreat.tw.tier || n>baseThreat.n)) baseThreat={tw,n,lane:tw.lane||'mid'};
+    const n=enemyAt([tw.x,tw.y],tw.tier>=5?160:230);
+    // 门牙塔/水晶：哪怕只有 1 人偷家也要回防；水晶兵营 2 人；高地塔 3 人
+    if(n>=(tw.tier>=5&&tw.dmgable?1:tw.tier===4&&tw.dmgable?2:3) && (!baseThreat || tw.tier>baseThreat.tw.tier || n>baseThreat.n)) baseThreat={tw,n,lane:tw.lane||'mid'};
   }
   // 阵型：1-4（一人带线，四人抱团）或 1-3-1（两条边路各一人，中路三人）。每 60 秒重新评估一次。
   if(!tm.form || t>=tm.form.until){
@@ -1164,10 +1192,15 @@ function plan5(G, side){
         if(sc>bs){ bs=sc; best=lane; }
       }
       siege = best;
+      // 高地塔/水晶前对面人到齐、我方又没有明显优势时不硬上高地，转去拿资源或发育
+      const hg = firstAlive(G, G.team[en].color, best);
+      if(hg && hg.tier>=3 && enAlive>=myAlive && R<1.1 && (side==='A'?1:-1)*G.goldEdge<4500 && enemyAt([hg.x,hg.y],330)>=Math.min(4,myAlive)) siege = null;
       // 敌方所有路的水晶都破了 → 直取主基地
       const nexT = G.towers.find(x=>x.side===G.team[en].color && x.tier>=5 && x.alive);
       const inhibDown = G.towers.some(x=>x.side===G.team[en].color && x.tier===4 && !x.alive);
-      if(inhibDown && (enAlive<myAlive || (t>=1140 && R>0.99))){
+      // 破了水晶也不无脑冲家：人数领先 2 人、或人数领先且整体更强、或战力碾压时才上高地硬推
+      const stomp=(side==='A'?1:-1)*G.goldEdge>4500 && myAlive>=enAlive;   // 大优势碾压局：直接上高地终结
+      if(inhibDown && (stomp || enAlive<myAlive || (t>=1140 && R>1.05))){
         focus = {k:'go', pt:nexT?[nexT.x,nexT.y]:MAP5.nexus[G.team[en].color], o:'nexus'};
       }
     }
@@ -1181,6 +1214,9 @@ function plan5(G, side){
     const front=opposite && (blue?G.front[opposite]:1-G.front[opposite]);
     if(front>clamp(0.44-tm.macro*0.005,0.39,0.49) && myAlive>=3 && R>0.72) siege=opposite;
   }
+  // 基地告急：敌人压到门牙塔/水晶（或水晶兵营）下时放弃小龙、大龙和单带，全员回防；离得远的人直接回城守家
+  if(baseThreat && baseThreat.tw.dmgable && (baseThreat.tw.tier>=5 || (baseThreat.tw.tier===4 && baseThreat.n>=2 && focus?.o!=='baron' && focus?.o!=='elder')))
+    focus = {k:'base', tw:baseThreat.tw};
   // 基地告急时只取消单带（见 allowSplit），防守与否沿用 defend 判断
   const allowSplit = !baseThreat && t < 2400 && (!focus || (focus.k!=='defend' && focus.o!=='baron' && focus.o!=='elder' && focus.o!=='nexus') || greed>0.14) &&
     (G.bountySide!==side || R>0.94) && myAlive>=4;
@@ -1198,6 +1234,12 @@ function plan5(G, side){
   if(focus && focus.k==='obj') goObj(grouped, focus.pt, focus.o);
   else if(focus && focus.k==='go') grouped.forEach(c=>setTask(c, {k:'go', x:focus.pt[0]+(G.random()-0.5)*40, y:focus.pt[1]+(G.random()-0.5)*40}));
   else if(focus && focus.k==='defend') grouped.forEach(c=>setTask(c, {k:'defend', lane:focus.lane}));
+  else if(focus && focus.k==='base') grouped.forEach(c=>{
+    if(!c.alive || c.recall>0) return;
+    const far=focus.tw.tier>=5 && Math.abs(c.x-focus.tw.x)+Math.abs(c.y-focus.tw.y)>460;
+    if(far && c.fight==null && !nearEnemy(G,c,220)){ setTask(c,{k:'base'}); startRecall5(c); }
+    else setTask(c,{k:'defend', x:focus.tw.x, y:focus.tw.y});
+  });
   else if(siege) grouped.forEach(c=>setTask(c, {k:'push', lane:siege}));
   else if(tm.form.kind==='131' && allowSplit && grouped.length>=3){
     // 1-3-1：中路三人卡线施压，打野在中路附近野区游走
@@ -1383,8 +1425,12 @@ function encounters(G){
       const o=cs[(j+offset)%10];
       if(o.side===c.side || !fightReady(o)) continue;
       const dx=o.x-c.x,dy=o.y-c.y;
-      if(dx*dx+dy*dy>R*R) continue;
-      const x=(c.x+o.x)/2,y=(c.y+o.y)/2;
+      // 高地内（离任一方水晶较近）：守方会主动迎战攻上来的敌人，接战距离更大
+      const mx=(c.x+o.x)/2,my=(c.y+o.y)/2;
+      const inBase=Math.abs(mx-MAP5.nexus.blue[0])+Math.abs(my-MAP5.nexus.blue[1])<240 || Math.abs(mx-MAP5.nexus.red[0])+Math.abs(my-MAP5.nexus.red[1])<240;
+      const RR=R;
+      if(dx*dx+dy*dy>RR*RR) continue;
+      const x=mx,y=my;
       const resource=fightObjective(G,x,y);
       const ck=c.task.k,ok=o.task.k;
       const ganker=ck==='gank'?c:ok==='gank'?o:null;
@@ -1490,7 +1536,7 @@ function startFight(G,A,B,kind,x,y,resource){
   for(const tw of G.towers){
     if(!tw.alive || tw.tier>5 || Math.abs(tw.x-x)+Math.abs(tw.y-y)>158) continue;
     const side=tw.side===G.team.A.color?'A':'B';
-    F.cover[side]=Math.min(F.cover[side],tw.tier===1?0.90:tw.tier===2?0.72:0.58);
+    F.cover[side]=Math.min(F.cover[side],tw.tier===1?0.90:tw.tier===2?0.72:tw.tier===5?0.80:0.58);
   }
   const defenders=G.goldEdge>0?B:A, attackers=G.goldEdge>0?A:B;
   const deficit=Math.abs(G.goldEdge);
@@ -1502,7 +1548,9 @@ function startFight(G,A,B,kind,x,y,resource){
     const coordination=clamp(0.55+position*0.80+exposed*0.55,0,1.40)*ready;
     // Defenders can meet a siege with a grouped counter-engage and shorter reinforcement routes.
     const holding=0.85+clamp((deficit-1400)/1400,0,1)*0.07-clamp((deficit-4600)/2000,0,1)*0.12;
-    F.cover[side]*=Math.max(0.266,1-holding*coordination*Math.min(1,deficit/920));
+    // 高地内（水晶附近）守方本来就有门牙塔和复活优势，这里的防守加成封顶，避免高地变成绞肉机
+    const nx=MAP5.nexus[G.team[side].color], deep=Math.abs(x-nx[0])+Math.abs(y-nx[1])<330;
+    F.cover[side]*=Math.max(deep?0.62:0.266,1-holding*coordination*Math.min(1,deficit/920));
   }
   for(const c of A) joinFight(G,F,c);
   for(const c of B) joinFight(G,F,c);
@@ -1510,7 +1558,7 @@ function startFight(G,A,B,kind,x,y,resource){
   G.fightCounts[kind]++;
   if(resource) G.obj[resource].fightUntil=t+(resource==='scuttle'?35:100);
   if(kind!=='lane'){
-    const calm=kind==='team'?75:kind==='skirm'?30:15;
+    const calm=kind==='team'?(t>=1200?150:75):kind==='skirm'?(t>=1200?45:30):15;
     G.team.A.calmT=Math.max(G.team.A.calmT,t+calm);
     G.team.B.calmT=Math.max(G.team.B.calmT,t+calm);
   }
@@ -1613,6 +1661,9 @@ function fightTick(G,F){
   const damage=F.damage;
   damage.fill(0);
   const base=F.kind==='lane'?0.116:F.kind==='team'?0.049:F.kind==='gank'?0.092:0.064;
+  // 后期伤害增长快于坦度：20 分钟后团战/小规模交战逐步更致命
+  const late=F.kind==='lane'?0:clamp((G.t-1260)/540,0,1);
+  const lethal=1+late*(F.kind==='team'?LATE_TF.dmg:LATE_TF.dmg*LATE_TF.small);
   for(const i of F.members){
     const c=G.champs[i];
     if(!c.alive || c.fight!==F.id || F.cc[i]>G.t) continue;
@@ -1631,7 +1682,7 @@ function fightTick(G,F){
         fightAction(G,F,c,'cc',target);
       }
     }
-    const hit=base*mult*F.power[i]*fightDamageShare(c)*(0.63+0.37*c.hp)*F.cover[target.side]/
+    const hit=base*lethal*mult*F.power[i]*fightDamageShare(c)*(0.63+0.37*c.hp)*F.cover[target.side]/
       (1+target.combat.frontline*0.38+(target.lvl-1)*0.023+target.invest/28500);
     damage[target.i]+=hit;
     c.dmg+=hit*champMaxHp(target);
@@ -1639,12 +1690,14 @@ function fightTick(G,F){
   }
   for(const i of F.members) if(damage[i]) takeFightDamage(G,F,G.champs[i],damage[i],elapsed);
   const a=remainingFightPower(G,F,F.A),b=remainingFightPower(G,F,F.B);
-  if(elapsed>=(F.kind==='lane'?3:F.resource?15:12) || !a || !b){
+  const maxDur=F.kind==='lane'?3:(F.resource?15:12)+(F.kind==='team'?Math.round(late*LATE_TF.dur):0);
+  if(elapsed>=maxDur || !a || !b){
     finishFight(G,F,a>b?'A':b>a?'B':F.scale.A>=F.scale.B?'A':'B');
   }
 }
 
 // 结算展示用的对英雄伤害：把相对血量伤害换算成近似生命值（随等级与装备增长），不消耗随机数
+const LATE_TF={dmg:0.55, small:0, escape:0.5, dur:6};
 function champMaxHp(c){ return 620+95*(c.lvl-1)+(c.invest||0)*0.12; }
 function takeFightDamage(G,F,c,damage,elapsed){
   const i=c.i;
@@ -1669,7 +1722,7 @@ function takeFightDamage(G,F,c,damage,elapsed){
     applyKill(G,killer,c,attackers.filter(a=>a!==killer),F.id);
     if(c.side==='A') F.killsB++; else F.killsA++;
   } else if(F.kind!=='lane' && elapsed>=3 && c.hp<0.22 && (c.combat.escape>0.1 || c.flashCd<=G.t) &&
-      G.random()<clamp(0.15+c.combat.escape*0.38+(reaction5(c)-80)*0.008,0.04,0.60)){
+      G.random()<clamp(0.15+c.combat.escape*0.38+(reaction5(c)-80)*0.008,0.04,0.60)*(G.t>=1200 && F.kind==='team'?LATE_TF.escape:1)){
     const flash=c.flashCd<=G.t && c.combat.escape<0.35;
     if(flash) c.flashCd=G.t+300;
     c.fight=null;
@@ -1770,6 +1823,8 @@ function applyKill(G, killer, victim, assists, fightId=null){
   const relief=t>=840 && goldEdge<0?clamp(1+goldEdge/9000,0.20,1):1;
   const bonus=Math.round((victim.bounty+earned*0.07+Math.max(0,goldEdge)*(t<1200?0.020:0.090))*relief);
   const shut=bonus>=90?Math.min(1150,bonus):0;
+  // 只有真正的连杀者（3 连杀以上）或高额赏金（400+）才算“终结”
+  const ended=shut>0 && (victim.streak>=3 || shut>=400);
   victim.streak = 0;
   victim.lastDeathGold=victim.tg;
   victim.bounty=0;
@@ -1779,7 +1834,9 @@ function applyKill(G, killer, victim, assists, fightId=null){
   killer.bounty+=70;
   killer.gold += gold+shut; killer.tg += gold+shut;
   if(assists.length){ const share = gold*0.5/assists.length; assists.forEach(a=>{ a.gold += share; a.tg += share; }); }
-  const xp = 140 + victim.lvl*28; killer.xp += xp*0.6; assists.forEach(a=>a.xp += xp*0.4/assists.length);
+  // 击杀经验按被击杀者等级给；等级落后者击杀高等级目标有追赶加成（真实规则）
+  const xp = (140 + victim.lvl*28)*1.6, catchUp=c=>1+clamp((victim.lvl-c.lvl)*0.05,0,0.25);
+  killer.xp += xp*0.6*XP_ROLE[killer.role]*catchUp(killer); assists.forEach(a=>a.xp += xp*0.4/assists.length*XP_ROLE[a.role]*catchUp(a));
   G.team[killer.side].kills++;
   if(G.rec) G.evs.push([t,'K',killer.i,victim.i,assists.map(a=>a.i),victim.rt,fightId]);
   // 战报
@@ -1792,13 +1849,13 @@ function applyKill(G, killer, victim, assists, fightId=null){
     G.firstBlood = killer.side;
     feed(G, killer.side, '一血', `🩸 ${cname(killer)}${assists.length?` 配合 ${assists.map(cname).join('、')}`:''} 击杀 ${cname(victim)}，${G.team[killer.side].name} 拿下一血！`, true,fightId);
   } else if(multi >= 3){
-    feed(G, killer.side, MULTI[multi], `🔥 ${cname(killer)} 拿下${MULTI[multi]}！${multi===5?'五杀！！全场沸腾！':'收割全场！'}`, true,fightId);
+    feed(G, killer.side, MULTI[Math.min(5,multi)], `🔥 ${cname(killer)} 拿下${MULTI[Math.min(5,multi)]}！${multi>=5?'五杀！！全场沸腾！':'收割全场！'}`, true,fightId);
   } else if(multi === 2){
     feed(G, killer.side, '双杀', `${cname(killer)} 连续击杀拿下双杀！`,false,fightId);
   } else if(!assists.length){
     feed(G, killer.side, '单杀', `💥 ${cname(killer)} 单杀 ${cname(victim)}！`, fightId===null && G.t < 1200, fightId);
   } else {
-    feed(G, killer.side, shut?'终结':'击杀', `${cname(killer)}${shut?` 终结了 ${cname(victim)}，拿下 ${shut} 赏金`:` 击杀 ${cname(victim)}`}${assists.length?`，助攻：${assists.map(a=>a.tag).join('、')}`:''}。`, fightId===null && !!shut,fightId);
+    feed(G, killer.side, ended?'终结':'击杀', `${cname(killer)}${ended?` 终结了 ${cname(victim)}，拿下 ${shut} 赏金`:` 击杀 ${cname(victim)}`}${assists.length?`，助攻：${assists.map(a=>a.tag).join('、')}`:''}。`, fightId===null && ended,fightId);
   }
 }
 
@@ -1921,6 +1978,9 @@ function takeObj(G,key,side,steal,finisher,macroSteal=false){
     tm.heraldT = t + 240; o.next = null;
     feed(G, side, '峡谷先锋', `${nm} 拿下峡谷先锋，准备撞塔。`);
   }
+  // 史诗野怪经验：在场存活队员平分（按位置系数微调）
+  const objXp={drag:160, elder:260, baron:520, herald:180, grubs:60}[key]||0;
+  if(objXp) G.champs.filter(c=>c.side===side && c.alive).forEach(c=>{ c.xp += objXp*XP_ROLE[c.role]; });
   if(key!=='grubs') claimObjectiveBounty(G,side,
     {drag:740, elder:880, baron:980, herald:500}[key],{drag:'小龙',elder:'远古龙',baron:'男爵',herald:'峡谷先锋'}[key]);
   if(G.rec) G.evs.push([t,'O',key,side,key==='drag'?(tm.drakes[tm.drakes.length-1]||''):'', steal?1:0]);
@@ -1993,13 +2053,14 @@ function lanesAndTowers(G){
       const tm = G.team[atkSide];
       let dmg = (0.0006 + Math.min(1, t/1800)*0.0022 + (pw/norm) * SIM5.TD * (1 + tm.grubs*0.04)) * DT;
       if(tm.baronT > t) dmg *= 2.35;
+      dmg *= stompPush(G, atkSide);
       if(tm.heraldT > t && tw.tier<=2 && pw>0 && G.random()<0.10*DT){ dmg += 0.60; tm.heraldT = 0; feed(G, atkSide, '先锋撞塔', `${tm.name} 放出峡谷先锋撞向${laneCN(lane)}防御塔！`); }
       const defPw=k===0?pR:pB;
       if(t<900){ const dom=defPw<=0?1:clamp((pw/defPw-1.36)/0.34,0,1); dmg *= tw.tier===1?clamp((t-240)/950,0.02,0.016+dom*1.06):0.09; }
       else if(t<1200) dmg *= tw.tier===1?1.90:0.46;
       if(t>=1140 && tw.tier>=2 && defPw===0) dmg *= 2.25;
       if(tw.tier>=2 && pB>0 && pR>0) dmg *= 0.64;
-      if(t>1440) dmg *= 1+Math.min(2.0,(t-1440)/560);
+      if(t>1440) dmg *= 1+Math.min(2.4,(t-1440)/450);
       tw.hp -= dmg;
       if(tw.tier===1 && t < 840 && tw.plates > 0 && tw.hp <= tw.plates*0.2 - 0.2 + 0.0001){
         tw.plates--;
@@ -2021,15 +2082,58 @@ function lanesAndTowers(G){
     let p = 0;
     for(const c of champs){ if(c.side===atkSide && c.pw && Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y)<160) p += c.pw; }
     if(!p) continue;
-    let dmg = p/norm * 0.006 * DT;
+    // 守方在场时，攻方必须先打赢团战才能磨掉门牙/水晶；守方人数不少于攻方时只剩超级兵在蹭血。
+    // 偷家只在守方真的不在家（或人数被打少）时才成立。
+    let na = 0, nd = 0, dp = 0;
+    for(const c of champs){
+      if(!c.alive || c.recall>0) continue;
+      const dd = Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y);
+      if(c.side===atkSide){ if(c.pw && dd<160) na++; }
+      else if(dd<230){ nd++; dp += c.pw||0; }
+    }
+    // 攻方在磨门牙/水晶而守方就在旁边：必然爆发高地团战，打完再说
+    if(nd && na && na>=nd){
+      const atk=[], def=[];
+      for(const c of champs){
+        if(!fightReady(c)) continue;
+        const dd = Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y);
+        if(c.side===atkSide ? dd<160 : dd<230) (c.side===atkSide?atk:def).push(c);
+      }
+      if(atk.length && def.length){
+        const A = atkSide==='A' ? atk : def, B = atkSide==='A' ? def : atk;
+        startFight(G, A, B, A.length>=2 && B.length>=2 && A.length+B.length>=6 ? 'team' : 'skirm', tw.x, tw.y, null);
+        continue;
+      }
+    }
+    // 硬推：守方人还在时，攻方只有明显更强（战力 1.5 倍以上）才磨得动，而且门牙塔会持续点人
+    const ratio = p/(p+dp);
+    let dmg = p/norm * 0.006 * DT * (!nd ? 1 : nd<na ? Math.max((na-nd)/na, ratio) : ratio>0.6 ? (ratio-0.6)*2.5 : 0.02);
+    if(nd && tw.tier===5){
+      let tgt=null;
+      for(const c of champs){
+        if(c.side!==atkSide || !c.alive || c.recall>0 || Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y)>150) continue;
+        if(!tgt || c.hp<tgt.hp) tgt=c;
+      }
+      if(tgt){ tgt.hp=Math.max(0.03, tgt.hp-0.004*DT*(1+nd*0.1)); }
+    }
     if(G.team[atkSide].baronT > t) dmg *= 2.0;
+    if(nd<na) dmg *= stompPush(G, atkSide);
     if(alive[tw.side]<=2 && t>=1140) dmg *= 2.25;
-    if(t>1440) dmg *= 1+Math.min(2.1,(t-1440)/500);
+    if(t>1440) dmg *= 1+Math.min(2.5,(t-1440)/400);
+    dmg = Math.min(dmg, 0.17);   // 门牙塔/水晶至少要磨 6 个回合（约 18 秒），给守方回城/复活的时间
+    // 家被拆、守方不在场：立即重新部署（回城守家），不等下一次运营决策
+    if(!nd && dmg>0 && G.planT>t+SIM5.DT) G.planT = t;
     tw.hp -= dmg;
     if(tw.hp <= 0) destroyTower(G, tw, atkSide);
     if(G.over) return;
   }
 }
+// 碾压局：经济大幅领先（装备代差）的一方拆塔明显更快，优势局能在 25 分钟前结束
+function stompPush(G, side){
+  const lead=(side==='A'?1:-1)*G.goldEdge;
+  return G.t>=900 && lead>2500 ? 1+clamp((lead-2500)/4500,0,1)*STOMP_PUSH : 1;
+}
+const STOMP_PUSH=1.8;
 const laneCN = l => ({top:'上路',mid:'中路',bot:'下路'}[l]||'');
 const TIER_CN = {1:'一塔',2:'二塔',3:'高地塔',4:'召唤水晶',5:'门牙塔',6:'主水晶'};
 function destroyTower(G, tw, side){

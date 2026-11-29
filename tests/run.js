@@ -519,7 +519,7 @@ section('5v5 兵线与野区补刀');
     for(G.t=0;G.t<=51;G.t+=3) farmWaves(G);
     const noEarly=mid.cs===0;
     for(;G.t<=72;G.t+=3) farmWaves(G);
-    const six=mid.cs===6 && mid.laneCs===6 && mid.xp===270;
+    const six=mid.cs===6 && mid.laneCs===6 && Math.abs(mid.xp-270*XP_ROLE.MID)<1e-9;   // 位置经验系数：中单 ×1.05
     mid.recall=8;
     for(;G.t<=99;G.t+=3) farmWaves(G);
     const noRecallCs=mid.cs===6;

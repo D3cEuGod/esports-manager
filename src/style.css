@@ -952,6 +952,15 @@ hr.sep{border:none;border-top:1px solid var(--ln2);margin:20px 0}
 .w5-banner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle,rgba(1,10,19,.82),rgba(1,10,19,.45));animation:wban .45s ease}
 .w5-banner b{font-family:var(--num);font-size:46px;letter-spacing:6px;color:var(--hex-gold);text-shadow:0 0 22px rgba(200,155,60,.7)}
 .w5-banner span{font-size:16px;color:#fff}
+.w5-banner.lose b{color:#e0524f;text-shadow:0 0 22px rgba(224,82,79,.65)}
+.w5-mk{position:absolute;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;opacity:0;z-index:6}
+.w5-mk b{font-family:var(--num);font-size:44px;font-weight:900;font-style:italic;letter-spacing:4px;color:#fff;text-shadow:0 0 18px rgba(200,155,60,.9),0 2px 0 #000}
+.w5-mk.b b{text-shadow:0 0 18px rgba(80,160,255,.95),0 2px 0 #000}
+.w5-mk.r b{text-shadow:0 0 18px rgba(232,72,72,.95),0 2px 0 #000}
+.w5-mk.penta b{font-size:56px;color:var(--hex-gold)}
+.w5-mk span{font-size:14px;color:#fff;background:rgba(1,10,19,.7);padding:2px 10px;border-radius:3px}
+.w5-mk.go{animation:mkflash 2.2s ease-out forwards}
+@keyframes mkflash{0%{opacity:0;transform:scale(2.2)}10%{opacity:1;transform:scale(.94)}16%{transform:scale(1)}72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 @keyframes wban{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
 .w5-side{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
 .w5-feed-wrap{flex:1;min-height:0;display:flex;flex-direction:column;background:rgba(1,10,19,.78);border:1px solid #20324a}

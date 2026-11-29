@@ -311,9 +311,14 @@ const fmtMoney = w => w>=10000 ? (w/10000).toFixed(2)+'亿' : Math.round(w)+'万
 // ================= 初始化 =================
 // 开档转会预算（v2.1.22 整体下调约 45%：LPL/LCK 一档 9000 万 → 5000 万，约够买一名顶级明星）
 const START_BUDGET_BY_TIER = [0,5000,3600,2500,1800,1400,1200,1000,900,850,800];
+// 韩国队预算上浮 30%（LCK 一档 5000 → 6500 万），保证球星解约/挂牌时有人接得住
+const REGION_BUDGET_MUL = { LPL:1, LCK:1.3 };
 function teamStartBudget(region, tier){
-  return Math.round((region==='LPL'||region==='LCK' ? 1 : 0.6) * START_BUDGET_BY_TIER[Math.min(tier||3,10)]);
+  return Math.round((REGION_BUDGET_MUL[region] ?? 0.6) * START_BUDGET_BY_TIER[Math.min(tier||3,10)]);
 }
+// 韩国普通选手（85 分以下）开档能力 +2，球星不变（普通模式；经典模式名单已在数据里统一上调）
+const KR_ORDINARY_BOOST = 2;
+function krOrdinaryBoost(rating, nat){ return nat==='KR' && rating<85 ? Math.min(85, rating+KR_ORDINARY_BOOST) : rating; }
 const CUSTOM_TEAM_BUDGET = 6000;   // 自建战队从 0 名选手起步的预算
 const ROSTER_MAX = 6;              // 每队最多 5 名首发 + 1 名替补
 function rosterFull(key){ const t=T(key); return !!t && t.roster.length >= ROSTER_MAX; }
@@ -359,6 +364,7 @@ function newGame(userTeam, opts={}){
         const age = AGE_FIX[baseId] || p.age || (18 + Math.floor(r()*9));
         const pl = { pid, tag:baseId, name:p.name||baseId, role:p.role, nat:p.nat||(reg==='LPL'?'CN':reg==='LCK'?'KR':'--'),
           age, rating:p.rating||70, team:key, form:initialForm(baseId), mental:0, mvpN:0, champs:[], sub:!!p.sub };
+        pl.rating = krOrdinaryBoost(pl.rating, pl.nat);
         openingAttrs(pl);
         initPlayerRegionalData(pl);
         rollStartMood(pl);
@@ -3218,7 +3224,7 @@ function splitEnd(split, order){
     t.budget += income;
     const pay = t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3; t.budget -= Math.round(pay);
     if(k===S.user) addNews(`💼 赛段结算：收入 ${fmtMoney(income)}，支付薪资 ${fmtMoney(pay)}，余额 ${fmtMoney(t.budget)}。`); });
-  Object.values(S.teams).filter(t=>t.region!=='LPL').forEach(t=>{ t.budget += OTHER_REGION_INCOME - Math.round(t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3*0.8); });
+  Object.values(S.teams).filter(t=>t.region!=='LPL').forEach(t=>{ t.budget += Math.round(OTHER_REGION_INCOME*(t.region==='LCK'?1.3:1)) - Math.round(t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3*0.8); });
   evolveTeamBonds(false);
   awardEventTraits('lpl', order[0], order.slice(-4));
   newPatch();
@@ -3476,9 +3482,9 @@ function bidsFor(pid){
   const p=P(pid), v=playerValue(p);
   const mid = isMidSeasonWindow();
   return Object.values(S.teams).filter(t=>{
-    if(t.key===S.user || t.budget<=v*0.8 || !canTeamFitForeign(t, p)) return false;
-    // 年中窗口外赛区几乎不主动报价求购
-    if(mid && t.region !== T(S.user).region && rnd() > 0.08) return false;
+    if(t.key===S.user || !canTeamFitForeign(t, p)) return false;
+    // 年中窗口外赛区几乎不主动报价求购；85 分以上的球星例外（韩国队尤其愿意出手）
+    if(mid && t.region !== T(S.user).region && p.rating<85 && rnd() > 0.08) return false;
     return true;
   })
     .map(t=>{ const cur=P(t.lineup[p.role]); const need = cur? (p.rating-cur.rating) : 10; return {t:t.key, need, price: Math.round(v*(0.75+rnd()*0.35+Math.max(0,need)*0.02))}; })
@@ -3490,11 +3496,32 @@ function sellPlayer(pid, buyer, price){
   signPlayer(pid,buyer,p.salary,Math.max(p.contract,S.year+1)); autoLineup(buyer); trimRoster(buyer, true);
   addNews(`转会：${teamName(S.user)} 将 ${playerTag(p)} 以 ${fmtMoney(price)} 出售给 ${teamName(buyer)}。`);
 }
-function releasePlayer(pid){ const p=P(pid); if(!p || !p.team) return; const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`); }
+function releasePlayer(pid){ const p=P(pid); if(!p || !p.team) return; const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`);
+  if(transferWindowOpen()) aiSignFreeAgents(); }
+// AI 自由球员市场：每个转会窗口（以及玩家解约时）检查自由球员，比自家首发强 2 分以上且薪资付得起就签
+function aiSignFreeAgents(){
+  const signed=[];
+  const fas=freeAgents().filter(p=>p.rating>=70 && !isUserHomeProtected(p)).sort((a,b)=>b.rating-a.rating);
+  for(const p of fas){
+    if(p.team) continue;
+    const sal=fairSalary(p);
+    const best=Object.values(S.teams).filter(t=>t.key!==S.user && canTeamFitForeign(t,p) && sal<=Math.max(300, t.budget*0.3))
+      .map(t=>{ const cur=P(t.lineup[p.role]); return {t, gain:p.rating-(cur?cur.rating:0)}; })
+      .filter(x=>x.gain>=2)
+      .sort((a,b)=>(b.t.region==='LCK')-(a.t.region==='LCK') || b.gain-a.gain || b.t.budget-a.t.budget)[0];
+    if(!best) continue;
+    signPlayer(p.pid, best.t.key, sal, S.year+1+(p.age<28?1:0));
+    autoLineup(best.t.key); trimRoster(best.t.key);
+    signed.push(`${playerTag(p)} → ${teamName(best.t.key)}`);
+  }
+  if(signed.length) addNews(`🖊️ 自由球员签约：${signed.slice(0,6).join('；')}${signed.length>6?` 等 ${signed.length} 人`:''}。`);
+  return signed;
+}
 function aiTransfers(n){
   const mid = isMidSeasonWindow();
   // 年中转会窗：AI 几乎不主动拆队（避免破坏化学反应），仅极少次数补强短板
   const attempts = mid ? (rnd() < 0.35 ? 1 : 0) : n;
+  aiSignFreeAgents();
   const ts=Object.values(S.teams).filter(t=>t.key!==S.user);
   for(let i=0;i<attempts;i++){
     const buyer=pick(ts); const role=pick(ROLES); const cur=P(buyer.lineup[role]); if(!cur) continue;

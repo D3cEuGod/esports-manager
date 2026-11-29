@@ -8,7 +8,7 @@ const r=run(`(()=>{
   const coherent=p=>validAttrs(p.attrs) && ovrFromAttrs(p.attrs,p.role)===p.rating &&
     validAttrs(p.attrsYearStart) && ovrFromAttrs(p.attrsYearStart,p.role)===p.ratingYearStart;
   const fresh=Object.values(S.players).every(coherent) &&
-    Object.values(ROSTER).every(r=>r.teams.every(t=>t.players.every(p=>Object.values(S.players).some(player=>player.tag===p.id && player.rating===p.rating && (player.team===t.short || !player.team))))) &&
+    Object.values(ROSTER).every(r=>r.teams.every(t=>t.players.every(p=>Object.values(S.players).some(player=>player.tag===p.id && player.rating===krOrdinaryBoost(p.rating, player.nat) && (player.team===t.short || !player.team))))) &&
     Object.values(ATTR_W).every(w=>Math.abs(Object.values(w).reduce((a,b)=>a+b,0)-1)<1e-9);
   const old=structuredClone(S);
   delete old.attrsVer;

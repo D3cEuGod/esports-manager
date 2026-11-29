@@ -1,7 +1,7 @@
 {
-  "version": "2.2.7",
+  "version": "2.2.8",
   "date": "2026-11-29",
-  "notes": "经典模式数据校准与真实转会：韩国选手能力上调、新增 2015–2025 真实转会、修复玩家队与降级/改名队真实新人消失问题",
+  "notes": "韩国队预算 +30%，AI 自由球员市场（球星解约当窗被签），球星出售外赛区也会报价，韩国普通选手 +2",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

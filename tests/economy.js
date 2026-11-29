@@ -9,6 +9,19 @@ const r=run(`(()=>{
   newGame('BLG');
   out.budgetBLG=T('BLG').budget; out.budgetLGD=T('LGD').budget;
   out.capAll=Object.values(S.teams).every(t=>t.roster.length<=ROSTER_MAX && lineupProblems(t.key).length===0);
+  // 1b. 韩国队预算 +30%、韩国普通选手 +2、球星解约有人签、挂牌有人报价
+  out.budgetT1=T('T1').budget;
+  const krRaw=ROSTER.LCK.teams.flatMap(t=>t.players).find(p=>(p.rating||70)<83);
+  out.krBoost=P(krRaw.id)?.rating-(krRaw.rating||70);
+  { const me=T(S.user); me.budget+=99999;
+    const toMid=()=>{ for(let g=0; g<200 && curEvent().type!=='window'; g++){ const ev=curEvent(); if(isRosterSetup(ev)){ finishRosterSetup(); continue; } startEvent(); simUntilUser(true); for(let k=0;k<300&&!ev.done&&nextReadyMatch();k++){const m=nextReadyMatch(); simSeries(m,false); afterMatch(ev.stages[ev.si],m);} if(ev.done) advanceEvent(); } };
+    toMid();
+    const faker=P('Faker'); me.roster.slice().filter(id=>!Object.values(me.lineup).includes(id)).forEach(id=>releasePlayer(id));
+    makeOffer('Faker', Math.ceil(askPrice(faker,S.user)*2), null);
+    out.bought=faker.team===S.user;
+    out.fakerBids=bidsFor('Faker').length;
+    releasePlayer('Faker');
+    out.fakerSignedBy=faker.team; }
   // 2. 自建战队
   newGame('LGD',{custom:{name:'星河电竞',short:'XH',seatShort:'LGD'}});
   const me=T(S.user);
@@ -62,7 +75,8 @@ const r=run(`(()=>{
 })()`);
 console.log(JSON.stringify(r,null,1));
 assert.ok(!r.fail, JSON.stringify(r));
-assert.equal(r.budgetBLG,5000); assert.ok(r.capAll,'cap at start');
+assert.equal(r.budgetBLG,5000); assert.equal(r.budgetT1,6500); assert.equal(r.krBoost,2);
+assert.ok(r.bought && r.fakerBids>0 && r.fakerSignedBy && r.fakerSignedBy!=='BLG', JSON.stringify([r.bought,r.fakerBids,r.fakerSignedBy])); assert.ok(r.capAll,'cap at start');
 assert.deepEqual([r.custom.roster,r.custom.budget,r.custom.short,r.custom.inLpl],[0,6000,'XH',true]);
 assert.ok(r.customFlow.blocked && r.customFlow.six && r.customFlow.capBlocked && r.customFlow.setup, JSON.stringify(r.customFlow));
 assert.equal(r.seasons,3); assert.ok(r.capEnd);

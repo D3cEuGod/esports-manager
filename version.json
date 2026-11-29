@@ -1,7 +1,7 @@
 {
-  "version": "2.2.5",
+  "version": "2.2.6",
   "date": "2026-11-29",
-  "notes": "新增对线克制表：五个位置共 479 组克制关系，影响 BP 胜率、选人提示与比赛对线期",
+  "notes": "后期模拟重做：按位置分经验经济、后期团战更致命、高地会回防（偷家变少）、三杀/四杀/五杀动画、输了显示 DEFEAT",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

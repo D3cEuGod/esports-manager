@@ -476,7 +476,7 @@ const SCUTTLE_POINTS = [[415,380],[585,620]];
 const SCUTTLE_START = 175;
 const DRAKES = [['infernal','炼狱亚龙'],['ocean','海洋亚龙'],['mountain','山脉亚龙'],['cloud','云端亚龙'],['hextech','海克斯科技亚龙'],['chemtech','化学科技亚龙']];
 const BRW = [10,10,12,12,14,16,20,25,28,32.5,35,37.5,40,42.5,45,47.5,50,52.5];
-const SIM5 = { TF_LATE:0.65, TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.56, LV:0.065, SPD:27, ENC:80, DT:3 };
+const SIM5 = { TF_LATE:0.55, TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.56, LV:0.065, SPD:27, ENC:80, DT:3 };
 // 推塔强度的参考曲线只取决于时间，所有对局共用。
 const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   const t=i*SIM5.DT;

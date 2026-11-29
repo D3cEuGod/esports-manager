@@ -633,10 +633,14 @@ function skipPhaseHint(){
 // 每次只推进 nextReadyMatch 这一场：玩家比赛直接进入，AI 比赛逐场结算
 function nextMatchBtn(nxt){
   if(!nxt || !nxt.m) return '';
-  if(userInvolved(nxt.m)) return `<button class="btn big" data-a="enterMatch">${ico('play')} 进入比赛</button>`;
+  if(userInvolved(nxt.m)){
+    const canSim = (()=>{ try{ return typeof canAutoSeries==='function' && canAutoSeries(nxt.m); }catch(e){ return false; } })();
+    return `<button class="btn big" data-a="enterMatch">${ico('play')} 进入比赛</button>${canSim?`<button class="btn" data-a="simMyMatch" title="不进入 BP 与观战，直接模拟出本场系列赛结果">${ico('skip')} 直接模拟本场</button>`:''}`;
+  }
   if(typeof playNextAiMatch!=='function') return '';
   const vs = nxt.m.a && nxt.m.b ? `${teamName(nxt.m.a)} vs ${teamName(nxt.m.b)}` : '';
-  return `<button class="btn big" data-a="nextAiMatch" title="${esc(vs)}">${ico('play')} 推进下一场 AI 对阵</button>`;
+  const ev = curEvent(); const mine = ev && eventHasUser(ev);
+  return `<button class="btn big" data-a="nextAiMatch" title="${esc(vs)}">${ico('play')} 推进下一场 AI 对阵</button><button class="btn" data-a="skipToMine" title="${mine?'连续模拟 AI 对阵，停在我方下一场比赛开始前':'本队未参赛或已止步，连续模拟剩余比赛直到赛事结束'}">${ico('skip')} ${mine?'快进到我的下一场':'模拟至赛事结束'}</button>`;
 }
 // BP 页「自动模拟剩余系列赛」：仅当引擎 canAutoSeries(m) 允许（系列赛属于可跳阶段）
 function canAutoSeriesNow(){
@@ -2030,18 +2034,20 @@ function matchScreen(){
     const lBar = leftSide==='A'?g.baronA:g.baronB, rBar = rightSide==='A'?g.baronA:g.baronB;
     const gDiff = leftSide==='A' ? g.goldDiff : -g.goldDiff;
 
-    // 14 分钟对线数据（引擎提供 g.lane14 与每行 cs14，缺失时不显示）
-    const has14 = !!(g.lane14 || (g.sa||[]).some(x=>x.cs14!=null));
-    const cs14Diff = (side, r) => { const v = g.lane14 && g.lane14.cs ? Number(g.lane14.cs[r]) : NaN; if(!Number.isFinite(v) || v===0) return ''; const s = side==='A' ? v : -v; return `<small class="${s>0?'up':'dn'}">(${s>0?'+':''}${s})</small>`; };
+    // 伤害占比（引擎每行提供 dmg：对英雄伤害；旧存档缺失时显示 -）
+    const hasDmg = [...(g.sa||[]), ...(g.sb||[])].some(x=>Number.isFinite(x.dmg) && x.dmg>0);
     const gd14 = g.lane14 && Number.isFinite(Number(g.lane14.gold)) ? (leftSide==='A' ? Number(g.lane14.gold) : -Number(g.lane14.gold)) : null;
 
     const box = (side, isBlue) => {
       const rows = side==='A'?g.sa:g.sb;
       const totK = Math.max(1, side==='A'?g.kA:g.kB);
+      const totD = Math.max(1, rows.reduce((t,x)=>t+(Number(x.dmg)||0),0));
+      const dmgCell = x => { if(!hasDmg || !Number.isFinite(x.dmg)) return '<td>-</td>'; const pct = x.dmg/totD*100;
+        return `<td class="dmgsh" title="对英雄伤害 ${(x.dmg/1000).toFixed(1)}k"><b>${pct.toFixed(1)}%</b><span class="dmg-bar"><i style="width:${Math.min(100,pct*2.5).toFixed(0)}%"></i></span></td>`; };
       return `<div class="res-team ${isBlue?'blue':'red'}">
         <div class="res-th">${teamTag(d[side])} <span>${g.w===side?'VICTORY':'DEFEAT'}</span></div>
         <table class="hex-tbl">
-          <tr><th>位置</th><th>选手</th><th>英雄</th><th>K/D/A</th><th>补刀</th>${has14?'<th title="14 分钟补刀，括号内为与对位的差">14分补刀</th>':''}<th>经济</th><th>参团</th></tr>
+          <tr><th>位置</th><th>选手</th><th>英雄</th><th>K/D/A</th><th>补刀</th><th>经济</th><th title="对英雄伤害占全队的比例">伤害占比</th><th>参团</th></tr>
           ${rows.map(x=>{
             const kp = Math.min(100, Math.round((x.k+x.a)/totK*100));
             return `<tr class="${x.pid===g.mvp?'is-mvp':''}">
@@ -2050,8 +2056,8 @@ function matchScreen(){
               <td class="td-ch">${champAvatar(x.c,'xs')}<span>${esc(champName(x.c))}</span></td>
               <td class="td-kda">${x.k}/${x.d}/${x.a}</td>
               <td>${x.cs!=null?x.cs:'-'}</td>
-              ${has14?`<td class="cs14">${x.cs14!=null?x.cs14:'-'}${cs14Diff(side,x.r)}</td>`:''}
               <td>${x.gold!=null?(x.gold/1000).toFixed(1)+'k':'-'}</td>
+              ${dmgCell(x)}
               <td>${kp}%</td>
             </tr>`;
           }).join('')}
@@ -2274,6 +2280,32 @@ const ACT = {
     const m = playNextAiMatch();
     save(); render();
     if(m && m.w) toast(`${teamName(m.a)} ${m.s[0]}:${m.s[1]} ${teamName(m.b)}（${m.label}）`);
+  },
+  simMyMatch:()=>{
+    const it = nextReadyMatch();
+    if(!it || !userInvolved(it.m) || typeof canAutoSeries!=='function' || !canAutoSeries(it.m)){ render(); return; }
+    const ps = lineupProblems(S.user);
+    if(ps.length){ toast('无法开赛：'+ps.join('；')); return; }
+    const m = it.m;
+    playAI(it);
+    const won = m.w===S.user;
+    addNews(`${won?'✅':'❌'} ${teamName(m.a)} ${m.s[0]}:${m.s[1]} ${teamName(m.b)}（${m.label}）`);
+    save(); render();
+    toast(`本场模拟完毕：${won?'胜':'负'} ${teamName(m.a)} ${m.s[0]}:${m.s[1]} ${teamName(m.b)}`);
+  },
+  skipToMine:()=>{
+    const ev = curEvent();
+    if(!ev || !ev.started || ev.done) return;
+    let n = 0, guard = 0;
+    while(curEvent()===ev && !ev.done && guard++ < 3000){
+      const it = nextReadyMatch();
+      if(!it || userInvolved(it.m)) break;
+      playAI(it); n++;
+    }
+    save(); render();
+    const it = !ev.done && curEvent()===ev ? nextReadyMatch() : null;
+    if(it && userInvolved(it.m)) toast(`已模拟 ${n} 场 AI 对阵，下一场：${teamName(it.m.a)} vs ${teamName(it.m.b)}（${it.m.label}）`);
+    else toast(`已模拟 ${n} 场比赛${ev.done?'，赛事已结束':''}`);
   },
   dismissUpdate:()=>{ UI.hideUpdateBanner=true; render(); },
   runAppUpdate:async()=>{
@@ -2523,7 +2555,7 @@ const Celebrate = (()=>{
   };
   const MUTE_KEY = 'em_celebrate_mute';
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let open = false, raf = 0, actx = null, timers = [];
+  let open = false, chain = false, raf = 0, actx = null, timers = [];
   const keyOf = (ev, i) => `${S.year}-${i}-${ev.type}`;
   const isMuted = () => { try{ return localStorage.getItem(MUTE_KEY)==='1'; }catch(e){ return false; } };
 
@@ -2550,7 +2582,7 @@ const Celebrate = (()=>{
   }
 
   function check(){
-    if(!S || open || UI.match || UI.replay) return;
+    if(!S || open || chain || UI.match || UI.replay) return;
     const won = wonKeys();
     if(!Array.isArray(S.titlesSeen)){ S.titlesSeen = won.map(x=>x[0]); return; }   // 老存档：已拿过的冠军不补放
     const nxt = won.find(([k])=>!S.titlesSeen.includes(k));
@@ -2595,6 +2627,83 @@ const Celebrate = (()=>{
         <div class="cb-count">队史第 <b>${n}</b> 个${esc(inf.short)}冠军</div>
         ${opp ? `<div class="cb-final">决赛 ${sc?`<b>${esc(sc)}</b> `:''}击败 ${esc((T(opp)||{}).short||opp)}</div>` : ''}
         ${roster.length ? `<div class="cb-roster">${roster.map((p,i)=>`<span style="--d:${(0.9+i*0.12).toFixed(2)}s"><small>${ROLE_CN[p.role]||''}</small><b>${esc(playerTag(p))}</b></span>`).join('')}</div>` : ''}
+        <button class="cb-go" type="button">${fmvpOf(fm)?'颁发 FMVP ▶':'继续 ▶'}</button>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add('cb-lock');
+    const close = () => {
+      if(!open) return; open = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
+      document.removeEventListener('keydown', onKey);
+      el.classList.add('out'); document.body.classList.remove('cb-lock');
+      const fv = fmvpOf(fm); if(fv) chain = true;
+      setTimeout(()=>{ el.remove(); if(fv) showFmvp(ev, fm, fv); else check(); }, 380);
+    };
+    const onKey = e => { if(e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); close(); } };
+    document.addEventListener('keydown', onKey);
+    el.querySelector('.cb-go').addEventListener('click', close);
+    el.querySelector('.cb-mute').addEventListener('click', e=>{
+      const m = !isMuted(); try{ localStorage.setItem(MUTE_KEY, m?'1':'0'); }catch(x){}
+      e.currentTarget.textContent = m?'🔇':'🔊'; if(m && actx){ try{ actx.suspend(); }catch(x){} } else if(!m){ if(actx) actx.resume(); else fanfare(tier); }
+    });
+    setTimeout(()=>{ const b = el.querySelector('.cb-go'); if(b) b.focus({preventScroll:true}); }, 50);
+    try{ if(navigator.vibrate) navigator.vibrate(tier===3?[180,80,180,80,500]:[120,60,120,60,300]); }catch(e){}
+    if(!isMuted()) fanfare(tier);
+    if(!reduced()) fireworks(el.querySelector('.cb-fx'), tier);
+  }
+
+  // ---------- FMVP 庆祝页（冠军页之后弹出；决赛 m.fmvp 由引擎 computeSeriesFmvp 给出） ----------
+  function fmvpOf(fm){
+    if(!fm) return null;
+    let f = fm.fmvp || null;
+    if(!f && Array.isArray(fm.gm) && fm.gm.length && typeof computeSeriesFmvp==='function'){ try{ f = computeSeriesFmvp(fm, fm.gm); }catch(e){ f = null; } }
+    return f && f.pid ? f : null;
+  }
+  function fmvpStats(fm, pid){
+    const side = fm.w===fm.a ? 'sa' : 'sb';
+    const st = {k:0,d:0,a:0,games:0,mvps:0,champs:[],dmgPct:[],role:null};
+    for(const g of (fm.gm||[])){
+      const rows = g && g[side] || []; const row = rows.find(x=>x && x.pid===pid); if(!row) continue;
+      st.games++; st.k += row.k||0; st.d += row.d||0; st.a += row.a||0; st.role = st.role || row.r;
+      if(g.mvp===pid) st.mvps++;
+      if(row.c && !st.champs.includes(row.c)) st.champs.push(row.c);
+      const tot = rows.reduce((t,x)=>t+(Number(x.dmg)||0),0);
+      if(tot>0 && Number.isFinite(row.dmg)) st.dmgPct.push(row.dmg/tot*100);
+    }
+    return st;
+  }
+  const MEDAL = `<svg viewBox="0 0 120 150" class="cb-cup fm-medal" aria-hidden="true"><defs>
+    <linearGradient id="fmg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f0c35a"/><stop offset="1" stop-color="#8a5a12"/></linearGradient></defs>
+    <path d="M34 4h20l12 44H46z" fill="#c8283f"/><path d="M86 4H66L54 48h20z" fill="#2f6fd6"/>
+    <circle cx="60" cy="92" r="46" fill="url(#fmg)" stroke="#5c4012" stroke-width="3"/><circle cx="60" cy="92" r="35" fill="none" stroke="#fff6d6" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M60 66l7.6 15.4 17 2.5-12.3 12 2.9 16.9L60 104.8 44.8 112.8l2.9-16.9-12.3-12 17-2.5z" fill="#fff6d6"/></svg>`;
+  function showFmvp(ev, fm, fv){
+    const inf = INFO[ev.type]; const tier = inf.tier; const me = T(S.user) || {};
+    const pl = P(fv.pid); const st = fmvpStats(fm, fv.pid);
+    const role = (pl && pl.role) || st.role;
+    const kda = st.games ? ((st.k+st.a)/Math.max(1,st.d)).toFixed(1) : '-';
+    const dmg = st.dmgPct.length ? (st.dmgPct.reduce((a,b)=>a+b,0)/st.dmgPct.length).toFixed(1)+'%' : '-';
+    let career = 0;
+    try{ if(pl && typeof playerHonors==='function') career = (playerHonors(pl).fmvp||[]).length; }catch(e){ career = 0; }
+    const tag = fv.tag || (pl ? playerTag(pl) : fv.pid);
+    chain = false; open = true;
+    const el = document.createElement('div');
+    el.id = 'celebrate'; el.className = `cb-wrap tier${tier} fm-wrap`;
+    el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label', `${inf.name} FMVP`);
+    el.innerHTML = `<div class="cb-flash"></div><div class="cb-rays"></div><div class="cb-glow"></div><canvas class="cb-fx"></canvas>
+      <div class="cb-card">
+        <div class="cb-eyebrow">${S.year} · ${esc(inf.name)} · Finals MVP</div>
+        <div class="cb-cupwrap">${MEDAL}<i class="cb-shine"></i></div>
+        <h1 class="cb-title">FMVP</h1>
+        <div class="cb-team fm-name">${esc(tag)}</div>
+        <p class="cb-sub">${esc(me.short||me.name||'')} · ${esc(ROLE_CN[role]||'')}${pl&&pl.name&&pl.name!==tag?` · ${esc(pl.name)}`:''}</p>
+        ${career ? `<div class="cb-count">生涯第 <b>${career}</b> 个 FMVP</div>` : ''}
+        ${st.games ? `<div class="fm-stats">
+          <span style="--d:1.0s"><small>决赛 K/D/A</small><b>${st.k}/${st.d}/${st.a}</b></span>
+          <span style="--d:1.1s"><small>KDA</small><b>${kda}</b></span>
+          <span style="--d:1.2s"><small>单局 MVP</small><b>${st.mvps}/${st.games}</b></span>
+          <span style="--d:1.3s"><small>场均伤害占比</small><b>${dmg}</b></span>
+        </div>` : ''}
+        ${st.champs.length ? `<div class="fm-champs">${st.champs.map(c=>`<span title="${esc(champName(c))}">${champAvatar(c,'sm')}<small>${esc(champName(c))}</small></span>`).join('')}</div>` : ''}
         <button class="cb-go" type="button">继续 ▶</button>
       </div>`;
     document.body.appendChild(el);
@@ -2608,14 +2717,9 @@ const Celebrate = (()=>{
     const onKey = e => { if(e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); close(); } };
     document.addEventListener('keydown', onKey);
     el.querySelector('.cb-go').addEventListener('click', close);
-    el.querySelector('.cb-mute').addEventListener('click', e=>{
-      const m = !isMuted(); try{ localStorage.setItem(MUTE_KEY, m?'1':'0'); }catch(x){}
-      e.currentTarget.textContent = m?'🔇':'🔊'; if(m && actx){ try{ actx.suspend(); }catch(x){} } else if(!m){ if(actx) actx.resume(); else fanfare(tier); }
-    });
     setTimeout(()=>{ const b = el.querySelector('.cb-go'); if(b) b.focus({preventScroll:true}); }, 50);
-    try{ if(navigator.vibrate) navigator.vibrate(tier===3?[180,80,180,80,500]:[120,60,120,60,300]); }catch(e){}
-    if(!isMuted()) fanfare(tier);
-    if(!reduced()) fireworks(el.querySelector('.cb-fx'), tier);
+    if(!isMuted()) fanfare(1);
+    if(!reduced()) fireworks(el.querySelector('.cb-fx'), 1);
   }
 
   // ---------- 粒子：彩带 + 烟花 ----------
@@ -2696,7 +2800,7 @@ const Celebrate = (()=>{
     s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t);
   }
 
-  return { check, show, _info: INFO };
+  return { check, show, showFmvp, _info: INFO };
 })();
 
 async function bootApp(){

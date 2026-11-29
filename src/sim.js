@@ -537,7 +537,7 @@ function createGame5(d, opts){
         skirmMul:Math.exp(skirmEdge/SIM5.SK), gankMul:Math.exp((laneEdge+skirmEdge)/2/SIM5.SK),
         deathStreak:0, mental: mentalTier(p), arche, build:b, tags: new Set(ch?ch.tags:[]), ranged: c?isRanged(c):false, combat:draftCombatProfile(c),
         counter:DRAFT_COUNTERS[c] ? counterStrength(DRAFT_COUNTERS[c],threats) : 0,
-        x:fx, y:fy, px:fx, py:fy, hp:1, alive:true, rt:0, lvl:1, xp:0, gold:500, tg:500, cs:0, k:0, d:0, a:0,
+        x:fx, y:fy, px:fx, py:fy, hp:1, alive:true, rt:0, lvl:1, xp:0, gold:500, tg:500, cs:0, k:0, d:0, a:0, dmg:0,
         items:[], invest:0, coreIdx:0, bootsDone:false, supDone:false, streak:0,
         task:TK({k: r==='JUG'?'jungle':'lane', lane:LANE_OF[r]}), recall:0, lastBack:0, fightCd:0, camp:4, campT:0, campPlanT:0, pw:0, partial:0,
         laneCs:0, jungleCs:0, supportExecute:65,
@@ -1324,6 +1324,7 @@ function resolveFight(G, A, B, kind, laneFight, battle){
   const pa=sidePow(A,'A',profileA,profileB)*noiseA, pb=sidePow(B,'B',profileB,profileA)*noiseB;
   const chance=(a,b)=>a*a/(a*a+b*b);
   const pAwin=chance(pa,pb);
+  accrueFightDamage(G, A, B, pa, pb, g5Mode);
   const roll=G.random(), aWin=roll<pAwin;
   const W = aWin ? A : B, L = aWin ? B : A;
   const margin = Math.abs(pa*pa-pb*pb)/(pa*pa+pb*pb);
@@ -1416,6 +1417,25 @@ function resolveFight(G, A, B, kind, laneFight, battle){
       if(roll<base+extra) takeObj(G,key,lSide,true,macro>=6 && roll>=base);
     }
   }
+}
+
+// 对英雄伤害统计（仅用于结算展示，不消耗随机数、不影响胜负）
+const DMG_ROLE = {TOP:1.32, JUG:0.86, MID:1.16, ADC:1.12, SUP:0.56};
+function accrueFightDamage(G, A, B, pa, pb, modeOf){
+  const tot = Math.max(1e-6, pa+pb);
+  const add = (L, own) => {
+    const share = own/tot;
+    for(const c of L){
+      if(!c.alive) continue;
+      let f = DMG_ROLE[c.role] || 1;
+      f *= 1 - 0.22*(c.combat?.frontline||0);
+      if(c.tags.has('protect')) f *= 0.85;
+      if(c.tags.has('poke')) f *= 1.08;
+      const pow = champPow(G, c, 0, modeOf(c));
+      c.dmg += (260 + 0.16*c.tg) * f * (0.7 + 0.6*share) * Math.sqrt(Math.max(0.2, pow/(champBasePower(c)||1)));
+    }
+  };
+  add(A, pa); add(B, pb);
 }
 
 function applyKill(G, killer, victim, assists){
@@ -1679,7 +1699,7 @@ function game5Result(G){
   const winA = G.winner==='A';
   const lane14=G.lane14 || snapshotLane14(G);
   const rows = side => G.rosters[side].map(c=>({
-    pid:c.pid, tag:c.tag, r:c.role, c:c.c, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), lvl:c.lvl, items:c.items.slice(), ...lane14.rows[c.i]
+    pid:c.pid, tag:c.tag, r:c.role, c:c.c, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), dmg:Math.round(c.dmg||0), lvl:c.lvl, items:c.items.slice(), ...lane14.rows[c.i]
   }));
   const sa = rows('A'), sb = rows('B');
   const kA = sa.reduce((s,x)=>s+x.k,0), kB = sb.reduce((s,x)=>s+x.k,0);

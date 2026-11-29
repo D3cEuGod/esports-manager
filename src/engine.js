@@ -1572,6 +1572,7 @@ function laneTacticEdge(champ, enemy){
 
 function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, risks=null){
   let lane = 0, fight = 0, peel = 0, vulnerable = 0;
+  const immobile = [];
   for(const role of ROLES){
     const c = picks[role], kit = window.CHAMP_TACTICS[c];
     if(!kit) continue;
@@ -1593,13 +1594,21 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
       lane += 0.35 * (laneTacticEdge(c,enemy.ADC) + laneTacticEdge(c,enemy.SUP));
     }
     if(PEEL_CHAMPS.has(c)) peel++;
-    if((role==='MID' || role==='ADC' || role==='SUP') && kit.range>0) vulnerable += (2-kit.escape)/2;
+    if((role==='MID' || role==='ADC' || role==='SUP') && kit.range>0 && kit.escape<2){
+      vulnerable += (2-kit.escape)/2;
+      immobile.push(c);
+    }
   }
 
   const dive = Math.max(0, threats.engage-2)*0.5;
   const exposed = dive / (1+0.45*peel);
   fight -= 0.34 * vulnerable * exposed;
-  if((risks||notes) && vulnerable*exposed>=1.4) (risks||notes).push('后排缺位移，容易被对方开团');
+  if((risks||notes) && vulnerable*exposed>=1.4) {
+    // 点名真正缺自保的后排，避免误以为同队有位移的英雄（如伊泽瑞尔）被判缺位移
+    const who = immobile.sort((a,b)=>window.CHAMP_TACTICS[a].escape-window.CHAMP_TACTICS[b].escape)
+      .slice(0,3).map(c=>CH[c].cn).join('、');
+    (risks||notes).push(`后排缺位移（${who}），容易被对方开团`);
+  }
 
   const bot = BOT_DUOS[picks.ADC + '+' + picks.SUP];
   const mid = MID_JUNGLE_DUOS[picks.MID + '+' + picks.JUG];
@@ -2289,9 +2298,11 @@ function draftPickReasons(before, after, side, champ, role){
     else if(edge<=-0.2) cons.push(`对位被${CH[foe].cn}压制`);
   }
   const n0=draftNotesSplit(draftPower(before,side)), n1=draftNotesSplit(draftPower(after,side));
-  n1.advantages.filter(x=>!n0.advantages.includes(x)).forEach(x=>pros.push(x));
-  n0.risks.filter(x=>!n1.risks.includes(x)).forEach(x=>pros.push('补上短板：'+x));
-  n1.risks.filter(x=>!n0.risks.includes(x)).forEach(x=>cons.push(x));
+  // 提示括号里的点名会随选人变化，比较时只看提示本身
+  const noteKey=x=>x.replace(/（[^）]*）/g,''), has=(list,x)=>list.some(y=>noteKey(y)===noteKey(x));
+  n1.advantages.filter(x=>!has(n0.advantages,x)).forEach(x=>pros.push(x));
+  n0.risks.filter(x=>!has(n1.risks,x)).forEach(x=>pros.push('补上短板：'+noteKey(x)));
+  n1.risks.filter(x=>!has(n0.risks,x)).forEach(x=>cons.push(x));
   const o0=draftNotesSplit(draftPower(before,opp)), o1=draftNotesSplit(draftPower(after,opp));
   o0.advantages.filter(x=>!o1.advantages.includes(x)).forEach(x=>pros.push('化解对手：'+x));
   o1.advantages.filter(x=>!o0.advantages.includes(x)).forEach(x=>cons.push('让对手受益：'+x));

@@ -1303,6 +1303,7 @@ body.cb-lock{overflow:hidden}
 .fb-side>b{font-size:11px;color:#fff;width:100%;font-weight:700}.fb-side.red>b{text-align:right}
 .fb-side>b em{font-style:normal;color:var(--hex-gold);font-size:10px;margin-left:2px}
 .fb-chip{font-size:11px;padding:0 6px;line-height:18px;border:1px solid;white-space:nowrap}
+.fb-side .fb-chip{max-width:100%;white-space:normal;line-height:16px;padding:1px 6px}
 .fb-chip.adv{color:#9bf5ed;border-color:rgba(10,200,185,.45);background:rgba(10,200,185,.12)}
 .fb-chip.risk{color:#ff9ba8;border-color:rgba(232,64,87,.55);background:rgba(232,64,87,.14)}
 .fb-chip.adv::before{content:"+ "}.fb-chip.risk::before{content:"! "}

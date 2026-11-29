@@ -1753,7 +1753,7 @@ function matchScreen(){
         <div class="solo-setup">
           <div class="solo-box">
             <h4>1. 选择出战选手（${teamName(myKey)}）</h4>
-            <div class="solo-players">${ROLES.map(r=>{
+            <div class="solo-players">${SOLO_ROLES.map(r=>{
               const p = myLu[r]; if(!p) return '';
               const on = M.soloMyRole===r;
               return `<button class="sp-btn ${on?'on':''}" data-a="soloRole" data-r="${r}">
@@ -2415,7 +2415,7 @@ const ACT = {
   // ---- 比赛 / 1v1 / BP 交互 ----
   toggleLocked:()=>{ if(UI.match){ UI.match.showLocked=!UI.match.showLocked; render(); } },
   soloRole:d=>{
-    const M=UI.match; if(!M) return;
+    const M=UI.match; if(!M || !SOLO_ROLES.includes(d.r)) return;
     M.soloMyRole = d.r;
     const myLu = lineupMap(M.item.m[M.me==='A'?'a':'b']);
     const p = myLu[d.r];

@@ -4656,12 +4656,13 @@ function aiChooseSide(meKey, oppKey, locked, gameSeed){
 }
 
 // 赛前峡谷 1v1 SOLO 选边赛：默认推选本队最佳 SOLO 选手与英雄
+const SOLO_ROLES = ['TOP','MID','ADC'];
 function defaultSoloPick(teamKey){
   const lu = lineupMap(teamKey);
-  // 优先中上/ADC 等操作位 + 能力最高者
-  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0, JUG:0.6, SUP:-3.0};
+  // 1v1 只派中单 / 上单 / 射手，打野与辅助不出场；同等实力下中 > 上 > 射手
+  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0};
   let bestR = 'MID', bestScore = -1e9;
-  for(const r of ROLES){
+  for(const r of SOLO_ROLES){
     const p = lu[r]; if(!p) continue;
     const sc = effRating(p, r) + (roleBias[r]||0);
     if(sc > bestScore){ bestScore = sc; bestR = r; }
@@ -10036,7 +10037,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.2',
+  currentVersion: '2.2.3',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }
@@ -12695,7 +12696,7 @@ function matchScreen(){
         <div class="solo-setup">
           <div class="solo-box">
             <h4>1. 选择出战选手（${teamName(myKey)}）</h4>
-            <div class="solo-players">${ROLES.map(r=>{
+            <div class="solo-players">${SOLO_ROLES.map(r=>{
               const p = myLu[r]; if(!p) return '';
               const on = M.soloMyRole===r;
               return `<button class="sp-btn ${on?'on':''}" data-a="soloRole" data-r="${r}">
@@ -13357,7 +13358,7 @@ const ACT = {
   // ---- 比赛 / 1v1 / BP 交互 ----
   toggleLocked:()=>{ if(UI.match){ UI.match.showLocked=!UI.match.showLocked; render(); } },
   soloRole:d=>{
-    const M=UI.match; if(!M) return;
+    const M=UI.match; if(!M || !SOLO_ROLES.includes(d.r)) return;
     M.soloMyRole = d.r;
     const myLu = lineupMap(M.item.m[M.me==='A'?'a':'b']);
     const p = myLu[d.r];

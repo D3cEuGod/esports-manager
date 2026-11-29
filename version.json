@@ -1,7 +1,7 @@
 {
-  "version": "2.2.2",
+  "version": "2.2.3",
   "date": "2026-11-29",
-  "notes": "BP 提示“后排缺位移”会点名真正缺自保的英雄，伊泽瑞尔等有位移的英雄不再被误会；凯特琳、吉格斯、佐伊的自保值上调",
+  "notes": "峡谷 1v1 选边赛只派中单、上单或射手出战，打野和辅助不再上场",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

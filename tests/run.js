@@ -20,6 +20,11 @@ const ks = run(`Object.keys(S.teams)`);
 const pickPair = () => { const a = ks[Math.floor(Math.random() * ks.length)]; let b = a; while (b === a) b = ks[Math.floor(Math.random() * ks.length)]; return [a, b]; };
 
 // ---------------------------------------------------------------- 1v1
+section('1v1 SOLO：只派中单 / 上单 / 射手');
+{
+  const bad = run(`Object.keys(S.teams).map(k=>[k,defaultSoloPick(k).role]).filter(x=>!['TOP','MID','ADC'].includes(x[1]))`);
+  ok(bad.length === 0, '1v1 派出了打野或辅助：' + JSON.stringify(bad));
+}
 section('1v1 SOLO：100 局');
 {
   const reasons = {}; let maxT = 0, totalMs = 0;

@@ -1710,12 +1710,13 @@ function aiChooseSide(meKey, oppKey, locked, gameSeed){
 }
 
 // 赛前峡谷 1v1 SOLO 选边赛：默认推选本队最佳 SOLO 选手与英雄
+const SOLO_ROLES = ['TOP','MID','ADC'];
 function defaultSoloPick(teamKey){
   const lu = lineupMap(teamKey);
-  // 优先中上/ADC 等操作位 + 能力最高者
-  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0, JUG:0.6, SUP:-3.0};
+  // 1v1 只派中单 / 上单 / 射手，打野与辅助不出场；同等实力下中 > 上 > 射手
+  const roleBias = {MID:1.8, TOP:1.5, ADC:1.0};
   let bestR = 'MID', bestScore = -1e9;
-  for(const r of ROLES){
+  for(const r of SOLO_ROLES){
     const p = lu[r]; if(!p) continue;
     const sc = effRating(p, r) + (roleBias[r]||0);
     if(sc > bestScore){ bestScore = sc; bestR = r; }

@@ -1,7 +1,7 @@
 {
-  "version": "2.1.23",
+  "version": "2.1.24",
   "date": "2026-11-29",
-  "notes": "比赛实况内核重做：团战与遭遇战逐秒推进，补刀按真实规则，前期优势可被翻盘；新增 1-4 / 1-3-1 分推阵型与高地回防，辅助不再单杀，尼菈 BP 权重下调；观战新增交战慢放、交战圈与交战日志",
+  "notes": "自建战队预算提高到 6000 万；冠军成长加成 ×1.1 不再叠加",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

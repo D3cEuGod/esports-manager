@@ -314,7 +314,7 @@ const START_BUDGET_BY_TIER = [0,5000,3600,2500,1800,1400,1200,1000,900,850,800];
 function teamStartBudget(region, tier){
   return Math.round((region==='LPL'||region==='LCK' ? 1 : 0.6) * START_BUDGET_BY_TIER[Math.min(tier||3,10)]);
 }
-const CUSTOM_TEAM_BUDGET = 4000;   // 自建战队从 0 名选手起步的预算
+const CUSTOM_TEAM_BUDGET = 6000;   // 自建战队从 0 名选手起步的预算
 const ROSTER_MAX = 6;              // 每队最多 5 名首发 + 1 名替补
 function rosterFull(key){ const t=T(key); return !!t && t.roster.length >= ROSTER_MAX; }
 // 超出 6 人时，按当前首发保留 5 人，替补只留评分最高的一人，其余转为自由球员
@@ -1009,7 +1009,7 @@ function recordHonor({year=S.year, ev, region, split, name, champ, runner=null, 
   if(fmvpObj) addNews(`🏅 ${fmvpObj.tag}（${teamName(champ)}）荣膺 ${name} FMVP！`);
   return entry;
 }
-// 夺冠奖励（v2.1.22）：冠军首发下一次成长结算 ×1.1（同一周期多冠叠乘），并立即涨薪、抬高身价
+// 夺冠奖励：冠军首发下一次成长结算 ×1.1（同一周期多冠不叠加），并立即涨薪、抬高身价
 function applyTitleRewards(entry){
   const raise = TITLE_SALARY_RAISE[entry.ev] ?? 0.06;
   const raised=[];
@@ -1022,7 +1022,7 @@ function applyTitleRewards(entry){
   }
   if(entry.champ===S.user && raised.length) addNews(`📈 夺冠后选手身价上涨，${raised.length} 名首发年薪上调 ${Math.round(raise*100)}%。`);
 }
-function titleGrowthMul(p){ return Math.pow(1.1, p.titleStacks||0); }
+function titleGrowthMul(p){ return (p.titleStacks||0)>0 ? 1.1 : 1; }   // 多次夺冠不叠加
 function teamHonors(teamKey){
   const out = [];
   for(const raw of (S?.honors || [])){

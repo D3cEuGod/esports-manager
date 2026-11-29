@@ -2888,7 +2888,7 @@ dependencies = [
 
 [[package]]
 name = "rift-manager"
-version = "2.1.21"
+version = "2.1.22"
 dependencies = [
  "serde",
  "serde_json",

@@ -112,6 +112,8 @@ async function main(){
     ACT.mkPlayer({p:'Bin'});
     const regional=!!document.querySelector('.modal .rg-tag')?.textContent.includes('LEC');
     ACT.closeModal();
+    // 阵容上限 6 人：先解约一名替补腾出位置
+    if(rosterFull(S.user)){ const t=T(S.user), on=new Set(Object.values(t.lineup)); releasePlayer(t.roster.find(id=>!on.has(id))); }
     ACT.offer({p:candidate.pid}); ACT.doOffer({p:candidate.pid});
     const landed=P(candidate.pid).team===S.user && T(S.user).roster.includes(candidate.pid);
     ACT.view({v:'roster'}); ACT.setStarter({p:candidate.pid,r:'TOP'});

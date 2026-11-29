@@ -1,0 +1,62 @@
+# 经典模式真实转会（2015–2025）。格式：年份 赛区 目标队伍简称|ID ID ID
+# 年份为新赛季年份（在上一年休赛期生效）。玩家执教的队伍不受影响。
+2015 LPL EDG|Deft PawN
+2015 LPL LGD|imp
+2015 LPL VG|Mata DanDy
+2015 LPL RNG|Looper Mlxg Xiaohu
+2015 LPL OMG|Uzi
+2015 LPL WE|Spirit
+2015 LCK GET|Smeb
+2015 LCS TIP|Impact
+2016 LPL RNG|Uzi Mata
+2016 LCK SKT|Duke
+2016 LCS C9|Impact
+2017 LPL EDG|Scout
+2017 LPL WE|Mystic
+2017 LPL IG|Duke
+2017 LCK SKT|Huni Peanut
+2017 LCK KT|Smeb PawN Deft Mata
+2017 LCK SSG|Ambition
+2017 LCK LZ|PraY Gorilla Khan
+2018 LPL FPX|Crisp
+2018 LPL RNG|Karsa
+2018 LCK KZ|Peanut
+2018 LCS TL|Impact Doublelift
+2019 LPL FPX|Doinb GimGoon
+2019 LCK SKT|Khan Clid Teddy
+2019 LCS 100|Bang
+2019 LCS TL|CoreJJ
+2019 LEC G2|Caps
+2019 LEC MSF|Wolf
+2020 LPL TES|369 Karsa JackeyLove
+2020 LPL FPX|Khan
+2020 LCK DRX|Chovy Deft Kingen BeryL
+2020 LCK T1|Cuzz
+2020 LCK GEN|Bdd Rascal Clid
+2020 LCK HLE|Viper
+2021 LPL EDG|Viper Flandre
+2021 LPL LNG|Tarzan
+2021 LCK T1|Keria
+2021 LCK HLE|Chovy Deft
+2021 LCK DK|Khan BeryL
+2021 LCS C9|Perkz
+2021 LEC G2|Rekkles
+2022 LPL WBG|TheShy
+2022 LPL JDG|369 Hope Missing
+2022 LPL LNG|Doinb
+2022 LPL BLG|Bin
+2022 LCK GEN|Chovy Peanut Doran
+2022 LCK DRX|Zeka Kingen BeryL Deft
+2023 LPL JDG|Knight Ruler
+2023 LPL WBG|Xiaohu Light Crisp Weiwei
+2023 LPL LNG|Scout
+2023 LCK HLE|Viper
+2023 LCK GEN|Kiin
+2024 LPL BLG|Knight
+2024 LPL TES|369 Tian Creme Meiko
+2024 LPL WBG|Tarzan Breathe
+2024 LCK GEN|Canyon
+2025 LCK HLE|Zeus Kanavi
+2025 LCK GEN|Ruler
+2025 LCK T1|Doran
+2025 LPL JDG|Peyz

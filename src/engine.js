@@ -322,7 +322,9 @@ function trimRoster(key, announce=false){
   const t=T(key); if(!t || t.roster.length<=ROSTER_MAX) return [];
   if(key!==S.user || lineupProblems(key).length) autoLineup(key);
   const startersSet=new Set(ROLES.map(r=>t.lineup[r]).filter(Boolean));
-  const bench=t.roster.filter(id=>!startersSet.has(id)).map(P).filter(Boolean).sort((a,b)=>b.rating-a.rating);
+  const isFreshReal=p=>!!((p.real && p.debutYear===S.year) || p.classicTransferYear===S.year);
+  const bench=t.roster.filter(id=>!startersSet.has(id)).map(P).filter(Boolean)
+    .sort((a,b)=>(Number(isFreshReal(b))-Number(isFreshReal(a))) || (b.rating-a.rating));
   const cut=[];
   while(t.roster.length>ROSTER_MAX && bench.length){
     const p=bench.pop();
@@ -1255,9 +1257,10 @@ function ensureRoster(key){
   const maxF = maxForeignFor(t.region);
   const curForeignCount = () => t.roster.map(P).filter(isForeign).length;
   const needDomestic = () => maxF < 5 && (t.roster.map(P).filter(p=>p&&!isForeign(p)).length < 3 || curForeignCount() >= maxF);
+  const availFa = () => key === S.user ? freeAgents() : freeAgents().filter(p=>!isUserHomeProtected(p));
   for(const r of ROLES){
     if(t.roster.some(id=>P(id)&&P(id).role===r)) continue;
-    let pool = freeAgents().filter(p=>p.role===r);
+    let pool = availFa().filter(p=>p.role===r);
     if(needDomestic()){
       const dom = pool.filter(p=>!isForeign(p));
       if(dom.length) pool = dom;
@@ -1270,14 +1273,15 @@ function ensureRoster(key){
   if(maxF < 5 && key !== S.user){
     while(t.roster.map(P).filter(p=>p&&!isForeign(p)).length < 3){
       const missingRole = ROLES.find(r=>!t.roster.some(id=>P(id)&&P(id).role===r&&!isForeign(P(id)))) || pick(ROLES);
-      let fa = freeAgents().filter(p=>!isForeign(p) && p.role===missingRole).sort((a,b)=>b.rating-a.rating)[0]
-            || freeAgents().filter(p=>!isForeign(p)).sort((a,b)=>b.rating-a.rating)[0]
+      let fa = availFa().filter(p=>!isForeign(p) && p.role===missingRole).sort((a,b)=>b.rating-a.rating)[0]
+            || availFa().filter(p=>!isForeign(p)).sort((a,b)=>b.rating-a.rating)[0]
             || genRookie(S.year, missingRole, 'CN');
       signPlayer(fa.pid, key, fa.salary, S.year+1);
     }
   }
   if(key!==S.user) autoLineup(key);
 }
+function isUserHomeProtected(p){ return !!(p && p.homeTeam && p.homeTeam===S.user && p.debutYear===S.year); }
 function freeAgents(){ return Object.values(S.players).filter(p=>!p.team && !p.retired && !p.legend); }
 function signPlayer(pid,key,salary,contract){
   const p=P(pid); if(!p) return;
@@ -3500,6 +3504,8 @@ function aiTransfers(n){
     const allowCross = mid ? (rnd() < 0.03) : (rnd() < 0.16);
     const cands=Object.values(S.players).filter(p=>{
       if(p.role!==role || !p.team || p.team===buyer.key || p.team===S.user) return false;
+      if(isUserHomeProtected(p)) return false;
+      if(p.classicTransferYear===S.year || (p.real && p.debutYear===S.year && p.team)) return false;
       if(isUntouchable(p)) return false;
       const cross = T(p.team).region !== buyer.region;
       if(cross && !allowCross) return false;
@@ -3535,6 +3541,8 @@ function aiSuperteamChase(lplRanked){
         const cur=P(buyer.lineup[r]); const curR=cur?cur.rating:0;
         // 同一个休赛期内，刚换过队的选手和已经出手的豪门首发不会被再次挖走，避免一名球星连转几次
         const cands=Object.values(S.players).filter(p=>p.role===r && !p.retired && !p.legend && p.team!==key && p.team!==S.user
+          && !isUserHomeProtected(p)
+          && p.classicTransferYear!==S.year && !(p.real && p.debutYear===S.year && p.team)
           && !moved.has(p.pid) && !(chasers.has(p.team) && Object.values(T(p.team).lineup).includes(p.pid))
           && p.rating>=Math.max(84, curR+1.5) && canTeamFitForeign(buyer,p))
           .map(p=>({p, price:p.team?askPrice(p,key):0}))

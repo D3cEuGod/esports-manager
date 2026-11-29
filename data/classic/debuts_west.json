@@ -252,20 +252,6 @@
   "conf": "low"
  },
  {
-  "id": "Rhux",
-  "name": null,
-  "role": "ADC",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2015,
-  "team": "GIA",
-  "teamName": "Giants Gaming",
-  "region": "LEC",
-  "rating": 64,
-  "peak": 70,
-  "conf": "low"
- },
- {
   "id": "Lourlo",
   "name": null,
   "role": "TOP",
@@ -277,20 +263,6 @@
   "region": "LEC",
   "rating": 64,
   "peak": 70,
-  "conf": "low"
- },
- {
-  "id": "Ryu",
-  "name": null,
-  "role": "MID",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2015,
-  "team": "GIA",
-  "teamName": "Giants Gaming",
-  "region": "LEC",
-  "rating": 68,
-  "peak": 74,
   "conf": "low"
  },
  {
@@ -532,20 +504,6 @@
   "conf": "low"
  },
  {
-  "id": "Ryuk",
-  "name": null,
-  "role": "JUG",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2016,
-  "team": "ORI",
-  "teamName": "Origen",
-  "region": "LEC",
-  "rating": 68,
-  "peak": 74,
-  "conf": "low"
- },
- {
   "id": "Maxlore",
   "name": null,
   "role": "JUG",
@@ -672,7 +630,7 @@
   "conf": "low"
  },
  {
-  "id": "Zven2",
+  "id": "Zven",
   "name": null,
   "role": "ADC",
   "nat": "DK",
@@ -726,48 +684,6 @@
   "rating": 70,
   "peak": 88,
   "conf": "high"
- },
- {
-  "id": "Mvp",
-  "name": null,
-  "role": "TOP",
-  "nat": "GB",
-  "birthYear": null,
-  "debutYear": 2018,
-  "team": "VIT",
-  "teamName": "Team Vitality",
-  "region": "LEC",
-  "rating": 68,
-  "peak": 74,
-  "conf": "low"
- },
- {
-  "id": "Minitroupeur",
-  "name": null,
-  "role": "TOP",
-  "nat": "FR",
-  "birthYear": null,
-  "debutYear": 2018,
-  "team": "VIT",
-  "teamName": "Team Vitality",
-  "region": "LEC",
-  "rating": 68,
-  "peak": 76,
-  "conf": "low"
- },
- {
-  "id": "Jiizuke",
-  "name": null,
-  "role": "MID",
-  "nat": "DE",
-  "birthYear": null,
-  "debutYear": 2018,
-  "team": "MSF",
-  "teamName": "Misfits Gaming",
-  "region": "LEC",
-  "rating": 66,
-  "peak": 72,
-  "conf": "low"
  },
  {
   "id": "Czekolad",
@@ -1078,20 +994,6 @@
   "conf": "med"
  },
  {
-  "id": "Hanssama",
-  "name": null,
-  "role": "ADC",
-  "nat": "FR",
-  "birthYear": null,
-  "debutYear": 2021,
-  "team": "G2",
-  "teamName": "G2 Esports",
-  "region": "LEC",
-  "rating": 80,
-  "peak": 90,
-  "conf": "low"
- },
- {
   "id": "Bo",
   "name": null,
   "role": "JUG",
@@ -1187,34 +1089,6 @@
   "region": "LEC",
   "rating": 64,
   "peak": 68,
-  "conf": "low"
- },
- {
-  "id": "Ibtiy",
-  "name": null,
-  "role": "SUP",
-  "nat": "TR",
-  "birthYear": null,
-  "debutYear": 2022,
-  "team": "TH",
-  "teamName": "Team Heretics",
-  "region": "LEC",
-  "rating": 64,
-  "peak": 70,
-  "conf": "low"
- },
- {
-  "id": "Rosdeer",
-  "name": null,
-  "role": "TOP",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2022,
-  "team": "FNC",
-  "teamName": "Fnatic",
-  "region": "LEC",
-  "rating": 66,
-  "peak": 70,
   "conf": "low"
  },
  {
@@ -1341,20 +1215,6 @@
   "region": "LEC",
   "rating": 64,
   "peak": 70,
-  "conf": "low"
- },
- {
-  "id": "Perkzy",
-  "name": null,
-  "role": "MID",
-  "nat": "HR",
-  "birthYear": null,
-  "debutYear": 2023,
-  "team": "TH",
-  "teamName": "Team Heretics",
-  "region": "LEC",
-  "rating": 70,
-  "peak": 74,
   "conf": "low"
  },
  {
@@ -1512,20 +1372,6 @@
   "conf": "low"
  },
  {
-  "id": "Canna",
-  "name": null,
-  "role": "TOP",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2024,
-  "team": "KC",
-  "teamName": "Karmine Corp",
-  "region": "LEC",
-  "rating": 76,
-  "peak": 82,
-  "conf": "low"
- },
- {
   "id": "Yike",
   "name": "Martin Sundelin",
   "role": "JUG",
@@ -1666,34 +1512,6 @@
   "conf": "low"
  },
  {
-  "id": "Bjergsen",
-  "name": "Søren Bjerg",
-  "role": "MID",
-  "nat": "DK",
-  "birthYear": 1996,
-  "debutYear": 2014,
-  "team": "TSM",
-  "teamName": "Team SoloMid",
-  "region": "LCS",
-  "rating": 78,
-  "peak": 92,
-  "conf": "high"
- },
- {
-  "id": "Lustboy",
-  "name": null,
-  "role": "SUP",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2014,
-  "team": "TSM",
-  "teamName": "Team SoloMid",
-  "region": "LCS",
-  "rating": 70,
-  "peak": 78,
-  "conf": "low"
- },
- {
   "id": "Yoo",
   "name": null,
   "role": "TOP",
@@ -1806,20 +1624,6 @@
   "conf": "low"
  },
  {
-  "id": "Impact",
-  "name": "Jung Eon-yeong",
-  "role": "TOP",
-  "nat": "KR",
-  "birthYear": 1995,
-  "debutYear": 2015,
-  "team": "CLG",
-  "teamName": "Counter Logic Gaming",
-  "region": "LCS",
-  "rating": 78,
-  "peak": 88,
-  "conf": "high"
- },
- {
   "id": "Rush",
   "name": null,
   "role": "JUG",
@@ -1890,20 +1694,6 @@
   "conf": "low"
  },
  {
-  "id": "Piglet",
-  "name": "Chae Gwang-jin",
-  "role": "ADC",
-  "nat": "KR",
-  "birthYear": 1994,
-  "debutYear": 2015,
-  "team": "TL",
-  "teamName": "Team Liquid",
-  "region": "LCS",
-  "rating": 80,
-  "peak": 86,
-  "conf": "high"
- },
- {
   "id": "Santorin",
   "name": "Lucas Tao Kilmer Larsen",
   "role": "JUG",
@@ -1918,20 +1708,6 @@
   "conf": "med"
  },
  {
-  "id": "Maple",
-  "name": null,
-  "role": "MID",
-  "nat": "TW",
-  "birthYear": null,
-  "debutYear": 2015,
-  "team": "TL",
-  "teamName": "Team Liquid",
-  "region": "LCS",
-  "rating": 70,
-  "peak": 76,
-  "conf": "low"
- },
- {
   "id": "Ablazeolive",
   "name": null,
   "role": "TOP",
@@ -1943,20 +1719,6 @@
   "region": "LCS",
   "rating": 62,
   "peak": 68,
-  "conf": "low"
- },
- {
-  "id": "Lemon",
-  "name": null,
-  "role": "SUP",
-  "nat": "US",
-  "birthYear": null,
-  "debutYear": 2015,
-  "team": "C9",
-  "teamName": "Cloud9",
-  "region": "LCS",
-  "rating": 70,
-  "peak": 76,
   "conf": "low"
  },
  {
@@ -2027,20 +1789,6 @@
   "region": "LCS",
   "rating": 62,
   "peak": 68,
-  "conf": "low"
- },
- {
-  "id": "Gorilla",
-  "name": null,
-  "role": "SUP",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2015,
-  "team": "IMT",
-  "teamName": "Immortals",
-  "region": "LCS",
-  "rating": 70,
-  "peak": 76,
   "conf": "low"
  },
  {
@@ -2268,20 +2016,6 @@
   "conf": "high"
  },
  {
-  "id": "Suma1l",
-  "name": null,
-  "role": "MID",
-  "nat": "US",
-  "birthYear": null,
-  "debutYear": 2017,
-  "team": "C9",
-  "teamName": "Cloud9",
-  "region": "LCS",
-  "rating": 66,
-  "peak": 72,
-  "conf": "low"
- },
- {
   "id": "Trashy",
   "name": null,
   "role": "MID",
@@ -2293,20 +2027,6 @@
   "region": "LCS",
   "rating": 62,
   "peak": 66,
-  "conf": "low"
- },
- {
-  "id": "Revolta",
-  "name": null,
-  "role": "SUP",
-  "nat": "ES",
-  "birthYear": null,
-  "debutYear": 2017,
-  "team": "NV",
-  "teamName": "Team NRG",
-  "region": "LCS",
-  "rating": 64,
-  "peak": 70,
   "conf": "low"
  },
  {
@@ -2450,20 +2170,6 @@
   "conf": "med"
  },
  {
-  "id": "Arrow",
-  "name": null,
-  "role": "ADC",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2018,
-  "team": "OPT",
-  "teamName": "OpTic Gaming",
-  "region": "LCS",
-  "rating": 72,
-  "peak": 80,
-  "conf": "low"
- },
- {
   "id": "Dhokla",
   "name": null,
   "role": "TOP",
@@ -2475,20 +2181,6 @@
   "region": "LCS",
   "rating": 64,
   "peak": 68,
-  "conf": "low"
- },
- {
-  "id": "Meteos",
-  "name": null,
-  "role": "JUG",
-  "nat": "US",
-  "birthYear": null,
-  "debutYear": 2018,
-  "team": "OPT",
-  "teamName": "OpTic Gaming",
-  "region": "LCS",
-  "rating": 70,
-  "peak": 76,
   "conf": "low"
  },
  {
@@ -2532,20 +2224,6 @@
   "rating": 66,
   "peak": 82,
   "conf": "high"
- },
- {
-  "id": "Briar",
-  "name": null,
-  "role": "JUG",
-  "nat": "KR",
-  "birthYear": null,
-  "debutYear": 2019,
-  "team": "100",
-  "teamName": "100 Thieves",
-  "region": "LCS",
-  "rating": 66,
-  "peak": 72,
-  "conf": "low"
  },
  {
   "id": "Wiggily",
@@ -2671,20 +2349,6 @@
   "region": "LCS",
   "rating": 66,
   "peak": 72,
-  "conf": "low"
- },
- {
-  "id": "Sword",
-  "name": null,
-  "role": "JUG",
-  "nat": "US",
-  "birthYear": null,
-  "debutYear": 2021,
-  "team": "TSM",
-  "teamName": "Team SoloMid",
-  "region": "LCS",
-  "rating": 64,
-  "peak": 68,
   "conf": "low"
  },
  {
@@ -2831,20 +2495,6 @@
   "id": "Palafox",
   "name": null,
   "role": "MID",
-  "nat": "US",
-  "birthYear": null,
-  "debutYear": 2022,
-  "team": "DIG",
-  "teamName": "Dignitas",
-  "region": "LCS",
-  "rating": 62,
-  "peak": 66,
-  "conf": "low"
- },
- {
-  "id": "Denathor",
-  "name": null,
-  "role": "TOP",
   "nat": "US",
   "birthYear": null,
   "debutYear": 2022,

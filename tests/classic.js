@@ -15,8 +15,34 @@ ok(run(`!CH["Kai'Sa"] && !CH['Jinx']===false`), '2013 没有卡莎，有金克�
 ok(run(`!S.events.some(e=>e.type==='msi')`), '2013 没有 MSI');
 ok(run(`Object.values(S.players).some(p=>p.tag==='Faker' && T(p.team)?.region==='LCK')`), 'Faker 在 2013 韩国赛区');
 
+// 韩国选手能力校准 & debuts 数据校正断言
+const krCheck = run(`(function(){
+  const faker = Object.values(S.players).find(p=>p.tag==='Faker');
+  const avg = reg => {
+    const ps = Object.values(S.teams).filter(t=>t.region===reg).flatMap(t=>starters(t.key));
+    return ps.reduce((s,p)=>s+p.rating, 0) / ps.length;
+  };
+  const deb = CLASSIC.debuts || [];
+  return {
+    fakerRating: faker?.rating,
+    lckAvg: avg('LCK'), lplAvg: avg('LPL'),
+    showmakerYear: deb.find(d=>d.id==='ShowMaker')?.year,
+    ningBirth: deb.find(d=>d.id==='Ning')?.birth,
+    kaiwing2020: deb.some(d=>d.id==='Kaiwing' && d.year===2020),
+    kaiwing2015: deb.some(d=>d.id==='Kaiwing' && d.year===2015 && d.team==='HKE'),
+    canna2020: deb.some(d=>d.id==='Canna' && d.year===2020 && d.team==='T1'),
+  };
+})()`);
+ok(krCheck.fakerRating >= 94, `Faker 2013 能力 ≥ 94（实际 ${krCheck.fakerRating}）`);
+ok(krCheck.lckAvg - krCheck.lplAvg >= 2, `2013 LCK 首发均分高于 LPL 至少 2 点（LCK ${krCheck.lckAvg.toFixed(2)} vs LPL ${krCheck.lplAvg.toFixed(2)}）`);
+ok(krCheck.showmakerYear === 2019, `ShowMaker 的 debutYear 是 2019（实际 ${krCheck.showmakerYear}）`);
+ok(krCheck.ningBirth === 1998, `Ning 的出生年是 1998（实际 ${krCheck.ningBirth}）`);
+ok(!krCheck.kaiwing2020 && krCheck.kaiwing2015, '不存在 Kaiwing 的 2020 新人记录，已修正为 2015 HKE');
+ok(krCheck.canna2020, 'Canna 为 2020 T1 真实新人');
+
 const EXPECT_LPL = { 2014: 8, 2015: 12, 2016: 12, 2017: 12, 2018: 14, 2019: 16, 2020: 17, 2021: 17, 2024: 17, 2025: 16, 2026: 14 };
 const seen = {};
+const transferChecks = {};
 for (let y = 2013; y <= 2026; y++) {
   const r = run(`(function(){
     const log=[]; let guard=0;
@@ -31,13 +57,26 @@ for (let y = 2013; y <= 2026; y++) {
       log.push({type:ev.type, name:eventInfo(ev).name, champ:ev.res.champ||null});
       advanceEvent();
     }
+    const teamOf = tag => { const p=Object.values(S.players).find(x=>x.real && x.tag===tag); return p && p.team ? T(p.team)?.short : null; };
     return {log, year:S.year, lpl:S.lplOrder.length, lplReal:Object.values(S.teams).filter(t=>t.region==='LPL').length,
-      types:S.events.map(e=>e.type), kaisa:!!CH["Kai'Sa"], pool:retiredPool().length};
+      types:S.events.map(e=>e.type), kaisa:!!CH["Kai'Sa"], pool:retiredPool().length,
+      deftTeam:teamOf('Deft'), crispTeam:teamOf('Crisp'), scoutTeam:teamOf('Scout'),
+      uziOnUser:Object.values(S.players).some(p=>p.real && p.tag==='Uzi' && p.team===S.user),
+      uziHintNews:S.news.some(n=>n.y===S.year && /现实中.*Uzi.*加盟了你的队伍/.test(n.t)),
+      aliasRng:classicFindTeam('SHR',['LPL','LSPL'])?.short || null};
   })()`);
   if (!ok(!r.stuck, `${y} 赛季全部赛事跑完${r.stuck ? '（卡在 ' + r.stuck + '）' : ''}`)) break;
   seen[y] = r.log;
   const ny = r.year;
   if (EXPECT_LPL[ny]) ok(r.lpl === EXPECT_LPL[ny] && r.lplReal === EXPECT_LPL[ny], `${ny} LPL ${EXPECT_LPL[ny]} 支队伍（实际 ${r.lpl}/${r.lplReal}）`);
+  if (ny === 2015) {
+    transferChecks.deft2015 = r.deftTeam;
+    transferChecks.uziOnUser2015 = r.uziOnUser;
+    transferChecks.uziHint2015 = r.uziHintNews;
+    transferChecks.aliasRng2015 = r.aliasRng;
+  }
+  if (ny === 2017) transferChecks.scout2017 = r.scoutTeam;
+  if (ny === 2018) transferChecks.crisp2018 = r.crispTeam;
   if (ny === 2017) ok(!r.kaisa, '2017 还没有卡莎');
   if (ny === 2018) ok(r.kaisa, '2018 卡莎上线');
   if (ny === 2015) ok(r.types.includes('msi'), '2015 起有 MSI');
@@ -47,9 +86,17 @@ for (let y = 2013; y <= 2026; y++) {
 }
 ok((seen[2020] || []).some(e => e.type === 'msi' && /MSC/.test(e.name)), '2020 季中赛叫 MSC');
 ok(!(seen[2013] || []).some(e => e.type === 'msi') && !(seen[2014] || []).some(e => e.type === 'msi'), '2013–2014 没有 MSI');
+ok(transferChecks.deft2015 === 'EDG', `2015 赛季开始时 Deft 在 EDG（实际 ${transferChecks.deft2015}）`);
+ok(!transferChecks.uziOnUser2015 && transferChecks.uziHint2015, '2015 真实转会不强塞玩家队（OMG）并发出提示新闻');
+ok(transferChecks.aliasRng2015 === 'RNG', `aliases 历史简称查找生效（SHR → ${transferChecks.aliasRng2015}）`);
+ok(transferChecks.scout2017 === 'EDG', `2017 赛季开始时 Scout 在 EDG（实际 ${transferChecks.scout2017}）`);
+ok(transferChecks.crisp2018 === 'FPX', `2018 赛季（FPX 建队）开始时 Crisp 在 FPX（实际 ${transferChecks.crisp2018}）`);
 
 // 真实新人与 2025 起随机新秀
 ok(run(`Object.values(S.players).some(p=>p.tag==='Chovy' && p.real && p.debutYear===2018)`), 'Chovy 在 2018 年作为真实新人登场');
+ok(run(`Object.values(S.players).some(p=>p.tag==='ShowMaker' && p.real && p.debutYear===2019)`), 'ShowMaker 在 2019 年作为真实新人登场');
+ok(run(`Object.values(S.players).some(p=>p.tag==='Ning' && p.real && (S.year-p.age)===1998)`), 'Ning 游戏内年龄对应 1998 年出生');
+ok(run(`!Object.values(S.players).some(p=>p.tag==='Kaiwing' && p.debutYear===2020)`), '不存在 2020 年出道的 Kaiwing');
 ok(run(`Object.values(S.players).filter(p=>p.real && p.debutYear>2024).length===0`), '2025 年后没有真实新人');
 ok(run(`Object.values(S.players).filter(p=>!p.real && p.age<=20 && !p.retired).length>0`), '2025 年后有随机新秀');
 
@@ -60,6 +107,48 @@ const cb = run(`(function(){ const me=T(S.user); while(me.roster.length>=ROSTER_
   return {ok:r.ok, d:before-p.rating, team:p.team, retired:p.retired}; })()`);
 ok(cb.ok && cb.d === 3 && cb.team === run('S.user') && !cb.retired, `退役池复出成功并扣 3 点能力（${JSON.stringify(cb)}）`);
 ok(run(`(function(){ const p=Object.values(S.players).find(p=>p.retired && !p.retirePool && !p.legend); return !p || !classicComeback(p.pid, S.user).ok; })()`), '彻底退役的选手不能复出');
+
+// 玩家选 RNG 前身（2013 用 RYL 开档）：2014 年 Xiaohu、Mlxg 出道后在玩家阵容里或自由市场（带 homeTeam），不被 AI 签走
+run(`newClassicGame('RYL')`);
+const rylCheck = run(`(function(){
+  // 确保 RYL 2013 全员续约，使 2014 休赛期时已有 5 人：Xiaohu 占满第 6 席，Mlxg 进自由市场并受 homeTeam 保护
+  T(S.user).roster.map(P).forEach(p=>{ p.contract=2015; });
+  finishOffseason();
+  // 再模拟一次 AI 补人和 AI 转会，验证 homeTeam 保护生效
+  Object.values(S.teams).filter(t=>t.key!==S.user).forEach(t=>ensureRoster(t.key));
+  aiTransfers(20);
+  const xh = Object.values(S.players).find(p=>p.real && p.tag==='Xiaohu');
+  const mx = Object.values(S.players).find(p=>p.real && p.tag==='Mlxg');
+  const okPlayer = p => !!p && (p.team===S.user || (!p.team && p.homeTeam===S.user && p.debutYear===2014));
+  return {
+    year:S.year, short:T(S.user).short, aliases:T(S.user).aliases||[],
+    xhOk:okPlayer(xh), mxOk:okPlayer(mx),
+    xhTeam:xh?.team, mxTeam:mx?.team, mxHome:mx?.homeTeam,
+    joinNews:S.news.some(n=>/青训新人.*Xiaohu.*加入你的队伍/.test(n.t)),
+    fullNews:S.news.some(n=>/青训新人.*Mlxg.*自由市场/.test(n.t))
+  };
+})()`);
+ok(rylCheck.short === 'SHR' && rylCheck.aliases.includes('RYL'), `2014 RYL 改名 SHR 并保留旧简称 aliases（${JSON.stringify(rylCheck.aliases)}）`);
+ok(rylCheck.xhOk && rylCheck.mxOk && rylCheck.xhTeam === run('S.user') && !rylCheck.mxTeam && rylCheck.mxHome === run('S.user'),
+  `玩家选 RYL：2014 Xiaohu 加入阵容、满员时 Mlxg 进自由市场带 homeTeam 且不被 AI 签走（${JSON.stringify(rylCheck)}）`);
+ok(rylCheck.joinNews && rylCheck.fullNews, '玩家队青训新人加入/满员提示新闻正常生成');
+
+// 被降级的队伍的真实新人仍然出现在该队（且支持改名）
+run(`newClassicGame('OMG')`);
+const relCheck = run(`(function(){
+  // 将 RYL 降级到 LSPL（同时 2014 年 RYL 会改名为 SHR），释放原中单以腾出位置容纳 2014 新人 Xiaohu、Mlxg
+  const ryl = classicFindTeam('RYL', ['LPL']);
+  const yg = classicFindTeam('YG', ['LSPL']);
+  const oldMid = ryl.roster.find(id=>P(id)?.role==='MID');
+  if(oldMid){ ryl.roster = ryl.roster.filter(x=>x!==oldMid); P(oldMid).team=null; delete ryl.lineup.MID; }
+  S.classic.pendingPromo = { up:[yg.key], down:[ryl.key] };
+  finishOffseason();
+  const xh = Object.values(S.players).find(p=>p.real && p.tag==='Xiaohu');
+  const mx = Object.values(S.players).find(p=>p.real && p.tag==='Mlxg');
+  return { region:ryl.region, short:ryl.short, xhTeam:xh?.team, mxTeam:mx?.team, rylKey:ryl.key };
+})()`);
+ok(relCheck.region === 'LSPL' && relCheck.short === 'SHR' && relCheck.xhTeam === relCheck.rylKey && relCheck.mxTeam === relCheck.rylKey,
+  `被降级到 LSPL 且改名的队伍仍正常获得真实新人（${JSON.stringify(relCheck)}）`);
 
 // 降级换队
 run(`newClassicGame('WE')`);

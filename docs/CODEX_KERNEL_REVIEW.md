@@ -100,8 +100,9 @@
 - 新文件 `src/classic.js`（在 engine.js 之后、sim.js 之前加载，`tests/harness.js` 已同步）。只在 `S.classic` 存在时生效。
 - 它通过重新赋值包装了这些内核函数：`buildSeason`、`eventInfo`、`eventSkipPhase`、`transferWindowOpen`、`playerValue`、`splitEnd`、`intlPrize`、`ensureRoster`、`newGame`、`migrateSave`；并给 `EV.lpl_s1/s2/s3`、`EV.lpl_rf`、`EV.msi`、`EV.worlds` 加了分派：事件对象带 `classic:true` 时走经典实现，否则走原实现。新增事件类型 `c_promo`（升降级赛）。
 - 事件对象新增可选字段 `ev.info`（{name,date,loc,fmt}，`eventInfo` 优先读它）、`ev.classic`、`ev.split`、`ev.cfg`。
-- engine.js 改动：`finishOffseason` 里新增 `lastLplSplit()`（取本赛季最后一个已完成的 LPL 赛段，替代写死的 `lpl_s3`），经典模式不再执行 “29 岁以上自由球员随机退役”，2025 年前不生成随机新秀，并调用 `classicOffseasonHook(y)`。
-- 选手新增可选字段：`real`、`debutYear`、`faSeasons`、`retirePool`、`retiredYear`、`comebackYear`；队伍新增 `defunct`、`formerRegion`；赛区新增 `LSPL`（次级联赛，只模拟排名）与 `DEFUNCT`（已解散）。
+- engine.js 改动：`finishOffseason` 里新增 `lastLplSplit()`（取本赛季最后一个已完成的 LPL 赛段，替代写死的 `lpl_s3`），经典模式不再执行 “29 岁以上自由球员随机退役”，2025 年前不生成随机新秀，并调用 `classicOffseasonHook(y)`；`ensureRoster`、`aiSuperteamChase`、`aiTransfers` 跳过 `homeTeam === S.user && debutYear === S.year` 的玩家队青训保护新秀（`isUserHomeProtected`），且 `aiSuperteamChase` / `aiTransfers` / `trimRoster` 不在同年抢挖或裁掉刚完成真实转会（`classicTransferYear === S.year`）或刚出道的真实新秀。
+- 选手新增可选字段：`real`、`debutYear`、`faSeasons`、`retirePool`、`retiredYear`、`comebackYear`、`homeTeam`（玩家队满员时新秀的优先签约归属 key）、`classicTransferYear`（真实转会生效年份）；队伍新增 `defunct`、`formerRegion`、`aliases`（改名后保留的历史简称数组，`classicFindTeam` 默认先精确匹配 `short` 再回退 `aliases`）；赛区新增 `LSPL`（次级联赛，只模拟排名）与 `DEFUNCT`（已解散）。
+- `window.CLASSIC`（由 `data/classic/build_classic.py` 生成）新增 `transfers` 字段（`[{year, region, team, players: [id, ...]}]`，来自 `data/classic/transfers.txt`），在 `classicOffseasonHook` 中于 `classicTeamChanges` 与 `classicDebuts` 之后由 `classicTransfers(y)` 执行（玩家执教的队伍不受影响，目标为玩家队时仅发提示新闻）。
 - `CH` / `CHAMP_KEYS` / `PROFESSIONAL_HEROES` 在经典模式下会按存档年份原地移除未上线英雄（`applyChampGate`），开现行档或读档时自动恢复。
 
 ## 约束

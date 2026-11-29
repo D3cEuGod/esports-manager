@@ -1,10 +1,10 @@
 // ================= 经典模式（2013 起，v2.2） =================
 // 从 2013 年开档：每年按真实历史切换 LPL 队伍数与赛制、各赛区队名、国际赛事（MSI 2015 起，2020 为 MSC，
 // EWC 2024 起，先锋赛与 LPL 三赛段 2025 起），2026 年起回到现行赛程。
-// 真实新人按出道年份加入（2024 年为止），2025 年起改为随机新秀。转会完全自由模拟；
+// 真实新人按出道年份加入（2024 年为止），2025 年起改为随机新秀；休赛期按历史关键转会名单执行 AI 转会（玩家执教的队伍不受影响）；
 // 一整个赛年无人签约的选手退役进入退役池，可被签回复出（能力 -3），退役满 3 年或年满 33 岁彻底退役。
 // 本文件只在 S.classic 存在时生效，现行模式（2026 开档）行为不变。
-const CLASSIC = window.CLASSIC || { years:{}, start:{}, debuts:[], champRelease:{} };
+const CLASSIC = window.CLASSIC || { years:{}, start:{}, debuts:[], transfers:[], champRelease:{} };
 const CLASSIC_START_YEAR = 2013;
 const CLASSIC_LAST_REAL_DEBUT = 2024;   // 2025 起随机新秀
 const CLASSIC_MODERN_FROM = 2026;       // 2026 起用现行赛程
@@ -126,7 +126,7 @@ function newClassicGame(userShort, opts={}){
   newPatch();
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
   if(opts.custom) setupCustomTeam(userKey, opts.custom);
-  Object.values(S.teams).forEach(t=>{ autoLineup(t.key); trimRoster(t.key); });
+  Object.values(S.teams).forEach(t=>{ if(!(opts.custom && t.key===userKey)) ensureRoster(t.key); autoLineup(t.key); trimRoster(t.key); });
   initTeamBonds();
   S.lplOrder = Object.values(S.teams).filter(t=>t.region==='LPL').map(t=>t.key);
   classicBuildSeason({rosterSetup:true});
@@ -548,6 +548,7 @@ function classicOffseasonHook(prevYear){
   classicTeamChanges(y);
   if(y<=CLASSIC_LAST_REAL_DEBUT) classicDebuts(y);
   if(y===CLASSIC_LAST_REAL_DEBUT+1) addNews('🌱 真实新人时代结束：从本赛季起，新秀均为随机生成。');
+  classicTransfers(y);
 }
 // 一整个赛年无人签约 → 退役进入退役池；池中选手退役满 3 年或年满 33 岁彻底退役
 function classicRetirementPass(y){
@@ -588,12 +589,20 @@ function classicComeback(pid, teamKey){
   return {ok:true, msg:`${playerTag(p)} 复出成功。`};
 }
 // 队伍变化：升降级、扩军、改名、退出
-function classicFindTeam(short, regs){
-  return Object.values(S.teams).find(t=>!t.defunct && t.short===short && (!regs || regs.includes(t.region)));
+function classicFindTeam(short, regs, useAliases=true){
+  const list = Object.values(S.teams).filter(t=>!t.defunct && (!regs || regs.includes(t.region)));
+  return list.find(t=>t.short===short)
+      || (useAliases ? list.find(t=>Array.isArray(t.aliases) && t.aliases.includes(short)) : undefined);
 }
 function classicRename(t, d){
   const old=t.short;
-  if(d.short) t.short=d.short; if(d.name) t.name=d.name; if(d.cn!=null) t.cn=d.cn&&d.cn!==t.name?d.cn:'';
+  if(d.short && d.short!==old){
+    if(!Array.isArray(t.aliases)) t.aliases=[];
+    if(!t.aliases.includes(old)) t.aliases.push(old);
+    t.short=d.short;
+  }
+  if(d.name) t.name=d.name;
+  if(d.cn!=null) t.cn=d.cn&&d.cn!==t.name?d.cn:'';
   return old;
 }
 function classicDisband(t){
@@ -609,7 +618,7 @@ function classicTeamChanges(y){
   if(pr){ pr.up.forEach(k=>T(k)&&(T(k).region='LPL')); pr.down.forEach(k=>T(k)&&(T(k).region='LSPL')); S.classic.pendingPromo=null; }
   // 2) 改名（席位转让）
   for(const [from,d] of Object.entries(cy.renames||{})){
-    const t=classicFindTeam(from); if(!t) continue;
+    const t=classicFindTeam(from, null, false); if(!t) continue;
     classicRename(t,d); log.push(`${from} → ${t.short}`);
   }
   // 3) 各赛区名单（authoritative：列出的就是当年该赛区全部队伍）
@@ -618,7 +627,7 @@ function classicTeamChanges(y){
     const regs = reg==='LPL' ? ['LPL','LSPL'] : [reg];
     const keep=new Set();
     for(const d of list){
-      let t=classicFindTeam(d.short, regs) || (d.from && classicFindTeam(d.from, d.anyRegion ? null : regs));
+      let t=classicFindTeam(d.short, regs, false) || (d.from && classicFindTeam(d.from, d.anyRegion ? null : regs, false));
       if(t && t.key===S.user && t.region!==reg) t=null;
       if(t && d.from && t.short===d.from && d.short!==d.from) { classicRename(t,d); log.push(`${d.from} → ${d.short}`); }
       if(!t){ t=classicMakeTeam(reg, d); log.push(`${reg==='LPL'?'LPL':classicRegionName(reg,y)} 新军 ${t.short}`); }
@@ -633,12 +642,12 @@ function classicTeamChanges(y){
   }
   // 4) 退出联赛的队伍（席位出售/解散）：选手全部成为自由球员
   for(const short of cy.lplExits||[]){
-    const t=classicFindTeam(short, ['LPL','LSPL']); if(!t || t.key===S.user) continue;
+    const t=classicFindTeam(short, ['LPL','LSPL'], false); if(!t || t.key===S.user) continue;
     if(classicDisband(t)) log.push(`${t.short} 退出联赛`);
   }
   // 5) LPL 扩军：优先从次级联赛升入，否则新建
   for(const d of cy.lplEntrants||[]){
-    let t=classicFindTeam(d.short, ['LPL','LSPL']);
+    let t=classicFindTeam(d.short, ['LPL','LSPL'], false);
     if(t && t.region==='LPL') continue;
     if(!t) t=classicMakeTeam('LPL', d); else { t.region='LPL'; if(d.name) t.name=d.name; }
     log.push(`LPL 扩军 ${t.short}`);
@@ -668,7 +677,7 @@ function classicTeamChanges(y){
   Object.values(S.teams).filter(t=>t.region==='LPL'&&!S.lplOrder.includes(t.key)).forEach(t=>S.lplOrder.push(t.key));
   if(log.length) addNews(`🏟️ ${y} 赛季联赛变动：${log.join('；')}。LPL 共 ${S.lplOrder.length} 支队伍。`);
 }
-// 真实新人登场：进入真实出道队（在档且未满员），否则成为自由球员
+// 真实新人登场：进入真实出道队（含玩家队、LSPL 降级队与历史改名队），满员或解散则成为自由球员
 function classicDebuts(y){
   const list=(CLASSIC.debuts||[]).filter(d=>d.year===y);
   const joined=[], free=[];
@@ -680,13 +689,77 @@ function classicDebuts(y){
     genChampPool(pl, srand(hash(pl.pid)), S.meta);
     const regs = reg==='LPL' ? ['LPL','LSPL'] : [reg];
     const t=d.team && (classicFindTeam(d.team, regs) || classicFindTeam(d.team));
-    if(t && t.key!==S.user && t.roster.length<ROSTER_MAX){
+    if(t && t.key===S.user){
+      if(t.roster.length<ROSTER_MAX){
+        signPlayer(pl.pid, t.key, pl.salary, y+2); joined.push(pl);
+        addNews(`🌱 青训新人 ${playerTag(pl)}（${ROLE_CN[pl.role]}，能力 ${pl.rating}）加入你的队伍！`);
+      } else {
+        pl.homeTeam = t.key; free.push(pl);
+        addNews(`🌱 青训新人 ${playerTag(pl)}（${ROLE_CN[pl.role]}，能力 ${pl.rating}）出道，但你的阵容已满，已进入自由市场，请优先签约（本赛季 AI 不会抢签）。`);
+      }
+    } else if(t && t.roster.length<ROSTER_MAX){
       signPlayer(pl.pid, t.key, pl.salary, y+2); joined.push(pl);
     } else free.push(pl);
   }
   if(list.length){
     const top=[...joined,...free].sort((a,b)=>b.pot-a.pot).slice(0,8);
     addNews(`🌟 ${y} 年新人登场：共 ${list.length} 名真实新秀出道，其中 ${free.length} 人进入自由市场。值得关注：${top.map(p=>`${playerTag(p)}（${ROLE_CN[p.role]}${p.team?' · '+teamName(p.team):' · 自由身'}）`).join('、')}。`);
+  }
+}
+// 真实转会：按历史年份把真实选手转至目标队伍（玩家执教的队伍不受影响）
+function classicReleaseBench(t, role, y){
+  autoLineup(t.key);
+  const startersSet = new Set(Object.values(t.lineup));
+  const bench = t.roster.map(P).filter(p=>p && !startersSet.has(p.pid));
+  const pickDrop = list => {
+    const nonFresh = list.filter(p=>p.classicTransferYear!==y);
+    const pool = nonFresh.length ? nonFresh : list;
+    return pool.slice().sort((a,b)=>a.rating-b.rating)[0] || null;
+  };
+  const drop = pickDrop(bench.filter(p=>p.role===role))
+            || pickDrop(bench)
+            || pickDrop(t.roster.map(P).filter(p=>p && p.role===role))
+            || pickDrop(t.roster.map(P).filter(Boolean));
+  if(!drop) return false;
+  t.roster = t.roster.filter(x=>x!==drop.pid);
+  for(const r of ROLES) if(t.lineup[r]===drop.pid) delete t.lineup[r];
+  drop.team = null; drop.sub = false;
+  return true;
+}
+function classicTransfers(y){
+  const list=(CLASSIC.transfers||[]).filter(tr=>tr.year===y);
+  if(!list.length) return;
+  const moved=[];
+  const players=Object.values(S.players);
+  for(const tr of list){
+    const regs = tr.region==='LPL' ? ['LPL','LSPL'] : [tr.region];
+    const t = classicFindTeam(tr.team, regs) || classicFindTeam(tr.team);
+    if(!t) continue;
+    for(const rawId of (tr.players||[])){
+      const keyId=String(rawId).toLowerCase();
+      const p=players.find(x=>x.real && !x.retired && String(x.tag||'').toLowerCase()===keyId);
+      if(!p) continue;
+      if(p.team===S.user) continue;
+      if(typeof isUserHomeProtected==='function' && isUserHomeProtected(p)) continue;
+      if(t.key===S.user){
+        const loc = p.team ? teamName(p.team) : '自由市场';
+        addNews(`📰 转会提示：现实中 ${playerTag(p)} 此时加盟了你的队伍，他在${loc}。`);
+        continue;
+      }
+      if(p.team===t.key){ p.classicTransferYear=y; continue; }
+      while(t.roster.length>=ROSTER_MAX){
+        if(!classicReleaseBench(t, p.role, y)) break;
+      }
+      const from=p.team;
+      signPlayer(p.pid, t.key, fairSalary(p), y+2);
+      p.classicTransferYear=y;
+      autoLineup(t.key);
+      if(from && T(from)) autoLineup(from);
+      moved.push(`${playerTag(p)}（${from?teamName(from):'自由身'} → ${teamName(t.key)}）`);
+    }
+  }
+  if(moved.length){
+    addNews(`🔀 ${y} 赛季真实转会：${moved.slice(0,10).join('、')}${moved.length>10?` 等 ${moved.length} 笔`:''}。`);
   }
 }
 

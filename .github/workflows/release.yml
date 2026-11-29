@@ -293,4 +293,4 @@ jobs:
               gh api -X DELETE "repos/${REPO}/releases/${ID}"
             fi
           done < releases.txt
-          gh release edit "${KEEP}" --latest
+          gh release edit "${KEEP}" --latest -R "${REPO}"

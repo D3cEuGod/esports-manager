@@ -1115,12 +1115,14 @@ function plan5(G, side){
   }
 
   // ===== 中后期：抱团、拿资源、分推、推进 =====
+  // 单带能力：优先读英雄的后期单带评级（CHAMP_TACTICS[c].split，0–3），旧数据没有时退回 split 标签
+  const splitRate=c=>{ const v=window.CHAMP_TACTICS?.[c.c]?.split; return v!=null ? [0,0,2.0,2.4][v]||0 : (c.tags.has('split')?2:0); };
   const late = t >= 1500;
   // 分推手：带 split 标签的上/中单，否则无（保留给敌方抓单判断）
   if(tm.split===null){
     let sp=null;
     for(const c of mine){
-      if(c.tags.has('split') && (c.role==='TOP'||c.role==='MID') && (!sp || c.sk>sp.sk)) sp=c;
+      if(splitRate(c)>=2 && (c.role==='TOP'||c.role==='MID') && (!sp || c.sk>sp.sk)) sp=c;
     }
     tm.split = sp ? sp.i : -1;
   }
@@ -1135,18 +1137,18 @@ function plan5(G, side){
   }
   // 阵型：1-4（一人带线，四人抱团）或 1-3-1（两条边路各一人，中路三人）。每 60 秒重新评估一次。
   if(!tm.form || t>=tm.form.until){
-    const splitCap=c=>(c.tags.has('split')?2:0)+(c.role==='TOP'?1:c.role==='MID'?0.6:0)+(c.combat.escape>0.4?0.5:0)+(c.combat.sustained>0.6?0.4:0);
+    const splitCap=c=>splitRate(c)+(c.role==='TOP'?1:c.role==='MID'?0.6:0)+(c.combat.escape>0.4?0.5:0)+(c.combat.sustained>0.6?0.4:0);
     const cand=mine.filter(c=>c.role!=='SUP' && c.role!=='JUG' && splitCap(c)>=1.0).sort((a,b)=>splitCap(b)-splitCap(a)+(skSkirm(b)-skSkirm(a))*0.02);
     const enEngage=G.team[en].tags.engage||0;
     let kind='group', who=[];
     if(t>=1080 && t<1980 && cand.length>=2 && splitCap(cand[0])>=2 && splitCap(cand[1])>=1.0 && enEngage<=3 && G.random()<0.55+tm.macro*0.01){ kind='131'; who=cand.slice(0,2).map(c=>c.i); }
-    else if(t>=1080 && t<2100 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && t<1800 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
+    else if(t>=1080 && t<1800 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && t<1800 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
     const prevKind=tm.form?.kind, prevWho=tm.form?.who?.join();
     tm.form={kind, who, until:t+60};
-    if(kind!=='group' && (kind!==prevKind || who.join()!==prevWho) && !G.quiet){
+    if(kind!=='group' && (kind!==prevKind || who.join()!==prevWho)){
       const names=who.map(i=>cname(G.champs[i]));
       feed(G, side, '运营', kind==='131' ? `${tm.name} 摆出 1-3-1：${names[0]} 上路、${names[1]} 下路带线，其余三人中路施压。` :
-        `${tm.name} 转入 1-4 分推：${names[0]} 单带边路，其余四人抱团。`);
+        `${tm.name} 转入 1-4 分推：${names[0]} 单带边路，其余四人抱团。`, true);
     }
   }
   const sideFor=(c, k)=>{
@@ -1237,6 +1239,13 @@ function plan5(G, side){
       continue;
     }
     grouped.push(c);
+  }
+  // 阵型状态（观战比分栏、小地图标记与回放用）：只在真的有人在带线时算「生效」
+  const formOn = tm.form.kind!=='group' && allowSplit && tm.form.who.some(i=>G.champs[i].task.k==='split');
+  const formKey = formOn ? tm.form.kind+':'+tm.form.who.join() : '';
+  if(formKey!==(tm.formKey||'')){
+    tm.formKey=formKey; tm.formOn=formOn;
+    if(G.rec) G.evs.push([t,'PL',side,formOn?tm.form.kind:'group',formOn?tm.form.who.slice():[]]);
   }
   if(focus && focus.k==='obj') goObj(grouped, focus.pt, focus.o);
   else if(focus && focus.k==='go') grouped.forEach(c=>setTask(c, {k:'go', x:focus.pt[0]+(G.random()-0.5)*40, y:focus.pt[1]+(G.random()-0.5)*40}));

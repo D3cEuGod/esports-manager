@@ -182,9 +182,11 @@ const Watch = (()=>{
     const champs = G.champs.map(c=>{
       const x = c.px + (c.x - c.px)*frac, y = c.py + (c.y - c.py)*frac;
       return { i:c.i, side:c.side, blue:c.blue, role:c.role, tag:c.tag, c:c.c, cn:c.cn, x, y, hp:c.hp, alive:c.alive, rt:Math.max(0,Math.ceil(c.rt)),
-        lvl:c.lvl, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), cur:Math.round(Math.max(0,c.gold)), items:c.items, partial:c.partial>0?c.build.comp:null, recall:c.recall>0 };
+        lvl:c.lvl, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), cur:Math.round(Math.max(0,c.gold)), items:c.items, partial:c.partial>0?c.build.comp:null, recall:c.recall>0,
+        split: !!(c.task && c.task.k==='split' && c.alive) };
     });
-    return { t:G.t, champs, towers:G.towers.map(tw=>({x:tw.x,y:tw.y,side:tw.side,tier:tw.tier,alive:tw.alive,hp:tw.hp})),
+    const liveForm = s => { const tm=G.team[s]; return tm && tm.formOn && tm.form ? {kind:tm.form.kind, who:tm.form.who} : {kind:'group', who:[]}; };
+    return { t:G.t, champs, forms:{A:liveForm('A'), B:liveForm('B')}, towers:G.towers.map(tw=>({x:tw.x,y:tw.y,side:tw.side,tier:tw.tier,alive:tw.alive,hp:tw.hp})),
       front:G.front, obj:G.obj, team:G.team, feed:G.feed, gs:G.gs, fx:G.fx, over:G.over, winner:G.winner, blueSide:G.d.blue,
       fights:(G.fights||[]).filter(F=>F.phase!=='over').map(F=>({id:F.id, x:F.x, y:F.y, kind:F.kind, res:F.resource, start:F.start, a:F.A.length, b:F.B.length, log:F.log||[]})) };
   }
@@ -192,12 +194,12 @@ const Watch = (()=>{
   function prepRec(rec){
     if(rec._prep) return rec._prep;
     const towers = buildTowers();
-    const P0 = { towers, kills:[], items:[], towerEv:[], resp:[], obj:[], fights:[], fs:[], fa:{}, fe:{} };
+    const P0 = { towers, kills:[], items:[], towerEv:[], resp:[], obj:[], fights:[], fs:[], fa:{}, fe:{}, plans:[] };
     for(const e of rec.ev){
       const [t,k] = e;
       if(k==='K') P0.kills.push(e); else if(k==='B' || k==='S') P0.items.push(e);   // 买卖保持录像原顺序
       else if(k==='T') P0.towerEv.push(e); else if(k==='R') P0.resp.push(e); else if(k==='O') P0.obj.push(e); else if(k==='F') P0.fights.push(e);
-      else if(k==='FS') P0.fs.push(e); else if(k==='FA') (P0.fa[e[2]]||(P0.fa[e[2]]=[])).push(e); else if(k==='FE') P0.fe[e[2]]=e[0];
+      else if(k==='PL') P0.plans.push(e); else if(k==='FS') P0.fs.push(e); else if(k==='FA') (P0.fa[e[2]]||(P0.fa[e[2]]=[])).push(e); else if(k==='FE') P0.fe[e[2]]=e[0];
     }
     rec._prep = P0; return P0;
   }
@@ -245,7 +247,11 @@ const Watch = (()=>{
     const fights = P0.fs.filter(e=>e[0]<=t && (P0.fe[e[2]]==null ? t<e[0]+15 : t<=P0.fe[e[2]])).map(e=>{
       const m=e[6]||[]; return {id:e[2], x:e[3], y:e[4], kind:e[5], res:e[7]||null, start:e[0], a:m.filter(i=>i<5).length, b:m.filter(i=>i>=5).length, log:(P0.fa[e[2]]||[]).filter(x=>x[0]<=t)};
     });
-    return { t, champs, towers, front:null, obj, team, feed, gs, fx, fights, over: t >= rec.dur, winner:null, blueSide:rec.blue };
+    // 阵型（1-4 / 1-3-1）：取 t 之前最后一次变化；旧录像没有这类事件时视为抱团
+    const forms = {A:{kind:'group', who:[]}, B:{kind:'group', who:[]}};
+    for(const e of P0.plans){ if(e[0] > t) break; forms[e[2]] = {kind:e[3], who:e[4]||[]}; }
+    champs.forEach(c=>{ c.split = c.alive && forms[c.side].kind!=='group' && forms[c.side].who.includes(c.i); });
+    return { t, champs, towers, front:null, obj, team, forms, feed, gs, fx, fights, over: t >= rec.dur, winner:null, blueSide:rec.blue };
   }
 
   // ---------------- 绘制小地图 ----------------
@@ -339,6 +345,15 @@ const Watch = (()=>{
       else { ctx.fillStyle = `hsl(${hash(c.c||c.role)%360},45%,28%)`; ctx.fillRect(-R,-R,R*2,R*2); ctx.fillStyle = '#f0e6d2'; ctx.font = 'bold 17px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText((c.cn||'').slice(0,2), 0, 1); }
       if(c.recall){ ctx.fillStyle = 'rgba(60,140,255,0.45)'; ctx.fillRect(-R,-R,R*2,R*2); }
       ctx.restore();
+      // 带线（1-4 / 1-3-1）的人：金色虚线外圈 + 「带线」小标
+      if(c.split){
+        ctx.save(); ctx.setLineDash([7,5]); ctx.lineWidth = 3; ctx.strokeStyle = '#ffc94d';
+        ctx.beginPath(); ctx.arc(0,0,R+10,0,Math.PI*2); ctx.stroke(); ctx.restore();
+        const sy = c.y < R+44 ? -R-20 : R+22;   // 名字在下方时标签放到头像上方
+        ctx.font = 'bold 14px "Noto Sans SC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(30,20,0,0.85)'; ctx.fillRect(-20, sy-9, 40, 18);
+        ctx.fillStyle = '#ffd36b'; ctx.fillText('带线', 0, sy);
+      }
       // 血条 + 名字
       const bw = 58, by = c.y < R+44 ? R+12 : -R-16;   // 贴近地图上沿时把血条和名字挪到头像下方，避免被裁掉
       ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(-bw/2-1, by-1, bw+2, 9);
@@ -377,6 +392,17 @@ const Watch = (()=>{
     for(let i=0;i<6;i++){ const id = items[i]; cells.push(id ? `<span class="it" title="${esc(ITEM_CN(id))}"><img src="${itemIconUrl(id)}" alt="" onerror="this.remove()"><em>${esc(ITEM_CN(id).slice(0,2))}</em></span>` : (i===items.length && partial ? `<span class="it part" title="合成中：${esc(ITEM_CN(partial))}"><img src="${itemIconUrl(partial)}" alt="" onerror="this.remove()"><em>${esc(ITEM_CN(partial).slice(0,2))}</em></span>` : '<span class="it empty"></span>')); }
     return cells.join('');
   }
+  // 阵型标识：1-4 单带 / 1-3-1 双边带线，显示带线选手与所在边路
+  function formChip(V, side, cls){
+    const f = V.forms && V.forms[side];
+    if(!f || f.kind==='group' || !f.who.length) return '';
+    const tm = V.team[side];
+    const tagOf = i => { const c = V.champs[i]; return c ? c.tag : ''; };
+    const label = f.kind==='131'
+      ? `1-3-1 · ${esc(tagOf(f.who[0]))} 上 / ${esc(tagOf(f.who[1]))} 下`
+      : `1-4 分推 · ${esc(tagOf(f.who[0]))} 单带`;
+    return `<span class="adv-chip form ${cls}" title="${esc(tm.name)} 当前阵型">${label}</span>`;
+  }
   function scoreHtml(V){
     const L = V.blueSide, R = other(L);
     const tL = V.team[L], tR = V.team[R];
@@ -400,7 +426,8 @@ const Watch = (()=>{
       diffLead,
       tDiff!==0 ? `<span class="adv-chip ${tDiff>0?'blue':'red'}">${icoFn('tower')} 推塔 ${tL.towers}:${tR.towers}</span>` : `<span class="adv-chip even">${icoFn('tower')} 推塔 ${tL.towers}:${tR.towers}</span>`,
       dDiff!==0 ? `<span class="adv-chip ${dDiff>0?'blue':'red'}">${icoFn('dragon')} 小龙 ${tL.drakes.length}:${tR.drakes.length}</span>` : `<span class="adv-chip even">${icoFn('dragon')} 小龙 ${tL.drakes.length}:${tR.drakes.length}</span>`,
-      (tL.barons||tR.barons) ? `<span class="adv-chip ${(tL.barons-tR.barons)>=0?'blue':'red'}">${icoFn('baron')} 大龙 ${tL.barons}:${tR.barons}</span>` : ''
+      (tL.barons||tR.barons) ? `<span class="adv-chip ${(tL.barons-tR.barons)>=0?'blue':'red'}">${icoFn('baron')} 大龙 ${tL.barons}:${tR.barons}</span>` : '',
+      formChip(V, L, 'blue'), formChip(V, R, 'red')
     ].filter(Boolean).join('');
 
     return `<div class="w5-ob-top">

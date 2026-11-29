@@ -24,7 +24,7 @@ window.CHAMPS = [
  ["Malphite","石头人",["TOP","SUP"],["engage"],"AP"],
  ["Poppy","波比",["TOP","JUG","SUP"],["protect","pick"],"AD"],
  ["Rengar","狮子狗",["TOP","JUG"],["pick","early"],"AD"],
- ["Udyr","乌迪尔",["TOP","JUG"],["early","protect"],"AP"],
+ ["Udyr","乌迪尔",["TOP","JUG"],["early","engage"],"AP"],
  ["Volibear","狗熊",["TOP","JUG"],["early","engage"],"MIX"],
  ["Olaf","奥拉夫",["TOP","JUG"],["early","split"],"AD"],
  ["Cho'Gath","大虫子",["TOP","MID"],["protect","scale"],"AP"],
@@ -151,7 +151,7 @@ window.CHAMPS = [
  ["Irelia","刀妹",["TOP","MID"],["early","pick"],"AD"],
  ["Kassadin","卡萨丁",["MID"],["scale","pick"],"AP"],
  ["Katarina","卡特",["MID"],["pick","scale"],"AP"],
- ["Kayle","天使",["TOP"],["scale"],"MIX"],
+ ["Kayle","天使",["TOP"],["scale","protect"],"MIX"],
  ["Kayn","凯隐",["JUG"],["pick","scale"],"AD"],
  ["Lux","拉克丝",["SUP","MID"],["poke","pick"],"AP"],
  ["Master Yi","剑圣",["JUG"],["scale"],"AD"],
@@ -202,7 +202,7 @@ window.CHAMP_TACTICS = Object.fromEntries([
  // ---- 上野 ----
  ['Aatrox',1,1,0,1,1,1], ['Ambessa',2,2,0,1,2,1], ['Camille',2,2,0,2,2,0],
  ['Gnar',2,2,1,2,1,1], ['Gwen',1,2,2,2,0,1], ['Jax',2,2,1,2,2,0],
- ['Jayce',1,1,0,1,1,2], ["K'Sante",1,2,0,1,1,1], ['Kennen',0,2,2,1,2,1],
+ ['Jayce',1,1,0,1,1,2], ["K'Sante",1,2,0,1,2,1], ['Kennen',0,2,2,1,2,1],
  ['Renekton',2,2,0,1,2,0], ['Rumble',0,1,2,1,1,2], ['Sion',0,1,1,1,2,1],
  ['Ornn',2,1,2,1,2,2], ['Fiora',2,2,0,2,0,0], ['Gangplank',0,1,0,1,1,2],
  ['Gragas',1,2,2,1,2,1], ['Mordekaiser',0,1,2,1,2,1], ['Yorick',0,0,0,1,1,1],
@@ -222,7 +222,7 @@ window.CHAMP_TACTICS = Object.fromEntries([
  ['Azir',2,2,2,2,2,2], ['Orianna',0,1,2,1,2,2], ['Syndra',0,1,2,0,2,2],
  ['Ahri',1,2,2,0,2,2], ['Sylas',2,1,2,1,2,1], ['LeBlanc',2,2,2,0,1,1],
  ['Taliyah',0,1,2,0,1,2], ['Viktor',0,1,2,1,1,2], ['Corki',0,2,1,2,0,2],
- ['Yone',1,2,1,2,2,0], ['Yasuo',1,1,0,2,1,0], ['Akali',2,2,2,1,1,0],
+ ['Yone',1,2,1,2,2,0], ['Yasuo',1,0,0,2,1,0], ['Akali',2,2,2,1,1,0],
  ['Galio',1,1,2,1,2,1], ['Ryze',0,1,2,0,1,1], ['Hwei',0,1,2,0,2,2],
  ['Aurora',1,2,2,1,1,1], ['Annie',0,1,2,0,2,1], ['Mel',0,1,2,1,1,2],
  ['Zoe',0,1,2,1,1,2], ['Cassiopeia',0,1,2,0,1,1], ['Twisted Fate',0,1,2,2,2,1],
@@ -264,6 +264,19 @@ window.CHAMP_TACTICS = Object.fromEntries([
  ['Warwick',2,1,1,2,2,0], ['Xerath',0,0,2,0,1,2], ['Zed',0,2,0,1,1,0],
  ['Zilean',0,1,2,0,1,2], ['Zaahen',2,1,0,2,2,0]
 ].map(([id,dash,escape,magic,autos,engage,range]) => [id,{dash,escape,magic,autos,engage,range}]));
+// 后期单带（0–3）：后期一打一、推塔与边线牵制能力。3 顶尖单带，2 能稳定带线，1 偶尔可带，未列出为 0。
+// 读取：CHAMP_TACTICS[c].split；随时间的强度见 engine.js champSplitPower。
+const CHAMP_SPLIT = {
+  3: ['Jax','Fiora','Tryndamere','Camille','Yorick','Nasus','Gwen','Kayle'],
+  2: ['Riven','Irelia','Quinn','Shen','Gangplank','Trundle','Sion','Darius','Illaoi','Master Yi','Ambessa','Vayne',"Bel'Veth",'Zaahen'],
+  1: ['Aatrox','Garen','Teemo','Singed','Udyr','Olaf','Volibear','Renekton','Jayce','Yone','Yasuo','Akali','Fizz','Ekko',
+      'Twisted Fate','Kled','Mordekaiser','Urgot','Gnar',"K'Sante",'Kennen','Akshan','Kassadin','Viego','Shyvana','Talon',
+      'Zed','Warwick','Rengar','Kayn','Xin Zhao','Wukong','Sett','Dr. Mundo','Tristana','Sivir','Ziggs','Corki','Nilah',
+      'Graves','Aurora','Ryze']
+};
+for(const [v,list] of Object.entries(CHAMP_SPLIT)) for(const c of list) if(window.CHAMP_TACTICS[c]) window.CHAMP_TACTICS[c].split=+v;
+for(const k of Object.keys(window.CHAMP_TACTICS)) if(window.CHAMP_TACTICS[k].split==null) window.CHAMP_TACTICS[k].split=0;
+
 
 // --- Generated professional data ---
 window.PRO_PLAYER_DATA = {

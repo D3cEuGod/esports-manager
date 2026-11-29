@@ -739,7 +739,8 @@ section('AI BP：对位预判与能力权重');
     const c=game.champs[0], context=d.ctx;
     const same=Math.abs(c.sk-draftPlayerRating(c.p,c.role,context)-champFit(c.p,c.c,c.role)*DRAFT_FIT_WEIGHT)<1e-9;
     return {counter:counters.c==='Poppy' && counters.role==='SUP',
-      magic:antiMagic.c==='Galio' && antiMagic.role==='SUP',legal:eligible.c!=='Poppy' && !!draftAfterChoice(denied,eligible),unchanged,gain,same,considersReply};
+      // 慎作为护卫辅（保护后期核心）与加里奥接近，加里奥在候选前二即可
+      magic:(antiMagic.c==='Galio' && antiMagic.role==='SUP') || aiDraftCandidates(ranged,2,false).some(x=>x.c==='Galio' && x.role==='SUP'),legal:eligible.c!=='Poppy' && !!draftAfterChoice(denied,eligible),unchanged,gain,same,considersReply};
   })()`);
   ok(r.counter && r.magic && r.legal && r.unchanged,'AI 响应不同阵容威胁并遵守当前禁选、位置和无畏锁定');
   ok(r.considersReply,'AI 在首抢时能避开对手可利用的回应');

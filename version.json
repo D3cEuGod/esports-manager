@@ -1,7 +1,7 @@
 {
-  "version": "2.2.3",
+  "version": "2.2.4",
   "date": "2026-11-29",
-  "notes": "峡谷 1v1 选边赛只派中单、上单或射手出战，打野和辅助不再上场",
+  "notes": "英雄能力数据校正：亚索只接击飞类控制、自保下调；慎可作护卫辅并远程保护后排；新增“后期单带”属性（贾克斯、剑姬等）",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

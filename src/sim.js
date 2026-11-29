@@ -606,6 +606,8 @@ function champPow(G, c, pressure){
   if(tm.baronT > G.t) p *= 1.10;
   if(tm.elderT > G.t) p *= 1.35;
   p *= 1 + tm.drakes.length*0.011 + (tm.soul?0.044:0);
+  // 后期单带：在边路带线时一打一与推塔更强（最高 +15%）
+  if(c.task && c.task.k==='split' && G.t>=1200) p *= 1 + 0.15*champSplitPower(c.c, G.t/60);
   return p;
 }
 function teamPow(G, side){ let s=0; for(const c of G.champs) if(c.side===side) s += c.pw||0; return s; }

@@ -67,7 +67,8 @@ const draftFixture=`(()=>{
     const d=newDraft(a,b,random()<.5?'A':'B',[]);
     d.ctx={gameSeed:(i+1)*3571};
     autoDraftRest(d);
-    const {pA}=evalDraft(d);
+    // 按同一胜率刻度比较阵容强度：DRAFT_WIN_SCALE 随实况校准调整时，不把刻度变化误判为强度变化。
+    const raw=evalDraft(d).pA, pA=1/(1+Math.exp(-Math.log(raw/(1-raw))*DRAFT_WIN_SCALE/__SCALE__));
     if(Math.abs(ovr[a]-ovr[b])>2){ total.n++; total.sum+=ovr[a]>ovr[b]?pA:1-pA; }
     for(const [key,p] of [[a,pA],[b,1-pA]]){
       const r=T(key).region;
@@ -79,7 +80,8 @@ const draftFixture=`(()=>{
 })()`;
 const ref=process.argv[2]||'v2.1.18';
 const baseline=load(ref);
-const before=baseline(draftFixture), after=run(draftFixture);
+const scale=run('DRAFT_WIN_SCALE'), scaled=draftFixture.replace('__SCALE__',String(scale));
+const before=baseline(scaled), after=run(scaled);
 const delta=(a,b)=>100*(b.sum/b.n-a.sum/a.n);
 const strength={favorite:delta(before,after),...Object.fromEntries(Object.keys(before.regions).map(r=>[r,delta(before.regions[r],after.regions[r])]))};
 console.log('1,500 paired AI drafts, pA delta (percentage points):',JSON.stringify(strength));

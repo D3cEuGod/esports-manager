@@ -148,8 +148,8 @@ function attrOffset(p, key){ return p?.attrs ? p.attrs[key]-p.rating : 0; }
 function soloFighter(side, pl, c, role, random){
   const ch = CH[c];
   const react=attrOffset(pl,'react');
-  const mr = (pl ? matchRating(pl, pl.role, {}) : 70) + champFit(pl, c, pl?pl.role:role)*0.8
-    + .55*attrOffset(pl,'lane') + .15*react;
+  const mr=(pl ? matchRating(pl,pl.role,{}) : 70)+champFit(pl,c,pl?pl.role:role)*.8
+    + .55*attrOffset(pl,'lane')+.15*react;
   const tags = new Set(ch.tags);
   const ranged = isRanged(c);
   const arche = archetype(c, ranged && role!=='SUP' ? (ch.roles.includes('ADC')?'ADC':'MID') : (role==='SUP'?'MID':role));
@@ -188,7 +188,7 @@ function createSolo(teamA, teamB, pickA, pickB, opts){
   const g = {
     random, kind:'solo', teamA, teamB, t:90, over:false, winner:null, winReason:'',
     F:{A:soloFighter('A', plA, cA, pa.role, random), B:soloFighter('B', plB, cB, pb.role, random)},
-    wave:0.5, waveT:0, waveN:0, tw:{A:1, B:1}, ring:0, log:[], fx:null, fxT:0,
+    wave:0.5, waveT:29, waveN:0, tw:{A:1, B:1}, ring:0, log:[], fx:null, fxT:0,
     first:{lv2:null, lv6:null},
     rec: opts && opts.record ? [] : null
   };
@@ -215,16 +215,20 @@ function soloStep(g){
     if(f.recall===0 && f.away===0) { f.mp = Math.min(1, f.mp + 0.012); f.hp = Math.min(1, f.hp + 0.0018); }
   }
   const presA = A.recall===0 && A.away===0, presB = B.recall===0 && B.away===0;
-  if(g.waveT >= 25){
+  // The fire ring has priority on its opening tick.
+  if(g.waveT >= 30 && g.t!==600){
     g.waveT = 0; g.waveN++;
     const cannon = g.waveN % 3 === 0;
-    const minions = 6 + (cannon?1:0);
+    const minions = 6 + Number(cannon);
     for(const [f,o,pres] of [[A,B,presA],[B,A,presB]]){
       if(!pres){ continue; }
       const harass = clamp((o.hp - f.hp)*0.25 + (o.ranged && !f.ranged ? 0.06 : 0), -0.05, 0.25);
-      const eff = clamp(0.74 + (f.mr-78)/70 - harass + randn(g.random)*0.04 - (f.mental<0 && g.t>400 ? 0.04 : 0), 0.45, 0.99);
-      let got = 0; for(let i=0;i<minions;i++) if(g.random()<eff) got++;
-      f.cs += got; f.gold += got*21 + 1; f.xp += 250 + (cannon?90:0);
+      const eff = clamp(0.849 + (f.mr-78)/90 - harass + randn(g.random)*0.04 - (f.mental<0 && g.t>400 ? 0.04 : 0), 0.50, 0.99);
+      for(let i=0;i<minions;i++) if(g.random()<eff){
+        f.cs++;
+        f.gold+=i<3?MINION.melee[0]:i<6?MINION.caster[0]:MINION.cannon[0]+minionUpgrade(g.t);
+      }
+      f.xp += 300 + (cannon?90:0);
     }
     if(!presA && presB){ g.tw.A = Math.max(0, g.tw.A - 0.2 - (B.lvl>=6?0.04:0)); g.wave = 0.12; soloLog(g, 'B', '推线磨塔', `${B.tag} 趁 ${A.tag} 不在线上把兵线推进塔下，猛点防御塔，剩余 ${Math.round(g.tw.A*100)}%。`); }
     else if(!presB && presA){ g.tw.B = Math.max(0, g.tw.B - 0.2 - (A.lvl>=6?0.04:0)); g.wave = 0.88; soloLog(g, 'A', '推线磨塔', `${A.tag} 趁 ${B.tag} 不在线上把兵线推进塔下，猛点防御塔，剩余 ${Math.round(g.tw.B*100)}%。`); }
@@ -232,8 +236,8 @@ function soloStep(g){
       const pushA = (A.ranged?1.15:1) * (A.tags.has('poke')?1.1:1) * Math.exp((A.mr-B.mr)/60) * (0.5+A.hp) ;
       const pushB = (B.ranged?1.15:1) * (B.tags.has('poke')?1.1:1) * (0.5+B.hp);
       g.wave = clamp(g.wave + (pushA-pushB)*0.16 + randn(g.random)*0.07, 0.2, 0.8);
-      if(g.wave>=0.72){ g.tw.B = Math.max(0, g.tw.B - 0.055); if(g.tw.B>0 && g.random()<0.5) soloLog(g, 'A', '兵线压制', `${A.tag} 把兵线压进塔下，防御塔剩余 ${Math.round(g.tw.B*100)}%。`); }
-      if(g.wave<=0.28){ g.tw.A = Math.max(0, g.tw.A - 0.055); if(g.tw.A>0 && g.random()<0.5) soloLog(g, 'B', '兵线压制', `${B.tag} 把兵线压进塔下，防御塔剩余 ${Math.round(g.tw.A*100)}%。`); }
+      if(g.wave>=0.72){ g.tw.B = Math.max(0, g.tw.B - 0.051); if(g.tw.B>0 && g.random()<0.5) soloLog(g, 'A', '兵线压制', `${A.tag} 把兵线压进塔下，防御塔剩余 ${Math.round(g.tw.B*100)}%。`); }
+      if(g.wave<=0.28){ g.tw.A = Math.max(0, g.tw.A - 0.051); if(g.tw.A>0 && g.random()<0.5) soloLog(g, 'B', '兵线压制', `${B.tag} 把兵线压进塔下，防御塔剩余 ${Math.round(g.tw.A*100)}%。`); }
     }
     // 升级与抢 2 / 抢 6
     for(const f of [A,B]){
@@ -287,11 +291,11 @@ function soloStep(g){
       const o = g.F[oppSide(f.side)];
       if(f.recall||o.recall) continue;
       // 回城判断
-      if(f.hp < 0.36 && (o.hp > f.hp + 0.2 || (f.pots===0 && f.potT===0)) && g.random() < 0.7 + f.mental*0.05){ f.recall = 8; soloLog(g, f.side, '回城补给', `${f.tag} 血量见底只能交出线权回城，${o.tag} 获得推线磨塔的机会。`); continue; }
+      if(f.hp < 0.38 && (o.hp > f.hp + 0.2 || (f.pots===0 && f.potT===0)) && g.random() < 0.7 + f.mental*0.05){ f.recall = 8; soloLog(g, f.side, '回城补给', `${f.tag} 血量见底只能交出线权回城，${o.tag} 获得推线磨塔的机会。`); continue; }
       if(f.hp < 0.55 && f.pots>0 && f.potT===0){ f.pots--; f.potT = 15; }
       if(f.gold >= 1100 && g.wave > 0.6 === (f.side==='A') && f.hp<0.8 && g.random()<0.08){ f.recall = 8; soloLog(g, f.side, '回城出装', `${f.tag} 推完兵线果断回城，准备把 ${f.gold} 金币换成装备。`); continue; }
       // All-in 判定（击杀线）
-      const killLine = soloDps(f)*3.1*(f.lvl>=6?1.35:1) + (f.sum2==='ig'&&f.s2cd===0 ? 0.14*o.maxhp : 0);
+      const killLine = soloDps(f)*2.55*(f.lvl>=6?1.35:1) + (f.sum2==='ig'&&f.s2cd===0 ? 0.14*o.maxhp : 0);
       const oHp = o.hp*o.maxhp + (o.sum2==='bar'&&o.s2cd===0 ? 140 : 0);
       const lvAdv = f.lvl - o.lvl + (f.mood>0?0.8:0);
       const aggr = 1 + (f.tags.has('early')?0.25:0) + (f.tags.has('pick')?0.15:0) + f.mental*0.06;
@@ -323,7 +327,7 @@ function soloBase(g, f){
   if(buys.length) soloLog(g, f.side, '购买装备', `${f.tag} 购买了 ${buys.join('、')}。`);
 }
 function soloTrade(g, f, o){
-  const dodge = clamp(0.18 + (o.mr - f.mr + .55*(o.react-f.react))/90 + (o.ranged?0.04:0), 0.05, 0.45);
+  const dodge = clamp(0.18 + (o.mr-f.mr+.55*(o.react-f.react))/90 + (o.ranged?0.04:0), 0.05, 0.45);
   const hit = g.random() > dodge;
   const rel = soloDps(f)/Math.max(1,soloDps(o));
   const dmgF = hit ? 0.085*Math.pow(rel,0.8)*(0.6+g.random()*0.9) : 0.03;
@@ -454,20 +458,33 @@ function lanePt(lane, s){
 }
 const LANE_OF = {TOP:'top', JUG:null, MID:'mid', ADC:'bot', SUP:'bot'};
 const LANES3 = ['top','mid','bot'];
+const LANE_CARRY = {top:0,mid:2,bot:3};
 // 2026 召唤师峡谷兵线。刷新时间和到达交战位置的时间分开记。
-const MINION = {melee:[21,60], caster:[14,30], cannon:[60,93], super:[45,95]};
+// Riot 26.1: melee and caster gold are fixed. Siege and super gold grow every 90 seconds.
+const MINION = {melee:[20,60], caster:[14,30], cannon:[50,75], super:[50,95]};
+const minionUpgrade = t => Math.max(0, Math.floor((t-30)/90));
 const CAMP_START = [55,67,55,55,55,67];
 const CAMP_RESPAWN = [300,135,135,135,300,135];
 const CAMP_GOLD = [100,82,85,85,100,105];
 const CAMP_XP = [205,170,175,180,205,190];
+// Individual monsters contribute different amounts, summing to 4 for each full camp.
+const CAMP_CS = [4,4,4,4,4,4];
+const OBJECTIVE_CS = {scuttle:4, grubs:6, herald:4, drag:4, elder:4, baron:4};
+const SCUTTLE_POINTS = [[415,380],[585,620]];
+const SCUTTLE_START = 175;
 const DRAKES = [['infernal','炼狱亚龙'],['ocean','海洋亚龙'],['mountain','山脉亚龙'],['cloud','云端亚龙'],['hextech','海克斯科技亚龙'],['chemtech','化学科技亚龙']];
 const BRW = [10,10,12,12,14,16,20,25,28,32.5,35,37.5,40,42.5,45,47.5,50,52.5];
-const SIM5 = { TD:0.0075, FN:0.5, SK:74, IT:9000, LV:0.07, SPD:27, ENC:80, DT:3 };   // 战斗强度刻度（校准用）
+const SIM5 = { TD:0.0075, FN_FIGHT:0.205, SK:74, IT:9000, EQUIP:0.56, LV:0.065, SPD:27, ENC:80, DT:3 };
 // 推塔强度的参考曲线只取决于时间，所有对局共用。
 const TOWER_NORM=Float64Array.from({length:3600/SIM5.DT+1},(_,i)=>{
   const t=i*SIM5.DT;
-  return Math.exp(SIM5.LV*Math.min(18,1+t/110)+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*1.18);
+  return Math.exp(SIM5.LV*Math.min(18,1+t/110)+Math.log1p(Math.min(16000,t*6.8)/SIM5.IT)*SIM5.EQUIP);
 });
+const skLane = c => c.sk+.55*(c.at?.lane||0)+.15*(c.at?.react||0);
+const skFight = (c, late) => c.sk+(late?1.75:0)*(c.at?.tf||0)+.15*(c.at?.react||0);
+const skSkirm = c => c.sk+.70*(c.at?.react||0);
+const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
+const reaction5 = c => c.react ?? c.sk;
 const dist = (a,b) => hyp(a.x-b.x, a.y-b.y);
 
 function buildTowers(){
@@ -488,19 +505,21 @@ function buildTowers(){
 }
 
 // 创建一局 5v5 模拟：opts.record=true 时记录关键帧（观战回放用）
-const MACRO_WEIGHT={TOP:.125,JUG:.30,MID:.20,ADC:.125,SUP:.25};
 function createGame5(d, opts){
   opts = opts || {};
   const ev = evalDraft(d);
   const G = {
-    kind:'g5', random:matchRandom(opts.seed ?? d.ctx?.gameSeed), d, ev, t:0, over:false, winner:null, rec: !!opts.record,
+    kind:'g5', random:matchRandom(opts.seed ?? d.ctx?.gameSeed), d, ev, t:0, over:false, winner:null, rec: !!opts.record, quiet:false,
     champs:[], towers: buildTowers(), front:{top:0.5, mid:0.5, bot:0.5},
-    obj:{ drag:{next:300, up:false, prog:0, by:null, type:null, mapType:null, n:0}, grubs:{next:360, up:false, wave:0, prog:0},
-          herald:{next:900, up:false, prog:0, until:1185}, baron:{next:1200, up:false, prog:0}, elder:{next:null, up:false, prog:0} },
+    obj:{ drag:{next:300, up:false, prog:0, by:null, type:null, mapType:null, n:0}, grubs:{next:480, up:false, prog:0},
+          herald:{next:900, up:false, prog:0, until:1185}, baron:{next:1200, up:false, prog:0}, elder:{next:null, up:false, prog:0}, scuttle:{} },
     team:{}, feed:[], key:[], attrFeedCount:0, evs:[], frames:[], stats:[], gs:[], fx:[],
     nextWave:30, waveNumber:0, laneWaves:{top:[],mid:[],bot:[]},
-    camps:{A:CAMP_START.slice(),B:CAMP_START.slice()}, engagements:[], bountySide:null,
-    firstBlood:null, firstTower:null, lastKill:{}, laneT:{top:20, mid:18, bot:22}, planT:0,
+    camps:{A:CAMP_START.slice(),B:CAMP_START.slice()}, fights:[], fightId:0, fightFrames:[],
+    fightCounts:{lane:0,gank:0,skirm:0,team:0}, bountySide:null, bountyUntil:0,
+    cs10:null, gold15:null, goldEdge:0, lanes:{top:{},mid:{},bot:{}},
+    wards:{A:[], B:[]}, wardAt:120, scuttle:[SCUTTLE_START,SCUTTLE_START],
+    firstBlood:null, firstTower:null, lastKill:{}, planT:0,
     stance:{A:opts.stanceA||'auto', B:opts.stanceB||'auto'}   // 预留：全队倾向（战术指令接口）
   };
   G.inhibitors=G.towers.filter(tower=>tower.tier===4);
@@ -514,7 +533,7 @@ function createGame5(d, opts){
     const sideCtx = oppRegion ? {...(d.ctx||{}), oppRegion} : d.ctx;
     const threats=draftThreats(d.picks[oppSide]);
     G.team[side] = { side, blue, color: blue?'blue':'red', key:d[side], name:teamName(d[side]), dp,
-      drakes:[], soul:null, baronT:0, elderT:0, heraldT:0, grubs:0, kills:0, towers:0, barons:0, gankT: 150 + G.random()*40, roamT: 300 + G.random()*120,
+      drakes:[], soul:null, baronT:0, elderT:0, heraldT:0, grubs:0, kills:0, towers:0, barons:0, gankT: 200 + G.random()*65, roamT: 395 + G.random()*130,
       macro:0, setup:{}, split: null, focus:null, comp: dp.comp, tags: dp.comp.tags, calmT:0,
       // 临场发挥：本局浮动 + 系列赛共享浮动（见 engine.js FORM_SWING），叠加在全队阶段强度上
       dayForm: randn(G.random)*FORM_SWING.game + ((d.ctx && d.ctx.sform && d.ctx.sform[side]) || 0) };
@@ -523,7 +542,6 @@ function createGame5(d, opts){
       const sk = draftPlayerRating(p,r,sideCtx) + (c ? champFit(p,c,r)*DRAFT_FIT_WEIGHT : 0);
       const at={lane:attrOffset(p,'lane'),tf:attrOffset(p,'tf'),react:attrOffset(p,'react'),
         macro:attrOffset(p,'macro'),ment:attrOffset(p,'ment')};
-      const laneEdge=.55*at.lane+.15*at.react, fightEdge=.55*at.tf+.15*at.react, skirmEdge=.70*at.react;
       G.team[side].macro+=MACRO_WEIGHT[r]*at.macro;
       const arche = c ? archetype(c, r) : 'adfight';
       const b = BUILDS[arche];
@@ -532,16 +550,15 @@ function createGame5(d, opts){
       const [fx,fy] = MAP5.fountain[blue?'blue':'red'];
       const cm = {
         i: G.champs.length, side, blue, role:r, p, pid:p?p.pid:null, tag:playerTag(p), c, cn: ch?ch.cn:r,
-        sk, at, skLane:sk+laneEdge, skFarm:sk+.35*at.lane,
-        laneMul:Math.exp(laneEdge/SIM5.SK), fightMul:Math.exp(fightEdge/SIM5.SK),
-        skirmMul:Math.exp(skirmEdge/SIM5.SK), gankMul:Math.exp((laneEdge+skirmEdge)/2/SIM5.SK),
-        deathStreak:0, mental: mentalTier(p), arche, build:b, tags: new Set(ch?ch.tags:[]), ranged: c?isRanged(c):false, combat:draftCombatProfile(c),
+        sk, at, react:p?.attrs?.react, mental: mentalTier(p), arche, build:b, tags: new Set(ch?ch.tags:[]), ranged: c?isRanged(c):false, combat:draftCombatProfile(c),
         counter:DRAFT_COUNTERS[c] ? counterStrength(DRAFT_COUNTERS[c],threats) : 0,
         x:fx, y:fy, px:fx, py:fy, hp:1, alive:true, rt:0, lvl:1, xp:0, gold:500, tg:500, cs:0, k:0, d:0, a:0, dmg:0,
         items:[], invest:0, coreIdx:0, bootsDone:false, supDone:false, streak:0,
         task:TK({k: r==='JUG'?'jungle':'lane', lane:LANE_OF[r]}), recall:0, lastBack:0, fightCd:0, camp:4, campT:0, campPlanT:0, pw:0, partial:0,
-        laneCs:0, jungleCs:0, supportExecute:65,
-        powerBase:0
+        laneCs:0, jungleCs:0, supportExecute:65, supportCharges:0, supportQuest:0,
+        fight:null, ultCd:0, flashCd:0, spellCd:0, smiteCd:0, farmAt:-9, bounty:0, deathStreak:0, lastDeathGold:500,
+        warnedUntil:0, farmPressure:0, respawnAt:null, scuttleT:0,
+        powerLevel:0, powerInvest:0, powerBase:0
       };
       for(const id of start){ cm.gold -= ITEMS[id][1]; cm.invest += ITEMS[id][1]; cm.items.push(id); }
       G.champs.push(cm);
@@ -551,7 +568,7 @@ function createGame5(d, opts){
     const tm=G.team[side];
     tm.prep=clamp(28+tm.macro*5,10,70);
     tm.recallWait=clamp(140-tm.macro*2,123,157);
-    tm.siegeNeed=clamp(1.06-tm.macro*.006,1.00,1.12);
+    tm.siegeNeed=clamp(1.02-tm.macro*.006,0.97,1.09);
   }
   G.rosters={A:G.champs.slice(0,5),B:G.champs.slice(5)};
   G.avgSk = {A: G.champs.filter(c=>c.side==='A').reduce((s,c)=>s+c.sk,0)/5, B: G.champs.filter(c=>c.side==='B').reduce((s,c)=>s+c.sk,0)/5};
@@ -571,46 +588,49 @@ function phaseAdj(G, side, t){
   if(m < 12) v = e;
   else if(m < 17) v = e + (mi-e)*(m-12)/5;
   else if(m < 24) v = mi;
-  else if(m < 31) v = mi + (la-mi)*(m-24)/7;
-  else v = la;
+  else if(m < 25) v = mi + (la-mi)*(m-24);
+  else v = la + (la-e)*Math.min(2.16,(m-25)*0.194);
   return v - G.avgSk[side] + (G.team[side].dayForm || 0);
 }
-function champBasePower(c){
-  if(!c.powerBase) c.powerBase=Math.exp((c.sk-80)/SIM5.SK+SIM5.LV*c.lvl+Math.log1p(c.invest/SIM5.IT)*1.18);
-  return c.powerBase*(0.3+0.7*c.hp);
-}
-function teamCombatBuff(tm,t){
-  return (tm.baronT>t?1.22:1)*(tm.elderT>t?1.35:1)*(1+tm.drakes.length*.025+(tm.soul ? .07 : 0));
-}
-function champPow(G, c, pressure, mode=1, attrPressure=0){
+function champPow(G, c, pressure){
   if(!c.alive) return 0;
+  const tm = G.team[c.side];
+  if(c.powerLevel!==c.lvl || c.powerInvest!==c.invest){
+    c.powerLevel=c.lvl;
+    c.powerInvest=c.invest;
+    c.powerBase=Math.exp((c.sk-80)/SIM5.SK + SIM5.LV*c.lvl + Math.log1p(c.invest/SIM5.IT)*SIM5.EQUIP);
+  }
   const phase=G.phasePower ? G.phasePower[c.side] : Math.exp(phaseAdj(G,c.side,G.t)/SIM5.SK);
-  let power=champBasePower(c)*phase*mode;
-  if(attrPressure && c.at.ment) power*=Math.exp(c.at.ment*.012*attrPressure);
-  if(pressure && c.mental) power*=Math.exp(c.mental*1.4*pressure*DRAFT_RATING_WEIGHT/SIM5.SK);
-  return power*teamCombatBuff(G.team[c.side],G.t);
+  let p = c.powerBase * phase * (0.3 + 0.7*c.hp);
+  if(pressure && c.mental) p*=Math.exp(c.mental*1.4*pressure*DRAFT_RATING_WEIGHT/SIM5.SK);
+  if(tm.baronT > G.t) p *= 1.10;
+  if(tm.elderT > G.t) p *= 1.35;
+  p *= 1 + tm.drakes.length*0.011 + (tm.soul?0.044:0);
+  return p;
 }
-function teamPow(G, side){ let s=0; for(const c of G.rosters[side]) s+=c.pw||0; return s; }
-function aliveN(G, side){ let n=0; for(const c of G.rosters[side]) if(c.alive) n++; return n; }
+function teamPow(G, side){ let s=0; for(const c of G.champs) if(c.side===side) s += c.pw||0; return s; }
+function aliveN(G, side){ let n=0; for(const c of G.champs) if(c.side===side && c.alive) n++; return n; }
 
-function feed(G, side, tag, text, hl, attr){
-  const t=fmtSec(G.t);
-  const entry={t,sec:G.t,side,tag,text,hl:!!hl};
-  if(attr && G.attrFeedCount<8){ entry.attr=attr; G.attrFeedCount++; }
-  G.feed.push(entry);
-  if(hl) G.key.push(entry.attr ? {t,side,tag,text,attr:entry.attr} : {t,side,tag,text});
+function feed(G, side, tag, text, hl, fight, attr){
+  if(G.quiet && !hl && !attr) return;
+  const t = fmtSec(G.t);
+  const line = {t, sec:G.t, side, tag, text, hl:!!hl};
+  if(fight!=null) line.fight=fight;
+  if(attr && G.attrFeedCount<8){ line.attr=attr; G.attrFeedCount++; }
+  G.feed.push(line);
+  if(hl) G.key.push({...line});
 }
 function snapshotLane14(G){
   const cs={}, rows=[];
-  let gold=0;
+  let goldA=0, goldB=0;
   for(let i=0;i<ROLES.length;i++){
     const a=G.rosters.A[i], b=G.rosters.B[i], gd14=Math.round(a.tg-b.tg);
     cs[a.role]=a.cs-b.cs;
-    gold+=a.tg-b.tg;
+    goldA+=a.tg; goldB+=b.tg;
     rows[a.i]={cs14:a.cs,gd14};
     rows[b.i]={cs14:b.cs,gd14:-gd14 || 0};
   }
-  return {rows,summary:{gold:Math.round(gold),cs}};
+  return {rows,summary:{gold:Math.round(goldA-goldB),cs}};
 }
 const cname = c => `${c.tag}（${c.cn}）`;
 
@@ -618,25 +638,28 @@ const cname = c => `${c.tag}（${c.cn}）`;
 function step5(G){
   if(G.over) return;
   const DT = SIM5.DT;
-  G.t += DT;
-  const t = G.t;
+  const t = G.t+DT;
+  if(G.fights.length) advanceFights(G);
+  G.t = t;
   objTimers(G);
-  // 两段过渡期逐刻更新，固定阶段的阵容倍率可以跨步复用。
-  const band=t<720?1:t<1020?0:t<1440?2:t<1860?0:3;
+  if(t>=G.wardAt) placeWards(G);
+  // 每个时间步缓存阵容阶段战力。
+  const adj = G.adj || (G.adj = {A:0, B:0});
+  const formRamp = t<900 ? 0.18 : t<1110 ? 0.18+0.82*(t-900)/210 : 1;
+  const eMul = t<720 ? 0.90 : t<1020 ? 0.90*(1020-t)/300 : 0;
+  adj.A = phaseAdj(G,'A',t) - (1-formRamp)*(G.team.A.dayForm||0) + eMul*(G.team.A.dp.early-G.team.A.dp.late);
+  adj.B = phaseAdj(G,'B',t) - (1-formRamp)*(G.team.B.dayForm||0) + eMul*(G.team.B.dp.early-G.team.B.dp.late);
   const power=G.phasePower||(G.phasePower={A:1,B:1});
-  if(!band || band!==G.powerBand){
-    power.A=Math.exp(phaseAdj(G,'A',t)/SIM5.SK);
-    power.B=Math.exp(phaseAdj(G,'B',t)/SIM5.SK);
-    G.powerBand=band;
+  power.A=Math.exp(adj.A/SIM5.SK); power.B=Math.exp(adj.B/SIM5.SK);
+  for(const c of G.champs){
+    c.pw = c.alive && c.recall===0 ? champPow(G, c, 0) : 0;
   }
-  const scaleA=power.A*teamCombatBuff(G.team.A,t), scaleB=power.B*teamCombatBuff(G.team.B,t);
-  for(const c of G.rosters.A) c.pw=c.alive && c.recall===0 ? champBasePower(c)*scaleA : 0;
-  for(const c of G.rosters.B) c.pw=c.alive && c.recall===0 ? champBasePower(c)*scaleB : 0;
   const aFirst=(t/DT&1)===0;
   if(t >= G.planT){
     G.planT = t + 9;
     plan5(G,aFirst?'A':'B'); plan5(G,aFirst?'B':'A');
   }
+  if(t>=120 && t<1020) warnGanks(G);
   for(const c of G.rosters[aFirst?'A':'B']) tickChamp(G,c);
   for(const c of G.rosters[aFirst?'B':'A']) tickChamp(G,c);
   farmWaves(G);
@@ -651,19 +674,25 @@ function step5(G){
       const edge=(a.p?.attrs?.lane??a.sk)-(b.p?.attrs?.lane??b.sk);
       if(Math.abs(diff)>=18 && Math.abs(edge)>=6 && diff*edge>0 && diff*(a.at.lane-b.at.lane)>0){
         const lead=diff>0?a:b;
-        feed(G,lead.side,'对线压制',lead.tag+' 对线压制，14 分钟补刀领先 '+Math.abs(diff)+' 刀。',true,'lane');
+        feed(G,lead.side,'对线压制',lead.tag+' 对线压制，14 分钟补刀领先 '+Math.abs(diff)+' 刀。',true,null,'lane');
       }
     }
   }
-  if(t%21===0){
+  if(t===600) G.cs10={A:G.rosters.A.map(c=>c.cs),B:G.rosters.B.map(c=>c.cs)};
+  if(t%21===0 || t===900){
     let goldA=0, goldB=0, levelEdge=0;
     for(const c of G.rosters.A){ goldA+=c.tg; levelEdge+=c.lvl; }
     for(const c of G.rosters.B){ goldB+=c.tg; levelEdge-=c.lvl; }
-    G.gs.push([t,Math.round(goldA-goldB)]);
+    G.goldEdge=goldA-goldB;
+    if(t===900) G.gold15=Math.round(G.goldEdge);
+    if(t%21===0) G.gs.push([t,Math.round(G.goldEdge)]);
     const a=G.team.A,b=G.team.B;
-    const edge=goldA-goldB+levelEdge*90+(a.towers-b.towers)*120+(a.drakes.length-b.drakes.length)*180;
-    const threshold=Math.max(3000,0.055*(goldA+goldB));
-    if(t>=840) G.bountySide=edge>threshold?'B':edge< -threshold?'A':null;
+    const edge=G.goldEdge+levelEdge*50+(a.towers-b.towers)*160+(a.drakes.length-b.drakes.length)*200+(a.grubs-b.grubs)*45;
+    const threshold=Math.max(t<1200?2800:1080,(t<1200?0.050:0.020)*(goldA+goldB));
+    if(t>=840 && Math.abs(edge)>threshold){
+      G.bountySide=edge>0?'B':'A';
+      G.bountyUntil=t+30;
+    } else if(t>G.bountyUntil) G.bountySide=null;
   }
   if(G.fx.length && G.fx[0].t < t-4) G.fx = G.fx.filter(f=>f.t>=t-4);
   if(t >= 3600 && !G.over){ // 安全阀：极端拉锯时由经济领先方终结
@@ -689,8 +718,8 @@ function objTimers(G){
       if(nTaken === 1 && !o.drag.mapType){ o.drag.mapType = pickOne(DRAKES.filter(x=>x[0]!==o.drag.type && !used.has(x[0])), G.random)[0]; }
     }
   }
-  if(!o.grubs.up && o.grubs.next!=null && t >= o.grubs.next && t < 840){ o.grubs.up = true; o.grubs.prog = 0; }
-  if(o.grubs.up && t >= 840){ o.grubs.up = false; o.grubs.next = null; }
+  if(!o.grubs.up && o.grubs.next!=null && t >= o.grubs.next && t < 885){ o.grubs.up = true; o.grubs.prog = 0; }
+  if(o.grubs.up && t >= (o.grubs.prog>0 ? 895 : 885)){ o.grubs.up=false; o.grubs.next=null; }
   if(!o.herald.up && o.herald.next!=null && t >= o.herald.next){ o.herald.up = true; o.herald.prog = 0; }
   if(o.herald.up && t >= o.herald.until){ o.herald.up = false; o.herald.next = null; }
   if(!o.baron.up && t >= o.baron.next){ o.baron.up = true; o.baron.prog = 0; if(t===1200) feed(G, null, '大龙刷新', '👾 20 分钟，纳什男爵在峡谷上方苏醒！'); }
@@ -700,7 +729,9 @@ function objTimers(G){
 }
 
 function farmCamp(G,c){
-  const points=MAP5.camps[c.blue?'blue':'red'], ready=G.camps[c.side], t=G.t;
+  const invade=c.task.o==='invade' && c.task.until>G.t;
+  const points=MAP5.camps[c.blue!==invade?'blue':'red'];
+  const ready=G.camps[invade?other(c.side):c.side], t=G.t;
   let i=c.camp;
   if(ready[i]>t+SIM5.DT && t>=c.campPlanT){
     c.campPlanT=t+12;
@@ -712,27 +743,43 @@ function farmCamp(G,c){
     }
     if(c.camp!==i){ c.camp=i; c.campT=0; }
   }
+  const river=c.blue?1:0, crab=SCUTTLE_POINTS[river];
+  if(!invade && G.scuttle[river]<=t && (ready[i]>t || t<SCUTTLE_START+42 ||
+     Math.abs(c.x-crab[0])+Math.abs(c.y-crab[1])<92)){
+    if(Math.abs(c.x-crab[0])+Math.abs(c.y-crab[1])<36 && !G.rosters[other(c.side)].some(o=>fightReady(o)&&dist(o,c)<75)){
+      c.scuttleT=(c.scuttleT||0)+SIM5.DT;
+      if(c.scuttleT>=9){
+        G.scuttle[river]=t+150;
+        c.scuttleT=0; c.gold+=55; c.tg+=55; c.xp+=105;
+        creditMonsterCs(c,OBJECTIVE_CS.scuttle);
+      }
+    }
+    return crab;
+  }
+  c.scuttleT=0;
   const pt=points[i];
   if(t>=ready[i] && Math.abs(c.x-pt[0])+Math.abs(c.y-pt[1])<35){
     c.campT+=SIM5.DT;
-    const clear=(t<180?18:12)-clamp((c.skFarm-80)*0.20+c.invest/1800,-3,6);
+    const clear=(t<180?15:10)-clamp((skSkirm(c)-80)*0.20+c.invest/1800,-3,5);
     if(c.campT>=clear){
       ready[i]=t+CAMP_RESPAWN[i]; c.campT=0; c.campPlanT=0;
-      c.cs+=4; c.jungleCs+=4; c.gold+=CAMP_GOLD[i]; c.tg+=CAMP_GOLD[i]; c.xp+=CAMP_XP[i];
+      creditMonsterCs(c,CAMP_CS[i]); c.gold+=CAMP_GOLD[i]; c.tg+=CAMP_GOLD[i]; c.xp+=CAMP_XP[i];
     }
   } else c.campT=0;
   return pt;
 }
 
+function creditMonsterCs(c,cs){ c.cs+=cs; c.jungleCs+=cs; }
+
 function spawnWaves(G){
   const sec=G.nextWave, n=++G.waveNumber;
-  G.nextWave+=sec<840?30:sec<1800?25:20;
-  const cannon=sec>=1500 || n%(sec<840?3:2)===0;
+  G.nextWave+=sec<840 ? 30 : sec+25<1800 ? 25 : 20;
+  const cannon=sec>=1500 || (sec<840 ? n%3===0 : sec>840 && (sec-865)%50===0);
   for(const lane of LANES3){
     const melee=cannon&&sec>=840?2:3, caster=sec>=1800?2:3;
     if(G.towerDirty || !G.first) refreshTowers(G);
     const superA=!!G.supLane[G.team.B.color][lane], superB=!!G.supLane[G.team.A.color][lane];
-    G.laneWaves[lane].push({due:sec+(lane==='mid'?22:28), minion:0, melee,caster,cannon, superA,superB});
+    G.laneWaves[lane].push({due:sec+(lane==='mid'?22:28), minion:0, melee,caster,cannon, superA,superB,upgrade:minionUpgrade(sec)});
   }
 }
 function farmWaves(G){
@@ -745,34 +792,57 @@ function farmWaves(G){
     const regular=idx<wave.melee?MINION.melee:idx<base?MINION.caster:wave.cannon&&idx===base?MINION.cannon:null;
     const t=G.t;
     const superIndex=base+Number(wave.cannon);
-    if(regular || (wave.superB && idx===superIndex)) contestLastHit(G,'A',lane,x,y,regular||MINION.super);
-    if(regular || (wave.superA && idx===superIndex)) contestLastHit(G,'B',lane,x,y,regular||MINION.super);
+    if(regular && !(regular===MINION.cannon && wave.superB) || (wave.superB && idx===superIndex)) contestLastHit(G,'A',lane,x,y,regular||MINION.super,wave.upgrade);
+    if(regular && !(regular===MINION.cannon && wave.superA) || (wave.superA && idx===superIndex)) contestLastHit(G,'B',lane,x,y,regular||MINION.super,wave.upgrade);
     if(wave.minion>=superIndex+Number(wave.superA||wave.superB)) q.shift();
     else wave.due=t+SIM5.DT;
   }
 }
-function contestLastHit(G,side,lane,x,y,minion){
+function contestLastHit(G,side,lane,x,y,minion,upgrade){
   let count=0, present=0, farmer=null, support=null, farmScore=-Infinity;
-  const roster=G.rosters[side], early=G.t<840;
+  const roster=G.rosters[side], farmDist=lane==='bot'?185:145;
   for(const c of roster){
-    if(!c.alive || c.recall>0 || Math.abs(c.x-x)+Math.abs(c.y-y)>145) continue;
+    if(!c.alive || c.recall>0 || Math.abs(c.x-x)+Math.abs(c.y-y)>farmDist) continue;
     count++; present |= 1<<c.i;
     const k=c.task.k;
     if(c.task.lane!==lane || (k!=='lane'&&k!=='push'&&k!=='split'&&k!=='defend')) continue;
+    if(c.fight!=null) continue;
     if(c.role==='SUP'){ support=c; continue; }
-    const score=(early?c.skLane:c.skFarm) + (LANE_OF[c.role]===lane?7:0) + (c.role==='ADC'&&G.t>=840?8:0) + c.hp*7;
+    const score=(G.t<840?skLane(c):c.sk+.35*c.at.lane) + (LANE_OF[c.role]===lane?7:0) + (c.role==='ADC'&&G.t>=840?8:0) + c.hp*7;
     if(score>farmScore){ farmer=c; farmScore=score; }
   }
   if(!count) return;
   const xp=minion[1]*(count===1?1:1.24/count);
   for(const c of roster) if(present & (1<<c.i)) c.xp+=xp;
-  const execute=support && farmer && G.t>=support.supportExecute && !support.supDone;
-  if(execute){ support.supportExecute=G.t+40; support.gold+=15; support.tg+=15; }
-  if(!farmer && support && G.random()<0.28) farmer=support;
-  const push=G.front[lane]-0.5;
-  const underPressure=G.team[side].blue?Math.min(0,push):Math.min(0,-push);
-  if(!farmer || (!execute && G.random()>=clamp(0.89+((early?farmer.skLane:farmer.skFarm)-80)*.004+(farmer.hp-0.7)*0.16+underPressure*0.24,0.52,0.98))) return;
-  farmer.cs++; farmer.laneCs++; farmer.gold+=minion[0]; farmer.tg+=minion[0];
+  if(!farmer) return;
+  const gold=minion[0]+(minion===MINION.cannon||minion===MINION.super?upgrade:0);
+  const opponent=G.lanes[lane][other(side)];
+  const push=(G.front[lane]-0.5)*(farmer.blue?1:-1);
+  const execute=support && support.supportCharges>0 && support.supportQuest<800 &&
+    (minion===MINION.cannon || (minion===MINION.melee && G.random()<0.22));
+  farmer.farmAt=G.t;
+  if(execute){
+    supportCharge(support,support.supportQuest<400?18:21);
+    support.cs++; support.laneCs++;
+    farmer.gold+=gold; farmer.tg+=gold;
+    return;
+  } else {
+    const skill=G.t<840?skLane(farmer):farmer.sk+.35*farmer.at.lane;
+    const freeze=G.lanes[lane].control==='freeze' && opponent && skLane(opponent)>skill+3;
+    const underTower=push< -0.10;
+    const aim=(farmer.role==='TOP'?0.805:farmer.role==='ADC'?0.970:0.92)+(skill-80)*0.0056+(farmer.hp-0.8)*0.12;
+    const supCover=support && farmer.role==='ADC' ? 0.52 : 1;
+    const pressure=((farmer.farmPressure>G.t?0.075:0)+(freeze?0.045:0)+(underTower?Math.max(0.02,0.068-(skill-80)*0.0024):0))*supCover;
+    if(G.random()>=clamp(aim-pressure,0.45,0.985)) return;
+  }
+  farmer.cs++; farmer.laneCs++;
+  farmer.gold+=gold; farmer.tg+=gold;
+}
+
+function supportCharge(c,gold){
+  c.supportCharges--;
+  c.supportQuest+=gold;
+  c.gold+=gold; c.tg+=gold;
 }
 function lanePos(G, c, lane, off){
   const dir = c.blue ? 1 : -1;
@@ -788,8 +858,11 @@ function tickChamp(G, c){
   if(c.fightCd>0) c.fightCd -= DT;
   // 被动收入
   if(t > 65){ c.gold += 2.04*DT; c.tg += 2.04*DT; }
+  if(c.role==='SUP' && c.supportQuest<800 && t>=c.supportExecute){
+    c.supportExecute+=20; c.supportCharges=Math.min(3,c.supportCharges+1);
+  }
   if(!c.alive){
-    c.rt -= DT;
+    c.rt = c.respawnAt==null ? c.rt-DT : c.respawnAt-t;
     if(c.rt <= 0){ c.alive = true; c.hp = 1; const [fx,fy] = MAP5.fountain[c.blue?'blue':'red']; c.x=fx; c.y=fy; c.px=fx; c.py=fy; shop(G, c); }
     return;
   }
@@ -798,6 +871,7 @@ function tickChamp(G, c){
     if(c.recall<=0){ c.recall = 0; const [fx,fy] = MAP5.fountain[c.blue?'blue':'red']; c.x=fx; c.y=fy; c.px=fx; c.py=fy; c.hp=1; c.lastBack=t; shop(G, c); }
     return;
   }
+  if(c.fight!=null) return;
   // 泉水回血
   const fz = MAP5.fountain[c.blue?'blue':'red'];
   if(Math.abs(c.x-fz[0]) + Math.abs(c.y-fz[1]) < 120) c.hp = Math.min(1, c.hp+0.08*DT);
@@ -806,7 +880,10 @@ function tickChamp(G, c){
   const tk = c.task;
   if(tk.k!=='jungle') c.campT=0;
   let tx = c.x, ty = c.y;
-  if(tk.k==='lane' || tk.k==='split'){ [tx,ty] = lanePos(G, c, tk.lane, tk.k==='split' ? -0.01 : (c.role==='SUP'?0.045:c.ranged?0.04:0.025)); }
+  if(tk.k==='lane' || tk.k==='split'){
+    const offset=c.warnedUntil>t?(tk.lane==='bot'?0.062:0.085):tk.k==='split'?-0.01:c.role==='SUP'?0.038:c.role==='ADC'?0.028:c.ranged?0.04:0.025;
+    [tx,ty]=lanePos(G,c,tk.lane,offset);
+  }
   else if(tk.k==='jungle'){
     [tx,ty] = farmCamp(G,c);
   }
@@ -818,31 +895,26 @@ function tickChamp(G, c){
   else if(tk.k==='base'){ tx = fz[0]; ty = fz[1]; }
   // 视野判断：前方敌人明显更强且不是在守塔/抢资源时，原地后撤等待队友
   if(tk.k!=='base' && t > 120){
-    let ep=0, ap=c.pw||0;
-    const x=c.x, y=c.y, side=c.side, caution=tk.k==='defend'?2.3:1.7;
-    for(const enemy of G.rosters[other(side)]){
-      if(enemy.pw && enemy.alive && Math.abs(enemy.x-x)+Math.abs(enemy.y-y)<=300) ep+=enemy.pw;
+    let ep = 0, ap = c.pw||0;
+    const group=G.champs, x=c.x, y=c.y, side=c.side;
+    for(let i=0;i<group.length;i++){
+      const o=group[i];
+      if(!o.pw || !o.alive || o===c || Math.abs(o.x-x)+Math.abs(o.y-y)>300) continue;
+      if(o.side===side) ap+=o.pw; else ep+=o.pw;
     }
-    if(ep>ap*caution){
-      for(const ally of G.rosters[side]){
-        if(ally!==c && ally.pw && ally.alive && Math.abs(ally.x-x)+Math.abs(ally.y-y)<=300) ap+=ally.pw;
-      }
-      if(ep>ap*caution && !(tk.k==='lane' && t<840 && ep<ap*2.6)){
-        const bx=fz[0]-x, by=fz[1]-y, bd=hyp(bx,by)||1;
-        tx=x+bx/bd*60*DT; ty=y+by/bd*60*DT;
-      }
+    if(ep > ap*(tk.k==='defend'?2.3:1.7) && !(tk.k==='lane' && t<840 && ep < ap*2.6)){
+      const back = MAP5.fountain[c.blue?'blue':'red'];
+      const bx = back[0]-c.x, by = back[1]-c.y, bd = hyp(bx,by)||1;
+      tx = c.x + bx/bd*60*DT; ty = c.y + by/bd*60*DT;
     }
   }
-  const dx=tx-c.x, dy=ty-c.y, dd=hyp(dx,dy);
-  if(dd>1){
-    const spd=SIM5.SPD*(c.bootsDone?1.12:1)*(G.team[c.side].baronT>t?1.1:1);
-    const m=Math.min(dd,spd*DT);
-    c.x+=dx/dd*m+(G.random()-0.5)*3; c.y+=dy/dd*m+(G.random()-0.5)*3;
-  }
+  const dx = tx-c.x, dy = ty-c.y, dd = hyp(dx,dy);
+  const spd = SIM5.SPD * (c.bootsDone?1.12:1) * (G.team[c.side].baronT>t?1.1:1);
+  if(dd > 1){ const m = Math.min(dd, spd*DT); c.x += dx/dd*m + (G.random()-0.5)*3; c.y += dy/dd*m + (G.random()-0.5)*3; }
   if(t>65 && c.role==='SUP'){ c.gold+=0.55*DT; c.tg+=0.55*DT; }
-  while(c.lvl<18 && c.xp>=XP_LV[c.lvl+1]){ c.lvl++; c.powerBase=0; }
+  while(c.lvl < 18 && c.xp >= XP_LV[c.lvl+1]) c.lvl++;
   // 回城：残血或者钱够了
-  const lowHp = c.hp < (t<840 && c.task.k==='lane' ? 0.36 : 0.3);
+  const lowHp = c.hp < (t<840 && c.task.k==='lane' ? (c.role==='ADC'?0.30:0.36) : 0.3);
   const rich = t-c.lastBack>G.team[c.side].recallWait && (tk.k==='lane'||tk.k==='jungle'||tk.k==='split') && G.front[tk.lane||'mid']!==undefined && c.gold>=nextItemCost(c);
   if((lowHp || (rich && G.random()<0.06*DT)) && tk.k!=='obj' && tk.k!=='defend' && !nearEnemy(G, c, 160)){
     startRecall5(c);
@@ -869,7 +941,6 @@ function nextItemCost(c){
 }
 // 回到泉水购物：按出装路线买成装，钱不够就先投资“合成中”的小件
 function shop(G, c){
-  c.powerBase=0;
   const b = c.build;
   const buy = id => { c.items.push(id); if(G.rec) G.evs.push([G.t,'B',c.i,id]); };
   const remove = slot => { c.items.splice(slot,1); if(G.rec) G.evs.push([G.t,'S',c.i,slot]); };
@@ -907,15 +978,7 @@ function shop(G, c){
 
 // ---------------- 团队宏观决策 ----------------
 function TK(o){ return {k:o.k, lane:o.lane||null, x:o.x||0, y:o.y||0, o:o.o||null, until:o.until||0}; }
-function setTask(c, task){
-  const current=c.task;
-  current.k=task.k;
-  current.lane=task.lane||null;
-  current.x=task.x||0;
-  current.y=task.y||0;
-  current.o=task.o||null;
-  current.until=task.until||0;
-}
+function setTask(c, task){ c.task = TK(task); }
 function lanePriority(G, side, lane){
   const direction=G.team[side].blue?1:-1;
   let value=(G.front[lane]-0.5)*direction*2;
@@ -929,11 +992,13 @@ function riverPriority(G, side, lane){ return lanePriority(G,side,lane)*0.64 + l
 function plan5(G, side){
   const t = G.t, tm = G.team[side], en = other(side);
   const mine = teamChamps(G, side);
-  const R = (teamPow(G, side)+1) / (teamPow(G, en)+1);
+  const relativePower = (teamPow(G, side)+1) / (teamPow(G, en)+1);
+  const R = t<840?relativePower:Math.sqrt(relativePower);
   const enAlive = aliveN(G, en), myAlive = aliveN(G, side);
   const o = G.obj;
   const blue = tm.blue;
   const stance = G.stance[side];
+  const tempo=tm.tempoT>t?0.12:0;
   const enemyAt = (pt, range) => {
     let count=0;
     for(const c of G.rosters[en]){
@@ -945,14 +1010,14 @@ function plan5(G, side){
   const soon = (key, lead=tm.prep) => o[key].up || (o[key].next!=null && o[key].next-t<lead && o[key].next>t);
   const goObj = (list, pt, kind) => {
     if(!o[kind].up && tm.setup[kind]?.spawn!==o[kind].next)
-      tm.setup[kind]={spawn:o[kind].next,t};
+      tm.setup[kind]={spawn:o[kind].next, t};
     list.forEach(c=>{ if(c.alive) setTask(c, {k:'obj', x:pt[0]+(G.random()-0.5)*30, y:pt[1]+(G.random()-0.5)*30, o:kind}); });
   };
 
   if(t < 840){
     // ===== 对线期 =====
     for(const c of mine){
-      if((c.task.k==='gank' && t<=c.task.until) || (c.task.k==='obj' && soon(c.task.o))) continue;
+      if(((c.task.k==='gank'||c.task.o==='invade') && t<c.task.until) || (c.task.k==='obj' && soon(c.task.o))) continue;
       const kind=c.role==='JUG'?'jungle':'lane', lane=LANE_OF[c.role];
       if(c.task.k!==kind || c.task.lane!==lane) setTask(c,{k:kind,lane});
     }
@@ -974,8 +1039,16 @@ function plan5(G, side){
       if(best){
         const [gx,gy] = lanePt(best, clamp(G.front[best] + (blue?0.02:-0.02), 0.08, 0.92));
         setTask(jg, {k:'gank', lane:best, x:gx, y:gy, until: t+38});
-        tm.gankT = t + 150 + G.random()*80 - early*14;
+        tm.gankT = t + 205 + G.random()*90 - early*14;
       } else tm.gankT = t + 30;
+    }
+    const enemyJg=G.rosters[en][1];
+    if(t>=350 && jg.task.k==='jungle' && jg.task.o!=='invade' && fightReady(jg) && jg.hp>0.77 &&
+       t>=(tm.invadeT||0) && skSkirm(jg)>skSkirm(enemyJg)+5 && G.camps[side].every(ready=>ready>t+18) &&
+       (lanePriority(G,side,'mid')>0.20 || !enemyJg.alive)){
+      tm.invadeT=t+150;
+      jg.campPlanT=0;
+      setTask(jg,{k:'jungle',o:'invade',until:t+24});
     }
     // 辅助游走
     const sup = mine.find(c=>c.role==='SUP');
@@ -985,27 +1058,31 @@ function plan5(G, side){
       tm.roamT = t + 200 + G.random()*120;
     }
     // 小龙
-    if(soon('drag',tm.prep-3)){
-      const grp = mine.filter(c=>['JUG','SUP','ADC'].includes(c.role) && c.alive && c.recall===0);
+    if(soon('drag', tm.prep-3)){
+      const grp = mine.filter(c=>(c.role==='JUG'||c.role==='SUP'||(t>=600&&c.role==='ADC')) && c.alive && c.recall===0);
       const prioBot = riverPriority(G,side,'bot');
       const enAtPit = enemyAt(MAP5.dragon, 220);
       const ourAtPit = mine.filter(c=>c.task.k==='obj' && c.task.o==='drag').length;
       const want = grp.some(c=>c.role==='JUG') && grp.length>=2 && grp.every(c=>c.hp>0.45) && (prioBot>0.05 || enAtPit>0 || R>1.15) && (enAtPit===0 || R + prioBot*0.10 > 0.8);
-      if(want || ourAtPit){ goObj(grp, MAP5.dragon, 'drag'); const md = mine.find(c=>c.role==='MID'); if(md && md.alive && md.recall===0 && md.hp>0.5 && (enAtPit>=2 || (lanePriority(G,side,'mid')>-0.1 && G.random()<0.4))) goObj([md], MAP5.dragon, 'drag'); }
+      if((want || ourAtPit) && (!(o.drag.fightUntil>t) || o.drag.controlled===side)){
+        goObj(grp, MAP5.dragon, 'drag');
+        const md=mine[2];
+        if(t>=540 && fightReady(md) && md.hp>0.6 && enAtPit>=2 && lanePriority(G,side,'mid')>0) goObj([md], MAP5.dragon, 'drag');
+      }
     }
     // 巢虫
-    if(soon('grubs',Math.max(0,tm.macro*5))){
+    if(soon('grubs', Math.max(0, tm.macro*5))){
       const grp = mine.filter(c=>['JUG','TOP'].includes(c.role) && c.alive && c.recall===0);
       const prioTop = riverPriority(G,side,'top');
       const enAtPit = enemyAt(MAP5.baron, 220);
-      if(grp.length && grp.every(c=>c.hp>0.5) && (prioTop>0 || R>1.1 || enAtPit) && (enAtPit===0 || R + prioTop*0.10>0.85)) goObj(grp, MAP5.baron, 'grubs');
+      if((!(o.grubs.fightUntil>t) || o.grubs.controlled===side) && grp.length && grp.every(c=>c.hp>0.6) && (prioTop>0 || R>1.1 || enAtPit) && (enAtPit===0 || R + prioTop*0.10>0.85)) goObj(grp, MAP5.baron, 'grubs');
     }
     return;
   }
 
   // ===== 中后期：抱团、拿资源、分推、推进 =====
   const late = t >= 1500;
-  // 分推手：带 split 标签的上/中单，否则无
+  // 分推手：带 split 标签的上/中单，否则无（保留给敌方抓单判断）
   if(tm.split===null){
     let sp=null;
     for(const c of mine){
@@ -1014,15 +1091,44 @@ function plan5(G, side){
     tm.split = sp ? sp.i : -1;
   }
   const splitter = tm.split>=0 ? G.champs[tm.split] : null;
+  // 基地告急：敌方 3 人以上压到我方高地塔（三塔/水晶/门牙）下，所有人回防，不再有人单带。
+  let baseThreat=null;
+  for(const tw of G.towers){
+    if(tw.side!==tm.color || !tw.alive || tw.tier<3) continue;
+    const n=enemyAt([tw.x,tw.y],230);
+    if(n>=3 && (!baseThreat || tw.tier>baseThreat.tw.tier || n>baseThreat.n)) baseThreat={tw,n,lane:tw.lane||'mid'};
+  }
+  // 阵型：1-4（一人带线，四人抱团）或 1-3-1（两条边路各一人，中路三人）。每 60 秒重新评估一次。
+  if(!tm.form || t>=tm.form.until){
+    const splitCap=c=>(c.tags.has('split')?2:0)+(c.role==='TOP'?1:c.role==='MID'?0.6:0)+(c.combat.escape>0.4?0.5:0)+(c.combat.sustained>0.6?0.4:0);
+    const cand=mine.filter(c=>c.role!=='SUP' && c.role!=='JUG' && splitCap(c)>=1.0).sort((a,b)=>splitCap(b)-splitCap(a)+(skSkirm(b)-skSkirm(a))*0.02);
+    const enEngage=G.team[en].tags.engage||0;
+    let kind='group', who=[];
+    if(t>=1080 && t<1980 && cand.length>=2 && splitCap(cand[0])>=2 && splitCap(cand[1])>=1.0 && enEngage<=3 && G.random()<0.55+tm.macro*0.01){ kind='131'; who=cand.slice(0,2).map(c=>c.i); }
+    else if(t>=1080 && t<2100 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && t<1800 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
+    const prevKind=tm.form?.kind, prevWho=tm.form?.who?.join();
+    tm.form={kind, who, until:t+60};
+    if(kind!=='group' && (kind!==prevKind || who.join()!==prevWho) && !G.quiet){
+      const names=who.map(i=>cname(G.champs[i]));
+      feed(G, side, '运营', kind==='131' ? `${tm.name} 摆出 1-3-1：${names[0]} 上路、${names[1]} 下路带线，其余三人中路施压。` :
+        `${tm.name} 转入 1-4 分推：${names[0]} 单带边路，其余四人抱团。`);
+    }
+  }
+  const sideFor=(c, k)=>{
+    if(tm.form.kind==='131') return k===0 ? 'top' : 'bot';
+    const groupLane=focus && focus.pt ? (focus.pt[1] < 500 ? 'top' : 'bot') : siege;
+    return groupLane==='top' ? 'bot' : groupLane==='bot' ? 'top' : (c.role==='ADC' ? 'bot' : 'top');
+  };
   // 资源目标
   let focus = null;
   const objOK = (key, pt, need) => {
-    const lead=key==='drag' ? tm.prep+2 : Math.max(0,tm.macro*6+5);
-    if(!soon(key,lead)) return false;
+    const ob = o[key];
+    const lead = key==='drag' ? tm.prep+2 : Math.max(0, tm.macro*6+5);
+    if(!soon(key, lead) || (ob.fightUntil>t && ob.controlled && ob.controlled!==side)) return false;
     const enAtPit = enemyAt(pt, 260);
     if(R >= need || enAlive <= myAlive-2 || (enAtPit>0 && R>=need*0.85)) return true;
     // 落后方可以靠近资源的一侧先到，等满血队友集结后争夺。
-    if(G.bountySide!==side || myAlive<4 || enAtPit>=4 || R<0.72) return false;
+    if(G.bountySide!==side || myAlive<4 || enAtPit>=4 || R<0.82) return false;
     let ready=0, jungleReady=false;
     for(const c of mine){
       if(!c.alive || c.recall || c.hp<0.64 || Math.abs(c.x-pt[0])+Math.abs(c.y-pt[1])>365) continue;
@@ -1044,9 +1150,10 @@ function plan5(G, side){
     const attackers = enemyAt([tw.x,tw.y],160);
     if(attackers>=2 && (!defend || attackers > defend.n)) defend = {lane, n:attackers, tw};
   }
-  const aggro = stance==='push' ? 0.85 : stance==='safe' ? 1.25 : 1;
+  const greed=clamp(((side==='A'?1:-1)*G.goldEdge-1100)/5400,0,0.48);
+  const aggro = (stance==='push' ? 0.85 : stance==='safe' ? 1.25 : 1)-greed-tempo;
   if(!focus){
-    if(R >= tm.siegeNeed*aggro || enAlive <= myAlive-1 || (late && R>=0.94*aggro && G.random()<0.6)){
+    if(R >= tm.siegeNeed*aggro || enAlive <= myAlive-1 || (t>=1140 && R>=0.96*aggro && G.random()<0.55)){
       // 选最容易推的路：敌方该路第一座存活建筑层级越低越好、兵线越深越好
       let best=null, bs=-1e9;
       for(const lane of LANES3){
@@ -1060,23 +1167,30 @@ function plan5(G, side){
       // 敌方所有路的水晶都破了 → 直取主基地
       const nexT = G.towers.find(x=>x.side===G.team[en].color && x.tier>=5 && x.alive);
       const inhibDown = G.towers.some(x=>x.side===G.team[en].color && x.tier===4 && !x.alive);
-      if(inhibDown && (enAlive <= 2 || R > 1.6)) { focus = {k:'go', pt: nexT ? [nexT.x,nexT.y] : MAP5.nexus[G.team[en].color], o:'nexus'}; }
+      if(inhibDown && (enAlive<myAlive || (t>=1140 && R>0.99))){
+        focus = {k:'go', pt:nexT?[nexT.x,nexT.y]:MAP5.nexus[G.team[en].color], o:'nexus'};
+      }
     }
   }
-  if(defend && !focus && (R >= 0.85 || defend.tw.tier>=3)) focus = {k:'defend', lane:defend.lane};
+  if(defend && (!focus || (G.bountySide===side && defend.tw.tier>=2 && focus.o!=='baron' && focus.o!=='elder')) &&
+     (R >= 0.84 || defend.tw.tier>=2)) focus = {k:'defend', lane:defend.lane};
   // 对手已在一侧集结，而本方没有争夺窗口时，用另一侧兵线换取空间。
   if(!focus && !siege && t < 2100){
     const opposite=enemyAt(MAP5.dragon,205)>=3 && o.drag.up ? 'top' :
       enemyAt(MAP5.baron,205)>=3 && (o.baron.up||o.herald.up) ? 'bot' : null;
     const front=opposite && (blue?G.front[opposite]:1-G.front[opposite]);
-    if(front>clamp(.44-tm.macro*.005,.39,.49) && myAlive>=3 && R>0.72) siege=opposite;
+    if(front>clamp(0.44-tm.macro*0.005,0.39,0.49) && myAlive>=3 && R>0.72) siege=opposite;
   }
+  // 基地告急时只取消单带（见 allowSplit），防守与否沿用 defend 判断
+  const allowSplit = !baseThreat && t < 2400 && (!focus || (focus.k!=='defend' && focus.o!=='baron' && focus.o!=='elder' && focus.o!=='nexus') || greed>0.14) &&
+    (G.bountySide!==side || R>0.94) && myAlive>=4;
   const grouped = [];
   for(const c of mine){
     if(c.task.k==='gank' && t <= c.task.until) continue;
-    if(splitter && c===splitter && (!focus || focus.o!=='baron' && focus.o!=='elder' || R < 0.9) && t < 2400){
-      const sideLane = focus && focus.pt && focus.pt[1] < 500 ? 'bot' : 'top';
-      setTask(c, {k:'split', lane: c.role==='TOP' ? (focus&&focus.o==='baron'?'bot':'top') : sideLane});
+    const k=tm.form.who.indexOf(c.i);
+    // 带线的人：敌方集结压过来、自己残血或敌方压过河道时不会孤军深入（由 tickChamp 的后撤判断兜底）
+    if(allowSplit && k>=0 && c.alive && c.hp>0.45){
+      setTask(c, {k:'split', lane: sideFor(c,k)});
       continue;
     }
     grouped.push(c);
@@ -1085,6 +1199,10 @@ function plan5(G, side){
   else if(focus && focus.k==='go') grouped.forEach(c=>setTask(c, {k:'go', x:focus.pt[0]+(G.random()-0.5)*40, y:focus.pt[1]+(G.random()-0.5)*40}));
   else if(focus && focus.k==='defend') grouped.forEach(c=>setTask(c, {k:'defend', lane:focus.lane}));
   else if(siege) grouped.forEach(c=>setTask(c, {k:'push', lane:siege}));
+  else if(tm.form.kind==='131' && allowSplit && grouped.length>=3){
+    // 1-3-1：中路三人卡线施压，打野在中路附近野区游走
+    grouped.forEach(c=>setTask(c, c.role==='JUG' && G.random()<0.5 ? {k:'jungle'} : {k:R>=0.95?'push':'lane', lane:'mid'}));
+  }
   else {
     // 均势或落后：分线发育，打野刷野；中期 ADC/辅助常常转中路
     for(const c of grouped){
@@ -1096,7 +1214,8 @@ function plan5(G, side){
     }
     // 中期抓单：有抓单英雄且敌方分推手孤立时，派人包夹
     const enSplit = G.team[en].split>=0 ? G.champs[G.team[en].split] : null;
-    if(enSplit && enSplit.alive && enSplit.task.k==='split' && (tm.tags.pick||0) + (tm.tags.engage||0) >= 2 && G.random()<0.35){
+    if(enSplit && enSplit.alive && enSplit.task.k==='split' && (tm.tags.pick||0) + (tm.tags.engage||0) >= 2 &&
+        G.random()<clamp(0.32+(80-reaction5(enSplit))*0.013-enSplit.mental*0.06+(G.bountySide===side?0.19:0),0.10,0.73)){
       const lonely = !G.champs.some(x=>x.side===en && x!==enSplit && x.alive && hyp(x.x-enSplit.x,x.y-enSplit.y)<300);
       if(lonely){
         const hunters = mine.filter(c=>c.alive && c!==splitter && (c.role==='JUG' || c.tags.has('pick') || c.tags.has('engage'))).slice(0,3);
@@ -1105,6 +1224,7 @@ function plan5(G, side){
     }
   }
 }
+function objUp(G, k){ const ob = G.obj[k]; return ob && (ob.up || (ob.next!=null && ob.next - G.t < 30 && ob.next > G.t)); }
 function firstAlive(G, color, lane){
   if(!G.towerDirty && G.first) return G.first[color][lane] || null;
   let best = null;
@@ -1113,39 +1233,110 @@ function firstAlive(G, color, lane){
 }
 
 // ---------------- 对线换血（对线期每条线定时结算） ----------------
+function placeWards(G){
+  G.wardAt=G.t+51+G.random()*24;
+  for(const side of ['A','B']){
+    const wards=G.wards[side];
+    while(wards.length && wards[0].until<=G.t) wards.shift();
+    const lane=pickOne(LANES3,G.random);
+    const blue=G.team[side].blue;
+    const [x,y]=lanePt(lane,lane==='mid'?(blue?0.44:0.56):0.54);
+    const toward=lane==='top'?1:lane==='bot'?-1:blue?-1:1;
+    wards.push({x:x+toward*60,y:y+toward*60,until:G.t+92});
+  }
+}
+
+function wardSees(G,side,c){
+  return G.wards[side].some(w=>w.until>G.t && Math.abs(c.x-w.x)+Math.abs(c.y-w.y)<180);
+}
+
+function warnGanks(G){
+  for(const hunter of G.champs){
+    const lane=hunter.task.lane;
+    if(hunter.task.k!=='gank' || !fightReady(hunter) || !lane) continue;
+    const defender=G.rosters[other(hunter.side)][LANE_CARRY[lane]];
+    const dx=hunter.x-defender.x, dy=hunter.y-defender.y;
+    const d=dx*dx+dy*dy;
+    if(d>80*80 && d<165*165 && defender.task.k==='lane' && fightReady(defender) &&
+       reaction5(defender)>=78 && wardSees(G,defender.side,hunter)) defender.warnedUntil=G.t+SIM5.DT;
+  }
+}
+
 function laneTrades(G){
-  const t = G.t;
+  if(G.t>=1020) return;
   for(const lane of LANES3){
-    if(t < G.laneT[lane]) continue;
-    G.laneT[lane] = t + (t<840 ? 22 + G.random()*16 : 30 + G.random()*20);
-    const [x,y]=lanePt(lane,G.front[lane]);
-    const near = (c) => c.alive && c.recall===0 && c.task.lane===lane && (c.task.k==='lane'||c.task.k==='split') && hyp(c.x-x,c.y-y) < 120;
-    const a = G.champs.filter(c=>c.side==='A' && near(c)), b = G.champs.filter(c=>c.side==='B' && near(c));
-    if(!a.length || !b.length) continue;
-    const tradePower=(own,enemy)=>{
-      const theirLevel=Math.max(...enemy.map(c=>c.lvl));
-      const theirRange=enemy.some(c=>c.ranged);
-      return own.reduce((sum,c)=>{
-        const spike=t<840 && ((c.lvl>=2 && theirLevel<2)||(c.lvl>=6 && theirLevel<6)) ? 0.14 : 0;
-        const reach=c.ranged && !theirRange ? 0.08 : 0;
-        return sum+champPow(G,c,0,t<840?c.laneMul:1)*(1+spike+reach+(c.tags.has('early')?0.12:0)+(c.tags.has('poke')?0.08:0));
-      },0);
-    };
-    const pa=tradePower(a,b), pb=tradePower(b,a);
-    const pA = pa*pa/(pa*pa+pb*pb);
-    const aWin = G.random() < pA;
-    const [W,L] = aWin ? [a,b] : [b,a];
-    const marg = Math.abs(pA-0.5)*2;
-    const depth=W[0].blue?G.front[lane]:1-G.front[lane];
-    L.forEach(c=>c.hp = Math.max(0.05, c.hp - (0.07 + G.random()*0.12 + marg*0.08)*(depth>0.61?0.72:1)));
-    W.forEach(c=>c.hp = Math.max(0.08, c.hp - (0.02 + G.random()*0.08)));
-    G.front[lane] = clamp(G.front[lane] + ((W[0].blue)?1:-1)*0.035, 0.12, 0.88);
-    // 残血被击杀：单杀 / 二打二
-    const dying = L.filter(c=>c.hp < 0.2);
-    if(dying.length && G.random() < 0.2 + marg*0.25){
-      resolveFight(G, a, b, 'lane', true);
+    const pos=G.front[lane];
+    const [x,y]=lanePt(lane,pos);
+    const state=G.lanes[lane];
+    state.position=pos;
+    const i=LANE_CARRY[lane];
+    const a=state.A=lanePresence(G.rosters.A[i],x,y);
+    const b=state.B=lanePresence(G.rosters.B[i],x,y);
+    if(!a || !b) continue;
+    const lead=laneStrength(a,b)-laneStrength(b,a);
+    const first=lead>=0?a:b, second=first===a?b:a;
+    const direction=first.blue?1:-1;
+    const depth=(pos-0.5)*direction;
+    const push=Math.abs(lead)+first.combat.magic*2+first.combat.sustained;
+    state.control=push>10 && (first.gold>950 || first.hp-second.hp>0.19)?'fast':
+      depth<0.055 && Math.abs(lead)>5 && first.hp>second.hp?'freeze':'slow';
+    G.front[lane]=clamp(pos+direction*(state.control==='fast'?0.007:state.control==='freeze'?-0.002:0.002)*
+      Math.min(1,Math.abs(lead)/10),0.25,0.75);
+
+    tradeLane(G,first,second,Math.abs(lead));
+    tradeLane(G,second,first,-Math.abs(lead));
+    const attacker=a.hp>=b.hp?a:b;
+    const target=attacker===a?b:a;
+    const combatEdge=attacker.hp-target.hp+(attacker.flashCd<=G.t?0.08:0)-(target.flashCd<=G.t?0.08:0);
+    const execute=attacker.spellCd<=G.t+3 || (target.hp<0.18 && attacker.flashCd<=G.t && attacker.hp>0.55);
+    if(target.hp<(0.210+clamp(Math.abs(lead)-4,0,8)*0.0155) && combatEdge>0.21 && execute &&
+       (pos-0.5)*(attacker.blue?1:-1)<0.14){
+      const A=[a],B=[b];
+      if(lane==='bot'){
+        for(const c of [G.rosters.A[4],G.rosters.B[4]]){
+          if(fightReady(c) && Math.abs(c.x-x)+Math.abs(c.y-y)<120) (c.side==='A'?A:B).push(c);
+        }
+      }
+      startFight(G,A,B,'lane',x,y,null);
+    } else if(second.hp<(lane==='bot'?0.25:0.30) && second.hp+0.13<first.hp && second.spellCd>G.t) {
+      startRecall5(second);
+    } else if(state.control==='fast' && depth>0.095 && first.gold>1350 && G.t-first.lastBack>100){
+      startRecall5(first);
+    }
+    if(lane==='bot'){
+      for(const s of ['A','B']){
+        const sup=G.rosters[s][4];
+        if(sup.supportCharges>0 && sup.supportQuest<800 && fightReady(sup) && Math.abs(sup.x-x)+Math.abs(sup.y-y)<165 && G.random()<0.22){
+          supportCharge(sup,sup.supportQuest<400?18:21);
+        }
+      }
     }
   }
+}
+
+function lanePresence(c,x,y){
+  return fightReady(c) && c.task.k==='lane' && Math.abs(c.x-x)+Math.abs(c.y-y)<=125?c:null;
+}
+
+function laneStrength(c, enemy){
+  const spike=c.lvl>enemy.lvl && (c.lvl===2 || c.lvl===3 || c.lvl===6) ? 4 : 0;
+  return skLane(c)+spike+(c.lvl-enemy.lvl)*1.8+c.counter*4+
+    (c.tags.has('early')?3:0)+(c.tags.has('poke')?2.5:0)+(c.ranged&&!enemy.ranged?1.4:0);
+}
+
+function tradeLane(G, c, target, edge){
+  if(c.spellCd>G.t || c.hp<0.28) return;
+  const farming=G.t-target.farmAt<=3;
+  const exposed=target.spellCd>G.t;
+  if(!farming && !exposed && c.lvl<=target.lvl && G.random()>0.25) return;
+  c.spellCd=G.t+9;
+  const pressure=clamp(edge*0.0022,-0.029,0.05);
+  const cover=(G.front[c.task.lane]-0.5)*(c.blue?1:-1)>0.095?0.56:1;
+  const calmMul = Math.abs(edge) < 3.5 ? 0.37 : 1;
+  const dmg=clamp(0.028+pressure+(farming?0.012:0)+(exposed?0.008:0)+(G.random()-0.5)*0.016,0.008,0.10)*cover*calmMul;
+  c.dmg+=Math.min(dmg,Math.max(0,target.hp-0.10))*champMaxHp(target);
+  target.hp=Math.max(0.10,target.hp-dmg);
+  if(farming && dmg>0.044) target.farmPressure=G.t+6;
 }
 
 // ---------------- 遭遇检测 → 团战 / 抓人 ----------------
@@ -1172,90 +1363,73 @@ function fightObjective(G, x, y){
     if(riverObjectiveReady(G,'herald')) return 'herald';
     if(riverObjectiveReady(G,'grubs')) return 'grubs';
   }
+  for(let i=0;i<SCUTTLE_POINTS.length;i++){
+    const [cx,cy]=SCUTTLE_POINTS[i];
+    if(G.scuttle[i]<=G.t && Math.abs(cx-x)+Math.abs(cy-y)<70) return 'scuttle';
+  }
   return null;
 }
-function advanceEngagements(G,used){
-  for(let i=G.engagements.length-1;i>=0;i--){
-    const battle=G.engagements[i], A=[], B=[];
-    const entry=battle.resource?142:122;
-    for(const c of G.champs){
-      if(!c.alive || c.recall>0 || c.fightCd>0 || used[c.i]) continue;
-      if(Math.abs(c.x-battle.x)+Math.abs(c.y-battle.y)>entry) continue;
-      used[c.i]=true;
-      if(!battle.arrival[c.i]) battle.arrival[c.i]=G.t;
-      (c.side==='A'?A:B).push(c);
-    }
-    if(G.t<battle.end) continue;
-    G.engagements.splice(i,1);
-    if(!A.length || !B.length) continue;
-    const n=A.length+B.length;
-    const kind=A.length>=2&&B.length>=2&&n>=6?'team':Math.min(A.length,B.length)===1&&n>=3?'gank':'skirm';
-    resolveFight(G,A,B,kind,false,battle);
-  }
+function fightReady(c){
+  return c.alive && c.recall===0 && c.fightCd<=0 && c.fight==null;
 }
+
 function encounters(G){
-  const cs = G.champs, R = SIM5.ENC, early = G.t < 840;
-  const flipped=G.t/SIM5.DT&1;
-  const first=flipped ? G.rosters.B : G.rosters.A;
-  const second=flipped ? G.rosters.A : G.rosters.B;
-  const used = G._used || (G._used = new Array(10));
-  used.fill(false);
-  if(G.engagements.length) advanceEngagements(G,used);
-  for(const c of first){
-    if(!c.alive || c.recall>0 || c.fightCd>0 || used[c.i]) continue;
-    for(const o of second){
-      if(!o.alive || o.recall>0 || o.fightCd>0 || used[o.i]) continue;
-      const dx = o.x-c.x, dy = o.y-c.y;
-      if(dx > R || dx < -R || dy > R || dy < -R || dx*dx+dy*dy > R*R) continue;
-      // 对线期：线上对峙由 laneTrades 处理，只有 Gank / 资源争夺 / 入侵才会爆发遭遇战
-      {
-        const ck = c.task.k, ok = o.task.k;
-        const act = ck==='gank'||ck==='obj'||ok==='gank'||ok==='obj'||ck==='push'||ok==='push'||ck==='defend'||ok==='defend'||ck==='go'||ok==='go';
-        const calm = G.team.A.calmT > G.t && G.team.B.calmT > G.t;
-        if(calm){ const hot = ck==='obj'||ok==='obj'; if(G.random() < (hot ? 0.75 : 0.9)) continue; }
-        if(!act){
-          if(early){ if(!(ck==='jungle' && ok==='jungle' && G.random() < 0.04)) continue; }
-          else if((ck==='lane'||ck==='split') && (ok==='lane'||ok==='split') && c.task.lane===o.task.lane) continue;
-          else if(G.random() > 0.35) continue;
-        }
-      }
-      const cx = (c.x+o.x)/2, cy = (c.y+o.y)/2;
-      const A = [], B = [];
-      let pa = 0, pb = 0;
-      for(let k=0;k<10;k++){
-        const x = cs[k];
-        if(!x.alive || x.recall>0 || x.fightCd>0 || used[k]) continue;
-        if(Math.abs(x.x-cx) > 150 || Math.abs(x.y-cy) > 150) continue;
-        if(x.side==='A'){ A.push(x); pa += x.pw; } else { B.push(x); pb += x.pw; }
+  const cs=G.champs,R=SIM5.ENC,t=G.t;
+  const offset=(t/SIM5.DT&1)*5;
+  for(let i=0;i<10;i++){
+    const c=cs[(i+offset)%10];
+    if(!fightReady(c)) continue;
+    for(let j=i+1;j<10;j++){
+      const o=cs[(j+offset)%10];
+      if(o.side===c.side || !fightReady(o)) continue;
+      const dx=o.x-c.x,dy=o.y-c.y;
+      if(dx*dx+dy*dy>R*R) continue;
+      const x=(c.x+o.x)/2,y=(c.y+o.y)/2;
+      const resource=fightObjective(G,x,y);
+      const ck=c.task.k,ok=o.task.k;
+      const ganker=ck==='gank'?c:ok==='gank'?o:null;
+      const invasion=ck==='jungle' && ok==='jungle';
+      const active=ck==='push'||ok==='push'||ck==='defend'||ok==='defend'||ck==='go'||ok==='go';
+      if(!resource && !ganker && !invasion && !active) continue;
+      if(!resource && !ganker && G.team.A.calmT>t && G.team.B.calmT>t) continue;
+      if(resource && G.obj[resource].fightUntil>t) continue;
+      if(ganker && !gankWindow(G,ganker,ganker===c?o:c)) continue;
+      const A=[],B=[];
+      const radius=resource?185:154;
+      let pa=0,pb=0;
+      for(const member of cs){
+        if(!fightReady(member) || Math.abs(member.x-x)+Math.abs(member.y-y)>radius) continue;
+        if(member.side==='A'){ A.push(member); pa+=member.pw; }
+        else { B.push(member); pb+=member.pw; }
       }
       if(!A.length || !B.length) continue;
-      for(const x of A) used[x.i] = true; for(const x of B) used[x.i] = true;
-      // 弱势方可能拉扯脱离
-      const gankingA=A.some(x=>x.task.k==='gank'), gankingB=B.some(x=>x.task.k==='gank');
-      if(gankingA!==gankingB){
-        if(gankingA) pb=B.reduce((sum,x)=>sum+x.pw*x.gankMul,0);
-        else pa=A.reduce((sum,x)=>sum+x.pw*x.gankMul,0);
-      }
-      const weak = pa < pb ? A : B, ratio = Math.min(pa,pb)/Math.max(pa,pb,1e-9);
-      const defending = weak.some(x=>x.task.k==='defend');
-      const n = A.length + B.length;
-      const escape = ratio < 0.7 ? (defending ? (ratio < 0.55 ? 0.55 : 0) : 0.7 + (weak.some(x=>x.tags.has('protect'))?0.08:0) - (n>=7?0.15:0)) : 0;
-      if(G.random() < escape){
-        for(const x of weak){ x.fightCd = 8; x.hp = Math.max(0.1, x.hp-0.1); if(x.hp<0.45) startRecall5(x); else setTask(x, {k:'base'}); }
-        break;
-      }
-      const resource=fightObjective(G,cx,cy);
-      const arrival=[];
-      for(const x of A) arrival[x.i]=G.t;
-      for(const x of B) arrival[x.i]=G.t;
-      G.engagements.push({x:cx,y:cy,resource,arrival,end:G.t+(resource?9:6)});
-      if(G.rec){
-        G.fx.push({t:G.t,x:cx,y:cy,n:0});
-        G.evs.push([G.t,'F',Math.round(cx),Math.round(cy),0]);
-      }
+      if(!resource && !ganker && Math.min(pa,pb)*3<Math.max(pa,pb)) continue;
+      const n=A.length+B.length;
+      const kind=resource==='scuttle'?'skirm':A.length>=2&&B.length>=2&&n>=6?'team':
+        ganker && Math.min(A.length,B.length)===1?'gank':'skirm';
+      startFight(G,A,B,kind,x,y,resource);
       break;
     }
   }
+}
+
+function gankWindow(G, hunter, target){
+  const lane=hunter.task.lane;
+  const depth=(G.front[lane]-0.5)*(target.blue?1:-1);
+  const seen=wardSees(G,target.side,hunter);
+  const cover=G.rosters[target.side][1];
+  const counter=fightReady(cover) && dist(cover,target)<150;
+  if(counter) return true;
+  const chance=0.39+depth*1.7+(hunter.role==='JUG'?0.08:0)+(skSkirm(hunter)-skSkirm(target))*0.012+
+    (target.flashCd>G.t?0.13:0)+(1-target.hp)*0.24-(seen?0.24+(reaction5(target)-80)*0.008:0);
+  if(G.random()<clamp(chance,0.10,0.91)) return true;
+  hunter.fightCd=12;
+  if(seen && reaction5(target)>=78){
+    const [x,y]=lanePos(G,target,lane,0.085);
+    target.x+=(x-target.x)*0.60;
+    target.y+=(y-target.y)*0.60;
+  }
+  return false;
 }
 
 function fightProfile(group){
@@ -1286,175 +1460,328 @@ function localFightBonus(own, enemy, kind, river){
   return clamp(chain + opening*0.019 + zoning + defense + screen + peel + own.poke*(river?0.014:0.008),0,0.19);
 }
 // 团战/抓人结算：集火、击杀、助攻（严格对账），存活者状态
-function resolveFight(G, A, B, kind, laneFight, battle){
-  const t = G.t;
-  const fx=battle?.x ?? (A[0].x+B[0].x)/2, fy=battle?.y ?? (A[0].y+B[0].y)/2;
-  const near = (pt, r) => hyp(fx-pt[0], fy-pt[1]) < r;
-  const atBaron = near(MAP5.baron, 200), atDragon = near(MAP5.dragon, 200);
-  const big = (atBaron && (G.obj.baron.up)) || (atDragon && (G.obj.elder.up || (G.team.A.drakes.length>=3||G.team.B.drakes.length>=3)));
-  let goldA=0,goldB=0;
-  for(const champ of G.champs){ if(champ.side==='A') goldA+=champ.tg; else goldB+=champ.tg; }
-  const seriesPressure=pressureOf(G.d.ctx);
-  const teamfight=big || Math.max(A.length,B.length)>=4;
-  const gank=kind==='gank' ? (A.length<B.length?'A':'B') : null;
-  const g5Mode=c=>laneFight ? c.laneMul : teamfight ? c.fightMul : c.side===gank ? c.gankMul : c.skirmMul;
-  const pressSide = s => {
-    let p = big ? 0.8 : kind==='team' ? 0.35 : 0.15;
-    const behind = s==='A' ? goldB-goldA : goldA-goldB;
-    if(behind > 3000) p += 0.35;
-    return p + seriesPressure*0.5;
+const KILL_WEIGHT = {TOP:1,JUG:1.1,MID:1.35,ADC:1.6,SUP:0.3};
+// 输出占比：辅助主要提供控制、保护和视野，自身伤害远低于其他位置。
+// 只有法师型消耗辅助保留较多伤害；这样辅助独自去别的路单杀几乎不会发生。
+const DAMAGE_SHARE = {TOP:1,JUG:1,MID:1.03,ADC:1.04,SUP:0.66};
+function fightDamageShare(c){
+  if(c.role!=='SUP') return DAMAGE_SHARE[c.role]||1;
+  return c.tags.has('poke') && c.combat.magic>0.5 ? 0.85 : DAMAGE_SHARE.SUP;
+}
+const ACTION_TEXT = {engage:'开团命中',engageMiss:'开团落空',cc:'接上控制',ult:'交出大招',flash:'交闪撤出',dodge:'闪现躲掉致死伤害',peel:'回身保护',escape:'拉开撤退',steal:'惩戒抢下资源'};
+
+function startFight(G,A,B,kind,x,y,resource){
+  const t=G.t;
+  const big=resource==='baron'||resource==='elder'||(resource==='drag' && Math.max(G.team.A.drakes.length,G.team.B.drakes.length)>=3);
+  const press=(big?0.8:kind==='team'?0.35:0.15)+pressureOf(G.d.ctx)*0.5;
+  const profileA=fightProfile(A),profileB=fightProfile(B);
+  const F={
+    id:++G.fightId,x,y,kind,resource,start:t,phase:'engage',A:[],B:[],hp:[],cc:[],ult:[],log:[],
+    arrival:[],power:[],hits:[],aim:[],damage:new Float64Array(10),members:[],killsA:0,killsB:0,miss:null,peel:[],nextCc:[],
+    scale:{
+      A:Math.exp(randn(G.random)*SIM5.FN_FIGHT)*(1+localFightBonus(profileA,profileB,kind,!!resource)),
+      B:Math.exp(randn(G.random)*SIM5.FN_FIGHT)*(1+localFightBonus(profileB,profileA,kind,!!resource))
+    },
+    pressure:{A:press+(G.goldEdge< -3000?.35:0),B:press+(G.goldEdge>3000?.35:0)},
+    stress:{A:(big?.60:0)+(G.goldEdge< -3000?.35:0),B:(big?.60:0)+(G.goldEdge>3000?.35:0)},
+    hunted:kind==='gank' ? (A.length<B.length?'A':'B') : null,
+    cover:{A:1,B:1}
   };
-  const profileA=fightProfile(A), profileB=fightProfile(B);
-  const sidePow = (L, s, own, enemy, omit) => {
-    let p = 0;
-    const pressure=pressSide(s);
-    const behind=(s==='A' ? goldB-goldA : goldA-goldB)>3000;
-    const high=(big ? .60 : 0)+(behind ? .35 : 0)+seriesPressure*.45+(G.d.ctx?.matchPoint && !G.d.ctx.decider ? .12 : 0);
-    for(const c of L){
-      const late=battle ? Math.min(2,(t-battle.arrival[c.i])/SIM5.DT) : 2;
-      const stress=omit==='ment'?0:high+(c.deathStreak>=2 ? .35 : 0);
-      p += champPow(G,c,pressure,omit==='stage'?1:g5Mode(c),stress)*(0.90+late*0.05);
+  for(const tw of G.towers){
+    if(!tw.alive || tw.tier>5 || Math.abs(tw.x-x)+Math.abs(tw.y-y)>158) continue;
+    const side=tw.side===G.team.A.color?'A':'B';
+    F.cover[side]=Math.min(F.cover[side],tw.tier===1?0.90:tw.tier===2?0.72:0.58);
+  }
+  const defenders=G.goldEdge>0?B:A, attackers=G.goldEdge>0?A:B;
+  const deficit=Math.abs(G.goldEdge);
+  if(t>=900 && deficit>(t<1200?2750:440) && defenders.length>=3){
+    const side=defenders[0].side;
+    const ready=defenders.filter(c=>c.hp>0.52).length/defenders.length;
+    const exposed=attackers.filter(c=>c.task.k==='push'||c.task.k==='split'||c.task.k==='go'||(c.task.k==='obj'&&(F.resource==='baron'||F.resource==='elder'))).length/attackers.length;
+    const position=F.cover[side]<1 ? 1 : resource ? 0.83 : 0.49;
+    const coordination=clamp(0.55+position*0.80+exposed*0.55,0,1.40)*ready;
+    // Defenders can meet a siege with a grouped counter-engage and shorter reinforcement routes.
+    const holding=0.85+clamp((deficit-1400)/1400,0,1)*0.07-clamp((deficit-4600)/2000,0,1)*0.12;
+    F.cover[side]*=Math.max(0.266,1-holding*coordination*Math.min(1,deficit/920));
+  }
+  for(const c of A) joinFight(G,F,c);
+  for(const c of B) joinFight(G,F,c);
+  G.fights.push(F);
+  G.fightCounts[kind]++;
+  if(resource) G.obj[resource].fightUntil=t+(resource==='scuttle'?35:100);
+  if(kind!=='lane'){
+    const calm=kind==='team'?75:kind==='skirm'?30:15;
+    G.team.A.calmT=Math.max(G.team.A.calmT,t+calm);
+    G.team.B.calmT=Math.max(G.team.B.calmT,t+calm);
+  }
+  G.fx.push({t,x,y,n:0});
+  feed(G,null,kind==='team'?'团战过程':'遭遇战过程','双方接战 · '+A.length+' 对 '+B.length,false,F.id);
+  if(G.rec){
+    G.evs.push([t,'F',Math.round(x),Math.round(y),0]);
+    G.evs.push([t,'FS',F.id,Math.round(x),Math.round(y),kind,F.members.slice(),resource]);
+  }
+  return F;
+}
+
+function joinFight(G,F,c){
+  const i=c.i;
+  c.fight=F.id;
+  F[c.side].push(i);
+  F.members.push(i);
+  F.arrival[i]=G.t;
+  F.hp[i]=c.hp;
+  F.cc[i]=0;
+  F.ult[i]=c.lvl>=6 && c.ultCd<=G.t;
+  F.hits[i]=0;
+  F.peel[i]=c.combat.protect>0.6;
+  F.aim[i]=G.random();
+  const skill=F.kind==='team' || F.resource==='baron' || F.resource==='elder' ? skFight(c, G.t>=1500) :
+    F.kind==='lane' ? skLane(c) : c.side===F.hunted ? (skLane(c)+skSkirm(c))*.5 :
+    G.t>=1500 ? (skSkirm(c)+skFight(c,true))*.5 : skSkirm(c);   // 后期分推与小规模交战同样考验团战能力
+  const stress=F.stress[c.side]+pressureOf(G.d.ctx)*.45+(G.d.ctx?.matchPoint?.12:0)+(c.deathStreak>=2?.35:0);
+  const mental=Math.exp((c.at?.ment||0)*.012*stress);
+  const gear=Math.exp(SIM5.LV*c.lvl + Math.log1p(c.invest/SIM5.IT)*SIM5.EQUIP);
+  F.power[i]=champPow(G,c,F.pressure[c.side])/(Math.pow(gear,0.62)*(0.3+0.7*c.hp))*
+    Math.exp((skill-c.sk)/SIM5.SK)*F.scale[c.side]*mental;
+}
+
+function fightAction(G,F,actor,action,target){
+  if(action!=='steal' && F.log.length>=6) return;
+  const event=[G.t,'FA',F.id,actor.i,action,target?.i??null];
+  F.log.push(event);
+  if(G.rec) G.evs.push(event);
+  const edge=target && actor.at && target.at;
+  const attr=edge && (action==='flash'||action==='dodge'||action==='escape') &&
+    actor.react-target.react>=6 && actor.at.react>target.at.react ? 'react' : null;
+  feed(G,actor.side,F.kind==='team'?'团战过程':'遭遇战过程',
+    cname(actor)+' '+ACTION_TEXT[action]+(target?' · '+target.tag:'')+'。',action==='steal',F.id,attr);
+}
+
+function fightTarget(G,F,c){
+  let best=null,score=-Infinity;
+  const dive=c.combat.dash>0.45 && c.tags.has('pick');
+  for(const i of F[other(c.side)]){
+    const o=G.champs[i];
+    if(o.fight!==F.id || !o.alive) continue;
+    const flank=(F.aim[c.i]+F.aim[i]*0.91)%1;
+    const priority=(1-o.hp)*0.65+o.combat.frontline*(dive?-0.25:0.44)+flank*0.52
+      -(o.combat.frontline<0.5?(reaction5(o)+o.sk-160)*0.006:0)+(dive&&o.ranged?0.21:0);
+    if(priority>score){ score=priority; best=o; }
+  }
+  return best;
+}
+
+function openFight(G,F,elapsed){
+  let actor=null,best=-Infinity;
+  for(const i of F.members){
+    const c=G.champs[i];
+    if(!c.alive || c.fight!==F.id || F.cc[i]>G.t || (elapsed===2 && c.side===F.opener)) continue;
+    const score=c.combat.engage*17+c.sk*0.55+F.aim[i]*12;
+    if(score>best){ best=score; actor=c; }
+  }
+  const target=actor && fightTarget(G,F,actor);
+  if(!target) return;
+  if(elapsed===1) F.opener=actor.side;
+  const chance=clamp(0.56+0.012*(actor.sk-reaction5(target))+actor.combat.control*0.09,0.35,0.90);
+  if(G.random()<chance){
+    F.cc[target.i]=G.t+1+Math.min(1.5,actor.combat.control*1.3);
+    F.hits[target.i]|=1<<actor.i;
+    fightAction(G,F,actor,'engage',target);
+  } else {
+    if(elapsed===1) F.miss=actor.side;
+    fightAction(G,F,actor,'engageMiss',target);
+  }
+}
+
+function fightTick(G,F){
+  const elapsed=G.t-F.start;
+  if(F.kind!=='lane' && elapsed<=6){
+    const r=F.resource?167:131;
+    for(const c of G.champs){
+      if(F.arrival[c.i]!=null || !fightReady(c) || Math.abs(c.x-F.x)+Math.abs(c.y-F.y)>r) continue;
+      joinFight(G,F,c);
     }
-    // 塔下防守优势
-    const myColor = G.team[s].color;
-    for(const tw of G.towers){ if(tw.side===myColor && tw.alive && Math.abs(tw.x-L[0].x)+Math.abs(tw.y-L[0].y) < 170){ p *= tw.tier===1 ? 1.1 : 1.18; break; } }
-    return p * (1+localFightBonus(own,enemy,kind,atBaron||atDragon));
-  };
-  const noiseA=Math.exp(randn(G.random)*SIM5.FN), noiseB=Math.exp(randn(G.random)*SIM5.FN);
-  const pa=sidePow(A,'A',profileA,profileB)*noiseA, pb=sidePow(B,'B',profileB,profileA)*noiseB;
-  const chance=(a,b)=>a*a/(a*a+b*b);
-  const pAwin=chance(pa,pb);
-  accrueFightDamage(G, A, B, pa, pb, g5Mode);
-  const roll=G.random(), aWin=roll<pAwin;
-  const W = aWin ? A : B, L = aWin ? B : A;
-  const margin = Math.abs(pa*pa-pb*pb)/(pa*pa+pb*pb);
-  let attr=null;
-  if(G.attrFeedCount<8){
-    const key=laneFight?'lane':teamfight?'tf':'react';
-    const average=(group,k)=>group.reduce((sum,c)=>sum+(c.p?.attrs?.[k]??c.sk),0)/group.length;
-    const decided=(k,omit)=>average(W,k)-average(L,k)>=6 &&
-      aWin!==(roll<chance(sidePow(A,'A',profileA,profileB,omit)*noiseA,sidePow(B,'B',profileB,profileA,omit)*noiseB));
-    if(decided(key,'stage')) attr=key;
-    else if((big || seriesPressure || Math.abs(goldA-goldB)>3000 || W.some(c=>c.deathStreak>=2))
-      && decided('ment','ment')) attr='ment';
   }
-  const plBase = laneFight ? 0.2 : kind==='gank' ? 0.12 : kind==='team' ? 0.11 : 0.13;
-  const deathsL = [], deathsW = [];
-  const facecheckRisk=L.length<=2 && battle?.resource && visionEdgeFor(G,W[0].side,battle.resource) ? .07 : 0;
-  const lateFight=teamfight && t>=1500;
-  const exposure=c=>clamp(-c.at.tf*.004,-.10,.10);
-  let facecheck=false;
-  const lossProfile=aWin?profileB:profileA, winProfile=aWin?profileA:profileB;
-  const stoppedDive=laneFight?0:Math.min(0.23,lossProfile.antiDash*winProfile.dash*0.075);
-  for(const c of L){
-    let pl = plBase + margin*0.5 + (1-c.hp)*0.2 - (c.tags.has('protect')?0.04:0) + (c.mental<=-2?0.06:0);
-    if(c.side===gank) pl -= clamp((.275*c.at.lane+.425*c.at.react)*.007,-.08,.08);
-    if(!laneFight) pl += Math.min(2,winProfile.control)*0.017 - c.combat.frontline*0.034 - c.combat.escape*0.026 - Math.min(2,lossProfile.protect)*0.013 - stoppedDive;
-    if(laneFight && c.hp < 0.2) pl += 0.5;
-    if(lateFight) pl+=exposure(c);
-    const casualtyRoll=G.random();
-    if(casualtyRoll<clamp(pl+facecheckRisk,.05,.95)){
-      deathsL.push(c);
-      if(facecheckRisk && casualtyRoll>=clamp(pl,.05,.95)) facecheck=true;
+  for(const i of F.members){
+    if(F.nextCc[i]){
+      F.cc[i]=Math.max(F.cc[i],F.nextCc[i]);
+      F.nextCc[i]=0;
     }
   }
-  for(const c of W){
-    const pw = laneFight ? 0.02 : 0.03 + 0.22*(1-margin)*(kind==='team'?1:0.5) + (1-c.hp)*0.08 + (lateFight ? exposure(c)*.5 : 0);
-    if(G.random() < clamp(pw, 0.01, 0.4)) deathsW.push(c);
+  F.phase=elapsed<=2?'engage':elapsed>8?'chase':'brawl';
+  if(elapsed===1 || (elapsed===2 && F.kind==='team')) openFight(G,F,elapsed);
+  const damage=F.damage;
+  damage.fill(0);
+  const base=F.kind==='lane'?0.116:F.kind==='team'?0.049:F.kind==='gank'?0.092:0.064;
+  for(const i of F.members){
+    const c=G.champs[i];
+    if(!c.alive || c.fight!==F.id || F.cc[i]>G.t) continue;
+    const target=fightTarget(G,F,c);
+    if(!target) continue;
+    let mult=F.phase==='engage'?0.85:F.phase==='chase'?0.88:1;
+    if(elapsed===1 && c.side===F.miss) mult*=0.7;
+    if(F.arrival[i]>F.start && G.t-F.arrival[i]<3) mult*=0.68;
+    if(F.ult[i] && (elapsed===2+(i%5)%3 || (elapsed>=2 && c.hp<0.35))){
+      F.ult[i]=false;
+      c.ultCd=G.t+clamp(120-10*Math.floor((c.lvl-1)/5)-14*c.combat.control,80,120);
+      mult*=1.6+Math.min(0.6,0.19*(c.combat.control+c.combat.engage+c.combat.magic));
+      fightAction(G,F,c,'ult',target);
+      if(c.combat.control>0.60 && F.cc[target.i]<=G.t && !F.nextCc[target.i] && G.random()<c.combat.control*0.45){
+        F.nextCc[target.i]=G.t+1.65;
+        fightAction(G,F,c,'cc',target);
+      }
+    }
+    const hit=base*mult*F.power[i]*fightDamageShare(c)*(0.63+0.37*c.hp)*F.cover[target.side]/
+      (1+target.combat.frontline*0.38+(target.lvl-1)*0.023+target.invest/28500);
+    damage[target.i]+=hit;
+    c.dmg+=hit*champMaxHp(target);
+    F.hits[target.i]|=1<<i;
   }
-  if(!deathsL.length && !laneFight && kind!=='skirm' && G.random() < 0.55-stoppedDive){ deathsL.push(wpick(L, c=>1.5-c.hp, G.random)); }
-  if(laneFight && !deathsL.length){ const lo = L.slice().sort((x,y)=>x.hp-y.hp)[0]; if(lo.hp<0.2) deathsL.push(lo); }
-  G.fx.push({t, x:fx, y:fy, n: deathsL.length+deathsW.length});
-  if(G.rec) G.evs.push([t,'F',Math.round(fx),Math.round(fy),deathsL.length+deathsW.length]);
-  const killW = {TOP:1, JUG:1.1, MID:1.35, ADC:1.6, SUP:0.3};
-  const doKill = (victim, killers, allies) => {
-    const alive = killers.filter(c=>c.alive);
-    const pool = alive.length ? alive : killers;
-    const killer = wpick(pool, c=>killW[c.role]*champPow(G,c,0,g5Mode(c))*(c.tags.has('pick')?1.15:1)+0.01, G.random);
-    const assists = allies.filter(c=>c!==killer && G.random() < (kind==='team'?0.82:0.7));
-    applyKill(G, killer, victim, assists);
-  };
-  // 交错结算：败方阵亡与胜方阵亡按顺序穿插
-  const order = [];
-  deathsL.forEach(v=>order.push([v, W]));
-  deathsW.forEach(v=>order.splice(Math.floor(G.random()*(order.length+1)), 0, [v, L]));
-  let killsBy = {A:0, B:0};
-  for(const [v, ks] of order){ if(!v.alive) continue; const kset = ks; doKill(v, kset, kset); killsBy[v.side==='A'?'B':'A']++; }
-  // 存活者状态
-  for(const c of L) if(c.alive){ c.hp = Math.max(0.06, c.hp*(0.35+G.random()*0.3)); c.fightCd = 15; if(c.hp < 0.45){ setTask(c, {k:'base'}); startRecall5(c); } }
-  for(const c of W) if(c.alive){ c.hp = Math.max(0.1, c.hp*(0.55+G.random()*0.35)); c.fightCd = 9; }
-  if(!laneFight){ G.planT = t; if(kind!=='gank'){ G.team.A.calmT = t + 75; G.team.B.calmT = t + 75; } }
-  // 团灭 / 团战播报
-  const lSide = L[0].side;
+  for(const i of F.members) if(damage[i]) takeFightDamage(G,F,G.champs[i],damage[i],elapsed);
+  const a=remainingFightPower(G,F,F.A),b=remainingFightPower(G,F,F.B);
+  if(elapsed>=(F.kind==='lane'?3:F.resource?15:12) || !a || !b){
+    finishFight(G,F,a>b?'A':b>a?'B':F.scale.A>=F.scale.B?'A':'B');
+  }
+}
+
+// 结算展示用的对英雄伤害：把相对血量伤害换算成近似生命值（随等级与装备增长），不消耗随机数
+function champMaxHp(c){ return 620+95*(c.lvl-1)+(c.invest||0)*0.12; }
+function takeFightDamage(G,F,c,damage,elapsed){
+  const i=c.i;
+  if(damage>=c.hp && c.hp>0.12){
+    for(const j of F[c.side]){
+      const guard=G.champs[j];
+      if(i===j || !F.peel[j] || !guard.alive || guard.fight!==F.id || F.cc[j]>G.t) continue;
+      F.peel[j]=false;
+      damage*=0.88;
+      fightAction(G,F,guard,'peel',c);
+      break;
+    }
+  }
+  c.hp=Math.max(0,c.hp-damage);
+  if(c.hp===0 && c.flashCd<=G.t && G.random()<clamp(0.25+0.01*(reaction5(c)-80),0.06,0.57)){
+    c.hp=0.12;
+    c.flashCd=G.t+300;
+    fightAction(G,F,c,'dodge',null);
+  } else if(c.hp===0){
+    const attackers=F[other(c.side)].filter(j=>F.hits[i]&(1<<j)).map(j=>G.champs[j]);
+    const killer=wpick(attackers,a=>KILL_WEIGHT[a.role]*F.power[a.i]+0.01,G.random);
+    applyKill(G,killer,c,attackers.filter(a=>a!==killer),F.id);
+    if(c.side==='A') F.killsB++; else F.killsA++;
+  } else if(F.kind!=='lane' && elapsed>=3 && c.hp<0.22 && (c.combat.escape>0.1 || c.flashCd<=G.t) &&
+      G.random()<clamp(0.15+c.combat.escape*0.38+(reaction5(c)-80)*0.008,0.04,0.60)){
+    const flash=c.flashCd<=G.t && c.combat.escape<0.35;
+    if(flash) c.flashCd=G.t+300;
+    c.fight=null;
+    c.fightCd=27;
+    setTask(c,{k:'base'});
+    startRecall5(c);
+    fightAction(G,F,c,flash?'flash':'escape',null);
+  }
+  F.hp[i]=c.hp;
+}
+
+function remainingFightPower(G,F,roster){
+  let power=0;
+  for(const i of roster){
+    const c=G.champs[i];
+    if(c.fight===F.id && c.alive) power+=c.hp;
+  }
+  return power;
+}
+
+function finishFight(G,F,winner){
+  const loser=other(winner);
+  F.phase='over';
+  F.winner=winner;
+  if(F.resource) G.obj[F.resource].controlled=winner;
+  const kills=F.killsA+F.killsB;
+  if(F.kind!=='lane' && G.t>=1200 && (winner==='A'?F.killsA-F.killsB:F.killsB-F.killsA)>0){
+    G.team[winner].tempoT=G.t+(G.bountySide===winner?51:33);
+  }
+  if(!G.over) trySteal5(G,F,loser);
+  for(const i of F.members){
+    const c=G.champs[i];
+    if(c.fight!==F.id) continue;
+    c.fight=null;
+    if(!c.alive) continue;
+    c.fightCd=c.side===winner?14:22;
+    if(c.hp<(c.side===winner?0.24:0.58)){
+      setTask(c,{k:'base'});
+      startRecall5(c);
+    }
+  }
+  if(F.kind!=='lane') G.planT=G.t;
+  if(kills){
+    G.fx.push({t:G.t,x:F.x,y:F.y,n:kills});
+    if(G.rec) G.evs.push([G.t,'F',Math.round(F.x),Math.round(F.y),kills]);
+  }
+  const ace=kills>0 && aliveN(G,loser)===0;
+  const winGroup=F[winner].map(i=>G.champs[i]), loseGroup=F[loser].map(i=>G.champs[i]);
+  const facecheck=kills>0 && loseGroup.length<=2 && F.resource && F.resource!=='scuttle' && visionEdgeFor(G,winner,F.resource);
   if(facecheck){
-    feed(G,W[0].side,'运营失误',G.team[lSide].name+' 无视野探河道，被 '+G.team[W[0].side].name+' 抓到。',true,'macro');
-  } else if(attr && (deathsL.length||deathsW.length)){
-    const tag={lane:'对线压制',tf:'团战发挥',react:'极限操作',ment:'稳住心态'}[attr];
-    const leader=W.reduce((a,b)=>b.at[attr]>a.at[attr]?b:a);
-    feed(G,leader.side,tag,leader.tag+' 凭'+ATTR_CN[attr]+'优势帮助队伍赢下这次交锋。',true,attr);
-  }
-  if(battle?.resource && (deathsL.length||deathsW.length)){
-    const target={drag:'小龙',elder:'远古龙',baron:'男爵',herald:'先锋',grubs:'虚空巢虫'}[battle.resource];
-    feed(G,W[0].side,'资源争夺',`${target}河道 ${A.length} 对 ${B.length}，${G.team[W[0].side].name} 打出 ${killsBy[W[0].side]} 换 ${killsBy[lSide]}。`,true);
-  } else if(kind==='team' && deathsL.length>=3){
-    const aced = aliveN(G, lSide)===0;
-    feed(G, W[0].side, aced?'团灭':'团战胜利', aced ? `☠️ ${G.team[W[0].side].name} 打出一波团灭！${G.team[lSide].name} 全员阵亡！` : `⚔️ ${G.team[W[0].side].name} 团战 ${killsBy[W[0].side]} 换 ${killsBy[lSide]} 大获全胜！`, true);
-  } else if((kind==='team'||kind==='skirm') && (deathsL.length||deathsW.length)){
-    feed(G, W[0].side, kind==='team'?'团战':'小规模交战', `${G.team[W[0].side].name} 在${atBaron?'大龙坑':atDragon?'小龙坑':'野区'}附近打出 ${killsBy[W[0].side]} 换 ${killsBy[lSide]} 的交换。`);
-  }
-  // 抢龙：团战败方的打野在资源快被拿下时惩戒抢走
-  for(const key of ['baron','drag','elder']){
-    const ob = G.obj[key];
-    if(!ob.up || ob.prog < 0.55) continue;
-    const pit = key==='baron' ? MAP5.baron : MAP5.dragon;
-    if(hyp(fx-pit[0], fy-pit[1]) > 220) continue;
-    const jg = G.champs.find(c=>c.side===lSide && c.role==='JUG' && c.alive && c.recall===0 && hyp(c.x-pit[0],c.y-pit[1])<200);
-    const defendingJg=W.some(c=>c.role==='JUG' && c.alive && c.recall===0);
-    if(jg && ob.by===W[0].side){
-      const base=defendingJg?.14:.28, roll=G.random();
-      const macro=G.team[lSide].macro-G.team[W[0].side].macro;
-      const extra=(sigmoid(macro/4)-.5)*.25;
-      if(roll<base+extra) takeObj(G,key,lSide,true,macro>=6 && roll>=base);
+    feed(G,winner,'运营失误',G.team[loser].name+' 无视野探河道，被 '+G.team[winner].name+' 抓到。',true,F.id,'macro');
+  } else if(kills>0 && G.attrFeedCount<8 && winGroup.length && loseGroup.length){
+    const attrKey=F.kind==='lane'?'lane':(F.kind==='team'||F.resource==='baron'||F.resource==='elder')?'tf':'react';
+    const avgAttr=(grp,k)=>grp.reduce((s,c)=>s+(c.p?.attrs?.[k]??c.sk),0)/grp.length;
+    let attr=null;
+    if(avgAttr(winGroup,attrKey)-avgAttr(loseGroup,attrKey)>=6) attr=attrKey;
+    else if((F.stress[winner]>0.3 || pressureOf(G.d.ctx)>0.3) && avgAttr(winGroup,'ment')-avgAttr(loseGroup,'ment')>=6) attr='ment';
+    if(attr){
+      const tag={lane:'对线压制',tf:'团战发挥',react:'极限操作',ment:'稳住心态'}[attr];
+      const leader=winGroup.reduce((a,b)=>(b.at?.[attr]||0)>(a.at?.[attr]||0)?b:a);
+      feed(G,leader.side,tag,leader.tag+' 凭'+ATTR_CN[attr]+'优势帮助队伍赢下这次交锋。',true,F.id,attr);
     }
+  }
+  feed(G,winner,F.kind==='team'?'团战过程':'遭遇战过程',
+    (ace?'团灭！':'交战结束 · ')+G.team.A.name+' '+F.killsA+' : '+F.killsB+' '+G.team.B.name,ace,F.id);
+  if(G.rec) G.evs.push([G.t,'FE',F.id,winner,F.killsA,F.killsB]);
+}
+
+function advanceFights(G){
+  const start=G.t;
+  for(let i=G.fights.length-1;i>=0;i--) if(G.fights[i].phase==='over') G.fights.splice(i,1);
+  if(!G.fights.length) return;
+  for(let sec=1;sec<=SIM5.DT;sec++){
+    G.t=start+sec;
+    let active=null, any=null;
+    for(const F of G.fights){
+      if(F.phase==='over') continue;
+      fightTick(G,F);
+      if(!any) any=F;
+      if(!active && F.phase!=='over') active=F;
+    }
+    const shown=active||any;
+    if(G.rec && shown && sec<SIM5.DT) recFrame5(G,shown.id);
   }
 }
 
-// 对英雄伤害统计（仅用于结算展示，不消耗随机数、不影响胜负）
-const DMG_ROLE = {TOP:1.32, JUG:0.86, MID:1.16, ADC:1.12, SUP:0.56};
-function accrueFightDamage(G, A, B, pa, pb, modeOf){
-  const tot = Math.max(1e-6, pa+pb);
-  const add = (L, own) => {
-    const share = own/tot;
-    for(const c of L){
-      if(!c.alive) continue;
-      let f = DMG_ROLE[c.role] || 1;
-      f *= 1 - 0.22*(c.combat?.frontline||0);
-      if(c.tags.has('protect')) f *= 0.85;
-      if(c.tags.has('poke')) f *= 1.08;
-      const pow = champPow(G, c, 0, modeOf(c));
-      c.dmg += (260 + 0.16*c.tg) * f * (0.7 + 0.6*share) * Math.sqrt(Math.max(0.2, pow/(champBasePower(c)||1)));
-    }
-  };
-  add(A, pa); add(B, pb);
-}
-
-function applyKill(G, killer, victim, assists){
+function applyKill(G, killer, victim, assists, fightId=null){
   const t = G.t;
-  victim.alive = false; victim.hp = 0; victim.d++; victim.deathStreak++;
+  victim.alive = false; victim.hp = 0; victim.d++;
   victim.pw = 0;
   const rt = BRW[victim.lvl-1] * (1 + Math.max(0, t/60-15)*0.018);
-  victim.rt = Math.round(rt); victim.recall = 0;
+  victim.rt = Math.round(rt); victim.respawnAt=t+victim.rt; victim.recall = 0;
   victim.task = TK({k: victim.role==='JUG'?'jungle':'lane', lane: LANE_OF[victim.role]});
-  killer.k++; killer.streak++; killer.deathStreak=0;
+  killer.k++; killer.streak++;
   assists.forEach(a=>a.a++);
-  const shut = victim.streak >= 3 && G.bountySide!==victim.side ? Math.min(700, 200*(victim.streak-2)) : 0;
+  const goldEdge=(victim.side==='A'?1:-1)*G.goldEdge;
+  const earned=Math.max(0,victim.tg-victim.lastDeathGold-(victim.lastDeathGold===500?1200:750));
+  const relief=t>=840 && goldEdge<0?clamp(1+goldEdge/9000,0.20,1):1;
+  const bonus=Math.round((victim.bounty+earned*0.07+Math.max(0,goldEdge)*(t<1200?0.020:0.090))*relief);
+  const shut=bonus>=90?Math.min(1150,bonus):0;
   victim.streak = 0;
-  const gold = 300 + (G.firstBlood ? 0 : 100);
+  victim.lastDeathGold=victim.tg;
+  victim.bounty=0;
+  const gold = G.firstBlood ? Math.max(100,300-victim.deathStreak*35) : 400;
+  victim.deathStreak++;
+  killer.deathStreak=0;
+  killer.bounty+=70;
   killer.gold += gold+shut; killer.tg += gold+shut;
   if(assists.length){ const share = gold*0.5/assists.length; assists.forEach(a=>{ a.gold += share; a.tg += share; }); }
   const xp = 140 + victim.lvl*28; killer.xp += xp*0.6; assists.forEach(a=>a.xp += xp*0.4/assists.length);
   G.team[killer.side].kills++;
-  if(G.rec) G.evs.push([t,'K',killer.i,victim.i,assists.map(a=>a.i),victim.rt]);
+  if(G.rec) G.evs.push([t,'K',killer.i,victim.i,assists.map(a=>a.i),victim.rt,fightId]);
   // 战报
   const lk = G.lastKill[killer.i];
   let multi = 1;
@@ -1463,15 +1790,15 @@ function applyKill(G, killer, victim, assists){
   const MULTI = {2:'双杀',3:'三杀',4:'四杀',5:'五杀'};
   if(!G.firstBlood){
     G.firstBlood = killer.side;
-    feed(G, killer.side, '一血', `🩸 ${cname(killer)}${assists.length?` 配合 ${assists.map(cname).join('、')}`:''} 击杀 ${cname(victim)}，${G.team[killer.side].name} 拿下一血！`, true);
+    feed(G, killer.side, '一血', `🩸 ${cname(killer)}${assists.length?` 配合 ${assists.map(cname).join('、')}`:''} 击杀 ${cname(victim)}，${G.team[killer.side].name} 拿下一血！`, true,fightId);
   } else if(multi >= 3){
-    feed(G, killer.side, MULTI[multi], `🔥 ${cname(killer)} 拿下${MULTI[multi]}！${multi===5?'五杀！！全场沸腾！':'收割全场！'}`, true);
+    feed(G, killer.side, MULTI[multi], `🔥 ${cname(killer)} 拿下${MULTI[multi]}！${multi===5?'五杀！！全场沸腾！':'收割全场！'}`, true,fightId);
   } else if(multi === 2){
-    feed(G, killer.side, '双杀', `${cname(killer)} 连续击杀拿下双杀！`);
+    feed(G, killer.side, '双杀', `${cname(killer)} 连续击杀拿下双杀！`,false,fightId);
   } else if(!assists.length){
-    feed(G, killer.side, '单杀', `💥 ${cname(killer)} 单杀 ${cname(victim)}！`, G.t < 1200);
+    feed(G, killer.side, '单杀', `💥 ${cname(killer)} 单杀 ${cname(victim)}！`, fightId===null && G.t < 1200, fightId);
   } else {
-    feed(G, killer.side, shut?'终结':'击杀', `${cname(killer)}${shut?` 终结了 ${cname(victim)} 的连杀，拿下 ${shut} 赏金`:` 击杀 ${cname(victim)}`}${assists.length?`，助攻：${assists.map(a=>a.tag).join('、')}`:''}。`, !!shut);
+    feed(G, killer.side, shut?'终结':'击杀', `${cname(killer)}${shut?` 终结了 ${cname(victim)}，拿下 ${shut} 赏金`:` 击杀 ${cname(victim)}`}${assists.length?`，助攻：${assists.map(a=>a.tag).join('、')}`:''}。`, fightId===null && !!shut,fightId);
   }
 }
 
@@ -1482,43 +1809,76 @@ function claimObjectiveBounty(G, side, amount, target){
   for(const c of G.rosters[side]){ c.gold+=share; c.tg+=share; }
   feed(G,side,'目标赏金',`${G.team[side].name} 拿下${target}，全队获得额外 ${amount} 金币。`,true);
 }
-function tickObjective(G,key,pt,need){
+
+function trySteal5(G,F,loser){
+  const key=F.resource;
+  if(key!=='baron' && key!=='drag' && key!=='elder') return;
   const ob=G.obj[key];
-  if(!ob.up) return;
-  let maskA=0, maskB=0, nearA=false, nearB=false;
-  for(const c of G.champs){
-    if(!c.alive || c.recall!==0) continue;
-    const dx=c.x-pt[0], dy=c.y-pt[1], distance=dx*dx+dy*dy;
-    if(distance>=22500) continue;
-    if(c.side==='A'){
-      nearA=true;
-      if(distance<5625) maskA|=1<<c.i;
-    } else {
-      nearB=true;
-      if(distance<5625) maskB|=1<<c.i;
-    }
-    if(nearA && nearB) return;
-  }
-  const side=maskA ? 'A' : maskB ? 'B' : null;
-  if(!side) return;
-  if(ob.by && ob.by!==side) ob.prog=0;
-  ob.by=side;
-  let rate=0;
-  const mask=maskA|maskB;
-  for(const c of G.rosters[side]) if(mask & (1<<c.i))
-    rate+=Math.exp(SIM5.LV*c.lvl+c.invest/SIM5.IT)*(1+c.combat.sustained*.10)*(c.role==='JUG'?1.12:1);
-  ob.prog+=rate/need*SIM5.DT;
-  if(ob.prog>=1) takeObj(G,key,side,false);
+  if(!ob.up || ob.by!==other(loser) || ob.prog<0.35) return;
+  const [x,y]=key==='baron'?MAP5.baron:MAP5.dragon;
+  const attempt=G.rosters[loser][1], guard=G.rosters[ob.by][1], t=G.t;
+  const inRange=c=>c.alive && !c.recall && c.smiteCd<=t && Math.abs(c.x-x)+Math.abs(c.y-y)<134;
+  if(!inRange(attempt)) return;
+  const contested=inRange(guard);
+  const timing=(ob.prog-0.72)*0.8;
+  const base=clamp((contested?0.16:0.34)+(reaction5(attempt)-(contested?reaction5(guard):80))*0.012+timing,0.06,0.67);
+  const macro=G.team[loser].macro-G.team[ob.by].macro;
+  const extra=(sigmoid(macro/4)-0.5)*0.22;
+  const chance=clamp(base+extra,0.06,0.72);
+  attempt.smiteCd=t+90;
+  if(contested) guard.smiteCd=t+90;
+  const roll=G.random();
+  if(roll>=chance) return;
+  fightAction(G,F,attempt,'steal',null);
+  takeObj(G,key,loser,true,attempt,macro>=6 && roll>=base);
 }
+
 function objectives(G){
-  const t=G.t;
-  tickObjective(G,'drag',MAP5.dragon,22+t/60*1.8);
-  tickObjective(G,'elder',MAP5.dragon,40);
-  tickObjective(G,'grubs',MAP5.baron,16);
-  tickObjective(G,'herald',MAP5.baron,26);
-  tickObjective(G,'baron',MAP5.baron,34+Math.max(0,(t-1200)/60)*1.2);
+  const t = G.t, o = G.obj;
+  const check = (key, pt, need) => {
+    const ob = o[key]; if(!ob.up) return;
+    const groups={A:[],B:[]}, near={A:false,B:false};
+    for(const c of G.champs){
+      if(!c.alive || c.recall!==0) continue;
+      const dx=c.x-pt[0],dy=c.y-pt[1],distance=dx*dx+dy*dy;
+      if(distance<(ob.fightUntil>t && ob.controlled && ob.controlled!==c.side?8100:22500)) near[c.side]=true;
+      if(distance<5625 && c.fight==null) groups[c.side].push(c);
+    }
+    let side = null, grp = null;
+    if(groups.A.length && !near.B){ side='A'; grp=groups.A; }
+    else if(groups.B.length && !near.A){ side='B'; grp=groups.B; }
+    if(!side){ return; }
+    if(ob.by && ob.by!==side) ob.prog = 0;
+    ob.by = side;
+    const rate = grp.reduce((s,c)=>s + Math.exp(SIM5.LV*c.lvl + c.invest/SIM5.IT)*(1+c.combat.sustained*0.10)*(c.role==='JUG'?1.12:1), 0) / need;
+    ob.prog += rate*SIM5.DT;
+    if(ob.prog >= 1){
+      const finisher=grp.find(c=>c.role==='JUG' && c.smiteCd<=t) || grp.reduce((a,b)=>a.pw>=b.pw?a:b);
+      const guard=grp.find(c=>c.role==='JUG' && c.smiteCd<=t);
+      if(key==='drag'||key==='baron'||key==='elder'){
+        const opp=other(side), thief=G.rosters[opp][1];
+        if(thief.alive && !thief.recall && thief.smiteCd<=t && Math.abs(thief.x-pt[0])+Math.abs(thief.y-pt[1])<260){
+          const macro=G.team[opp].macro-G.team[side].macro;
+          const base=guard?0.18:0.36;
+          const extra=(sigmoid(macro/4)-0.5)*0.22;
+          const chance=clamp(base+extra+(reaction5(thief)-(guard?reaction5(guard):80))*0.01,0.06,0.60);
+          thief.smiteCd=t+90;
+          if(guard) guard.smiteCd=t+90;
+          const roll=G.random();
+          if(roll<chance){ takeObj(G,key,opp,true,thief,macro>=6&&roll>=base); return; }
+        }
+      }
+      if(finisher.role==='JUG' && finisher.smiteCd<=t) finisher.smiteCd=t+90;
+      takeObj(G,key,side,false,finisher);
+    }
+  };
+  check('drag', MAP5.dragon, 27 + t/60*1.9);
+  check('elder', MAP5.dragon, 40);
+  check('grubs', MAP5.baron, 16);
+  check('herald', MAP5.baron, 26);
+  check('baron', MAP5.baron, 34 + Math.max(0,(t-1200)/60)*1.2);
 }
-function takeObj(G, key, side, steal, macroSteal=false){
+function takeObj(G,key,side,steal,finisher,macroSteal=false){
   const t = G.t, o = G.obj[key], tm = G.team[side];
   const opposing=G.team[other(side)];
   const visionEdge=visionEdgeFor(G,side,key);
@@ -1526,9 +1886,10 @@ function takeObj(G, key, side, steal, macroSteal=false){
   o.up = false; o.prog = 0; o.by = null;
   const nm = tm.name;
   const target={drag:'小龙',elder:'远古龙',baron:'大龙',herald:'峡谷先锋',grubs:'虚空巢虫'}[key];
-  if(macroSteal) feed(G,side,'运营失误',opposing.name+' 开打'+target+'时失去控制，'+nm+'抢下资源。',true,'macro');
-  else if(!steal && visionEdge) feed(G,side,'提前布控',nm+'提前布控视野，拿下'+target+'。',true,'macro');
-  const jg = G.champs.find(c=>c.side===side && c.role==='JUG');
+  if(macroSteal) feed(G,side,'运营失误',opposing.name+' 开打'+target+'时失去控制，'+nm+'抢下资源。',true,null,'macro');
+  else if(!steal && visionEdge) feed(G,side,'提前布控',nm+'提前布控视野，拿下'+target+'。',true,null,'macro');
+  const jg=finisher||G.rosters[side][1];
+  if(finisher) creditMonsterCs(finisher,OBJECTIVE_CS[key]);
   if(key==='drag'){
     const dk = DRAKES.find(x=>x[0]===o.type) || DRAKES[0];
     tm.drakes.push(o.type);
@@ -1553,14 +1914,15 @@ function takeObj(G, key, side, steal, macroSteal=false){
     feed(G, side, steal?'抢大龙':'大龙', steal ? `😱 ${jg?cname(jg):nm} 惩戒抢下大龙！局势瞬间逆转！` : `👾 ${nm} 拿下纳什男爵，带着大龙 Buff 准备推进！`, true);
   } else if(key==='grubs'){
     tm.grubs += 3; o.up = false;
-    if(o.wave===0 && t < 600){ o.wave = 1; o.next = t + 240; } else o.next = null;
+    o.next=null;
     G.champs.filter(c=>c.side===side && c.alive).forEach(c=>{ c.gold += 25; c.tg += 25; });
     feed(G, side, '巢虫', `${nm} 拿下 3 只虚空巢虫，推塔能力提升。`);
   } else if(key==='herald'){
     tm.heraldT = t + 240; o.next = null;
     feed(G, side, '峡谷先锋', `${nm} 拿下峡谷先锋，准备撞塔。`);
   }
-  if(key!=='grubs') claimObjectiveBounty(G,side,500,{drag:'小龙',elder:'远古龙',baron:'男爵',herald:'峡谷先锋'}[key]);
+  if(key!=='grubs') claimObjectiveBounty(G,side,
+    {drag:740, elder:880, baron:980, herald:500}[key],{drag:'小龙',elder:'远古龙',baron:'男爵',herald:'峡谷先锋'}[key]);
   if(G.rec) G.evs.push([t,'O',key,side,key==='drag'?(tm.drakes[tm.drakes.length-1]||''):'', steal?1:0]);
   // 资源到手后回到常规决策
   G.champs.filter(c=>c.side===side && c.task.k==='obj' && c.task.o===key).forEach(c=>{ c.task = TK({k: c.role==='JUG'?'jungle':'lane', lane: LANE_OF[c.role]}); });
@@ -1596,9 +1958,8 @@ function towerDamageable(G, tw){ if(G.towerDirty || !G.first) refreshTowers(G); 
 function lanesAndTowers(G){
   const t = G.t, DT = SIM5.DT;
   if(G.towerDirty || !G.first) refreshTowers(G);
-  const norm=TOWER_NORM[t/DT], early=t<840;
-  const blueTeam=G.team[G.d.blue], redTeam=G.team[other(G.d.blue)];
-  const champs=G.champs;
+  const norm = TOWER_NORM[t/DT];
+  const champs = G.champs;
   const alive=G.aliveN||(G.aliveN={blue:0,red:0});
   alive.blue=alive.red=0;
   for(const c of champs) if(c.alive) alive[c.blue?'blue':'red']++;
@@ -1611,12 +1972,13 @@ function lanesAndTowers(G){
       const c = champs[i];
       if(!c.pw) continue;
       if(Math.abs(c.x-fx) > 130 || Math.abs(c.y-fy) > 130) continue;
-      const power=early ? c.pw*c.laneMul : c.pw;
+      const power=t<1380 ? c.pw*Math.exp((skLane(c)-c.sk)/SIM5.SK) : c.pw;
       if(c.blue) pB += power; else pR += power;
     }
     const supB = G.supLane.red[lane] ? 1.6 : 0, supR = G.supLane.blue[lane] ? 1.6 : 0;
     const fb = pB/norm + 0.6 + supB, fr = pR/norm + 0.6 + supR;
-    let v = 0.008 * DT * (fb - fr) / (fb + fr);
+    let v = (0.008+clamp((t-900)/82000,0,0.013)) * DT * (fb - fr) / (fb + fr);
+    if(t>=1140 && ((pB>0&&pR===0)||(pR>0&&pB===0))) v *= 1.68;
     if(pB===0 && pR===0 && !supB && !supR) v += (0.0012*(G.aliveN.blue - G.aliveN.red)/5 + (0.5 - G.front[lane]) * 0.0004 + randn(G.random)*0.002) * DT;
     const rT = G.first.red[lane], bT = G.first.blue[lane];
     const maxS = rT ? rT.s - 0.012 : 0.93, minS = bT ? bT.s + 0.012 : 0.07;
@@ -1624,22 +1986,31 @@ function lanesAndTowers(G){
     nf = nf < minS ? minS : nf > maxS ? maxS : nf;
     G.front[lane] = nf;
     for(let k=0;k<2;k++){
-      const tw=k===0 ? rT : bT, pw=k===0 ? pB : pR;
+      const tw = k===0 ? rT : bT, pw = k===0 ? pB : pR, atkColor = k===0 ? 'blue' : 'red';
       if(!tw || !tw.dmgable) continue;
-      if(k===0 ? nf<tw.s-.02 : nf>tw.s+.02) continue;
-      const tm=k===0 ? blueTeam : redTeam, atkSide=tm.side;
+      if(atkColor==='blue' ? nf < tw.s - 0.02 : nf > tw.s + 0.02) continue;
+      const atkSide = G.team.A.color===atkColor ? 'A' : 'B';
+      const tm = G.team[atkSide];
       let dmg = (0.0006 + Math.min(1, t/1800)*0.0022 + (pw/norm) * SIM5.TD * (1 + tm.grubs*0.04)) * DT;
-      if(tm.baronT > t) dmg *= 2.2;
-      if(tm.heraldT > t && tw.tier<=2 && pw>0 && G.random()<0.05*DT){ dmg += 0.3; tm.heraldT = 0; feed(G, atkSide, '先锋撞塔', `${tm.name} 放出峡谷先锋撞向${laneCN(lane)}防御塔！`); }
-      if(tw.tier===1 && t < 300) dmg *= 0.3;
-      if(t > 3000) dmg *= 2.5;
+      if(tm.baronT > t) dmg *= 2.35;
+      if(tm.heraldT > t && tw.tier<=2 && pw>0 && G.random()<0.10*DT){ dmg += 0.60; tm.heraldT = 0; feed(G, atkSide, '先锋撞塔', `${tm.name} 放出峡谷先锋撞向${laneCN(lane)}防御塔！`); }
+      const defPw=k===0?pR:pB;
+      if(t<900){ const dom=defPw<=0?1:clamp((pw/defPw-1.36)/0.34,0,1); dmg *= tw.tier===1?clamp((t-240)/950,0.02,0.016+dom*1.06):0.09; }
+      else if(t<1200) dmg *= tw.tier===1?1.90:0.46;
+      if(t>=1140 && tw.tier>=2 && defPw===0) dmg *= 2.25;
+      if(tw.tier>=2 && pB>0 && pR>0) dmg *= 0.64;
+      if(t>1440) dmg *= 1+Math.min(2.0,(t-1440)/560);
       tw.hp -= dmg;
       if(tw.tier===1 && t < 840 && tw.plates > 0 && tw.hp <= tw.plates*0.2 - 0.2 + 0.0001){
         tw.plates--;
         const atk = champs.filter(c=>c.side===atkSide && c.alive && Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y)<200);
-        atk.forEach(c=>{ const g = 150/Math.max(1,atk.length); c.gold += g; c.tg += g; });
+        atk.forEach(c=>{ const g = 132/Math.max(1,atk.length); c.gold += g; c.tg += g; });
       }
-      if(pw>0){ const hit = (tw.tier===1&&t<840?0.006:0.0035)*DT; for(const c of champs){ if(c.side===atkSide && c.alive && Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y)<140) c.hp = Math.max(0.05, c.hp - hit); } }
+      if(pB>0 && pR>0){
+        const hit=0.0018*DT;
+        for(const c of champs) if(c.side===atkSide && c.alive && c.fight==null && Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y)<140)
+          c.hp=Math.max(0.05,c.hp-hit);
+      }
       if(tw.hp <= 0) destroyTower(G, tw, atkSide);
     }
   }
@@ -1651,8 +2022,9 @@ function lanesAndTowers(G){
     for(const c of champs){ if(c.side===atkSide && c.pw && Math.abs(c.x-tw.x)+Math.abs(c.y-tw.y)<160) p += c.pw; }
     if(!p) continue;
     let dmg = p/norm * 0.006 * DT;
-    if(G.team[atkSide].baronT > t) dmg *= 1.8;
-    if(t > 3000) dmg *= 2;
+    if(G.team[atkSide].baronT > t) dmg *= 2.0;
+    if(alive[tw.side]<=2 && t>=1140) dmg *= 2.25;
+    if(t>1440) dmg *= 1+Math.min(2.1,(t-1440)/500);
     tw.hp -= dmg;
     if(tw.hp <= 0) destroyTower(G, tw, atkSide);
     if(G.over) return;
@@ -1666,22 +2038,33 @@ function destroyTower(G, tw, side){
   if(G.rec) G.evs.push([t,'T',tw.id,side]);
   if(tw.tier===6){ endGame5(G, side); return; }
   if(tw.tier===4){ tw.resp = t + 300; feed(G, side, '破水晶', `💎 ${tm.name} 攻破${laneCN(tw.lane)}召唤水晶，超级兵即将出动！`, true); return; }
-  if(tw.tier<=3) claimObjectiveBounty(G,side,tw.tier===1?250:400,TIER_CN[tw.tier]);
+  if(tw.tier<=3) claimObjectiveBounty(G,side,tw.tier===1?360:620,TIER_CN[tw.tier]);
   tm.towers++;
   const near = G.champs.filter(c=>c.side===side && c.alive && hyp(c.x-tw.x,c.y-tw.y)<220);
   G.champs.filter(c=>c.side===side).forEach(c=>{ const g = 50 + (near.includes(c) ? 200/Math.max(1,near.length) : 0); c.gold += g; c.tg += g; });
-  if(!G.firstTower){ G.firstTower = side; feed(G, side, '一塔', `🏰 ${tm.name} 推掉${laneCN(tw.lane)}一塔，拿下首座防御塔！`, true); }
+  if(!G.firstTower){ G.firstTower = side; if(t>=900) G.rosters[side].forEach(c=>{ c.gold+=62; c.tg+=62; }); feed(G, side, '一塔', `🏰 ${tm.name} 推掉${laneCN(tw.lane)}一塔，拿下首座防御塔！`, true); }
   else if(tw.tier===5) feed(G, side, '门牙塔', `${tm.name} 推掉门牙塔，主水晶岌岌可危！`, true);
   else feed(G, side, '推塔', `${tm.name} 推掉${laneCN(tw.lane)}${TIER_CN[tw.tier]}。`, tw.tier===3);
 }
 function endGame5(G, side){
   if(G.over) return;
   G.over = true; G.winner = side;
+  for(const F of G.fights) if(F.phase!=='over'){
+    const a=remainingFightPower(G,F,F.A),b=remainingFightPower(G,F,F.B);
+    finishFight(G,F,a===b?side:a>b?'A':'B');
+  }
   feed(G, side, '推平水晶', `🏆 ${G.team[side].name} 攻破主水晶，赢下本局比赛！`, true);
 }
 
 // ---------------- 录像 ----------------
-function recFrame5(G){
+function recFrame5(G,fight=null){
+  // Keep the existing 3s track indexed by t/3; store only the two intervening samples.
+  if(fight!==null){
+    let hp='';
+    for(const c of G.champs) hp+=enc1(c.alive?Math.max(1,c.hp*63):0);
+    G.fightFrames.push(enc2(G.t)+enc2(fight)+hp);
+    return;
+  }
   let s = '';
   for(const c of G.champs){ s += enc1(c.x/1000*63) + enc1(c.y/1000*63) + enc1(c.alive ? Math.max(1, c.hp*63) : 0); }
   G.frames.push(s);
@@ -1697,7 +2080,7 @@ function game5Result(G){
   if(G.result) return G.result;
   const d = G.d, ev = G.ev;
   const winA = G.winner==='A';
-  const lane14=G.lane14 || snapshotLane14(G);
+  const lane14=G.lane14||snapshotLane14(G);
   const rows = side => G.rosters[side].map(c=>({
     pid:c.pid, tag:c.tag, r:c.role, c:c.c, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), dmg:Math.round(c.dmg||0), lvl:c.lvl, items:c.items.slice(), ...lane14.rows[c.i]
   }));
@@ -1716,6 +2099,7 @@ function game5Result(G){
     turA: G.team.A.towers, turB: G.team.B.towers,
     dragA: G.team.A.drakes.length, dragB: G.team.B.drakes.length, baronA: G.team.A.barons, baronB: G.team.B.barons,
     goldDiff: Math.round((gA-gB)/100)/10,
+    cs10:G.cs10, gold15:G.gold15, comeback:G.gold15!==null && (winA?G.gold15<=-2000:G.gold15>=2000),
     mvp: mvpRow ? mvpRow.pid : null, mvpTag: mvpRow ? mvpRow.tag : '',
     pA: ev.pA, sa, sb, lane14:lane14.summary, events: G.key.slice(0, 40),
     bans: {A:d.bans.A.slice(), B:d.bans.B.slice()}, picks: {A:{...d.picks.A}, B:{...d.picks.B}},
@@ -1731,11 +2115,18 @@ function recordOf(G){
     v: SIM_VER, dur: G.t, blue: G.d.blue,
     champs: G.champs.map(c=>({side:c.side, role:c.role, tag:c.tag, c:c.c, pid:c.pid})),
     teams: {A:G.d.A, B:G.d.B},
-    f: G.frames, st: G.stats, ev: G.evs, feed: G.feed.map(x=>x.attr ? [x.sec,x.side||'',x.tag,x.text,x.hl?1:0,x.attr] : [x.sec,x.side||'',x.tag,x.text,x.hl?1:0]), gs: G.gs
+    f: G.frames, st: G.stats, ev: G.evs, fightFrames:G.fightFrames.join(''),
+    feed: G.feed.filter(x=>x.fight==null || x.hl || x.attr || x.tag!=='团战过程' && x.tag!=='遭遇战过程').map(x=>{
+      const line=[x.sec,x.side||'',x.tag,x.text,x.hl?1:0];
+      if(x.fight!=null || x.attr) line.push(x.attr||null);
+      if(x.fight!=null) line.push(x.fight);
+      return line;
+    }), gs: G.gs
   };
 }
 function playGame(d, opts){
   const G = createGame5(d, opts);
+  G.quiet = !G.rec;
   while(!G.over) step5(G);
   return game5Result(G);
 }

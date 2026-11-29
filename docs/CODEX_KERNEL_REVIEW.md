@@ -82,6 +82,19 @@
 - `aiChoose(d, {lookahead:true})` 为实时 BP 提供对手应对和己方联动预判，`AI_DRAFT_WAIT_MS` 是每手 AI 禁选的展示时长。快模调用 `aiChoose(d)` 走单步评分。BP 与实战共用能力和阵容权重。
 - 回放帧、统计和事件编码保持原格式。
 
+### 持续战斗与赛后快照
+
+- 5v5 主循环仍每 3 秒调用 step5。G.fights 包含进行中的战斗，可读取 id、x、y、kind、resource、start、phase、A、B。A 与 B 按英雄索引存储，phase 为 engage、brawl、chase 或 over。战斗按 1 秒子步推进，快模、观战与快进共用同一随机流。
+- rec.ev 保留 原有 F、K 等事件。新增 FS、FA 和 FE，格式如下。K 的最后一列追加 fightId，无关联时为 null。秒数可落在 3 秒帧之间。
+  ```js
+  [t, 'FS', fightId, x, y, kind, [champIndex, ...], resource]
+  [t, 'FA', fightId, actorIndex, action, targetIndexOrNull]
+  [t, 'FE', fightId, winnerSide, killsA, killsB]
+  ```
+- action 取 engage、engageMiss、cc、ult、flash、dodge、peel、escape 或 steal。动态 G.feed 可含 fight 和 attr（包含 14 分钟对线压制 `lane`、资源提前布控与无视野探河道/被抢龙归因 `macro`、以及交锋中的 `tf`/`react`/`ment`）。录像解说元组第六位仍为可选 attr，第七位为可选 fight，过程动作可从 FA 重建。
+- rec.f 保留原有每 3 秒位置和血量帧，rec.st 保留原有每 12 秒统计帧。可选 rec.fightFrames 补齐战斗中间秒，每块 14 字符，依次为 2 字符的战斗秒数、2 字符的 fightId，以及按全场 10 名英雄顺序各 1 字符的当前血量。解码沿用 dec2 / dec1，血量以 63 为满，0 为阵亡。多个战斗同时进行时，由 FS/FE 区间恢复全部进行中的战斗，同一中间秒仅写入一条按秒数严格递增的 10 人血量帧（fightId 指向该秒主活跃战斗），位置仍从相邻 rec.f 帧读取，缺省 fightFrames 的旧录像沿用原轨道。
+- game5Result 和保留的系列赛单局保留 lane14、cs14 与 gd14，并追加 cs10（A、B 各按 TOP / JUG / MID / ADC / SUP 排列）、gold15（A 减 B，单位金币）及 comeback。15 分钟落后至少 2,000 且最终赢下的一方触发 comeback，未打到快照时点时相应新字段为 null。
+
 ## 约束
 
 - 零外部运行时依赖，原生 JS；`python build_web.py` 仍要产出单文件 `dist/index.html`。

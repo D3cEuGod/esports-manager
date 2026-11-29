@@ -2,6 +2,19 @@
 // 依赖 sim.js（createGame5 / step5 / createSolo / soloStep …）与 ui.js（render、esc、teamTag、champName、champAvatar）
 const Watch = (()=>{
   const SPEEDS = [1,2,4,8];
+  const FIGHT_KIND = {team:'团战', skirm:'遭遇战', gank:'抓人', lane:'对拼'};
+  const FIGHT_RES = {drag:'小龙团', elder:'远古龙团', baron:'大龙团', herald:'先锋团', grubs:'巢虫团', scuttle:'河蟹争夺'};
+  const FIGHT_ACT = {engage:'开团', engageMiss:'开团落空', cc:'控制命中', ult:'大招', flash:'闪现撤离', dodge:'闪现躲掉', peel:'保护', escape:'撤退', steal:'惩戒抢夺'};
+  // 交战慢放：团战/遭遇战进行中时观战自动放慢到 1/4，可在观战控制栏关掉（本机记住）
+  const SLOW_KEY = 'rm_watch_slow';
+  const slowPref = () => { try{ return localStorage.getItem(SLOW_KEY)!=='0'; }catch(e){ return true; } };
+  const SLOW_RATE = 0.25;
+  function fightingNow(){
+    if(!W || W.kind!=='g5') return false;
+    if(!W.replay) return (W.g.fights||[]).some(F=>F.phase!=='over' && F.kind!=='lane');
+    const P0 = prepRec(W.rec), t = W.t||0;
+    return P0.fs.some(e=>e[5]!=='lane' && e[0]<=t && (P0.fe[e[2]]==null ? t<e[0]+15 : t<=P0.fe[e[2]]));
+  }
   const imgCache = {};
   function champImg(c){
     if(!c) return null;
@@ -172,17 +185,19 @@ const Watch = (()=>{
         lvl:c.lvl, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), cur:Math.round(Math.max(0,c.gold)), items:c.items, partial:c.partial>0?c.build.comp:null, recall:c.recall>0 };
     });
     return { t:G.t, champs, towers:G.towers.map(tw=>({x:tw.x,y:tw.y,side:tw.side,tier:tw.tier,alive:tw.alive,hp:tw.hp})),
-      front:G.front, obj:G.obj, team:G.team, feed:G.feed, gs:G.gs, fx:G.fx, over:G.over, winner:G.winner, blueSide:G.d.blue };
+      front:G.front, obj:G.obj, team:G.team, feed:G.feed, gs:G.gs, fx:G.fx, over:G.over, winner:G.winner, blueSide:G.d.blue,
+      fights:(G.fights||[]).filter(F=>F.phase!=='over').map(F=>({id:F.id, x:F.x, y:F.y, kind:F.kind, res:F.resource, start:F.start, a:F.A.length, b:F.B.length, log:F.log||[]})) };
   }
   // 回放：预先把事件按时间整理好，便于任意时刻定位
   function prepRec(rec){
     if(rec._prep) return rec._prep;
     const towers = buildTowers();
-    const P0 = { towers, kills:[], items:[], towerEv:[], resp:[], obj:[], fights:[] };
+    const P0 = { towers, kills:[], items:[], towerEv:[], resp:[], obj:[], fights:[], fs:[], fa:{}, fe:{} };
     for(const e of rec.ev){
       const [t,k] = e;
       if(k==='K') P0.kills.push(e); else if(k==='B' || k==='S') P0.items.push(e);   // 买卖保持录像原顺序
       else if(k==='T') P0.towerEv.push(e); else if(k==='R') P0.resp.push(e); else if(k==='O') P0.obj.push(e); else if(k==='F') P0.fights.push(e);
+      else if(k==='FS') P0.fs.push(e); else if(k==='FA') (P0.fa[e[2]]||(P0.fa[e[2]]=[])).push(e); else if(k==='FE') P0.fe[e[2]]=e[0];
     }
     rec._prep = P0; return P0;
   }
@@ -227,7 +242,10 @@ const Watch = (()=>{
     const soulDone = team.A.drakes.length>=4 || team.B.drakes.length>=4;
     const obj = { drag:{up: !soulDone && (ld ? t>=ld[0]+300 : t>=300), next: soulDone?null:(ld?ld[0]+300:300), type:null},
       baron:{up: lb ? t>=lb[0]+360 : t>=1200, next: lb?lb[0]+360:1200}, elder:{up: soulDone && (le ? t>=le[0]+360 : false), next:null}, grubs:{up:false}, herald:{up:false} };
-    return { t, champs, towers, front:null, obj, team, feed, gs, fx, over: t >= rec.dur, winner:null, blueSide:rec.blue };
+    const fights = P0.fs.filter(e=>e[0]<=t && (P0.fe[e[2]]==null ? t<e[0]+15 : t<=P0.fe[e[2]])).map(e=>{
+      const m=e[6]||[]; return {id:e[2], x:e[3], y:e[4], kind:e[5], res:e[7]||null, start:e[0], a:m.filter(i=>i<5).length, b:m.filter(i=>i>=5).length, log:(P0.fa[e[2]]||[]).filter(x=>x[0]<=t)};
+    });
+    return { t, champs, towers, front:null, obj, team, feed, gs, fx, fights, over: t >= rec.dur, winner:null, blueSide:rec.blue };
   }
 
   // ---------------- 绘制小地图 ----------------
@@ -290,6 +308,23 @@ const Watch = (()=>{
       ctx.beginPath(); ctx.arc(f.x, f.y, 20 + age*60, 0, Math.PI*2);
       ctx.strokeStyle = `rgba(255,${f.n>=3?80:200},60,${(1-age)*0.9})`; ctx.lineWidth = 6*(1-age)+1; ctx.stroke();
       if(f.n>0 && age < 0.6){ ctx.fillStyle = `rgba(255,220,120,${(0.6-age)})`; ctx.font = 'bold 26px sans-serif'; ctx.textAlign='center'; ctx.fillText('⚔', f.x, f.y+9); }
+    }
+    // 进行中的交战：圈出交战区域，标注人数与争夺资源
+    for(const f of V.fights||[]){
+      if(f.kind==='lane') continue;
+      const big = f.kind==='team' || !!f.res, r = big ? 128 : 92;
+      const pulse = 0.5 + 0.5*Math.sin(performance.now()/180);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,70,50,${0.07+0.05*pulse})`; ctx.fill();
+      ctx.setLineDash([14,10]); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,${big?90:180},70,${0.65+0.3*pulse})`; ctx.stroke();
+      ctx.setLineDash([]);
+      const label = `${FIGHT_RES[f.res]||FIGHT_KIND[f.kind]||'交战'} ${f.a}v${f.b}`;
+      ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+      const ly = f.y - r - 10, w = ctx.measureText(label).width + 20;
+      ctx.fillStyle = 'rgba(1,10,19,0.82)'; ctx.fillRect(f.x - w/2, ly - 24, w, 32);
+      ctx.fillStyle = '#ffd27a'; ctx.fillText(label, f.x, ly);
+      ctx.restore();
     }
     // 英雄头像
     const R = 24;
@@ -417,6 +452,19 @@ const Watch = (()=>{
       <table class="w5-tbl"><tr><th>选手</th><th>等级</th><th>K/D/A</th><th>补刀</th><th>装备</th><th>金币</th></tr>
       ${V.champs.filter(c=>c.side===L).map(row).join('')}<tr class="sep"><td colspan="6"></td></tr>${V.champs.filter(c=>c.side===R).map(row).join('')}</table>`;
   }
+  // 交战日志：当前最大的一场交战，逐条列出开团、控制、大招、闪现等关键动作
+  function fightHtml(V){
+    const list = (V.fights||[]).filter(f=>f.kind!=='lane');
+    if(!list.length) return '';
+    const f = list.slice().sort((a,b)=>(b.a+b.b)-(a.a+a.b))[0];
+    const name = i => { const c = V.champs[i]; return c ? esc(c.tag) : ''; };
+    const lines = f.log.slice(-5).map(e=>{
+      const actor = V.champs[e[3]], target = e[5]!=null ? V.champs[e[5]] : null;
+      const cls = actor ? (actor.side===V.blueSide?'b':'r') : '';
+      return `<li class="${cls}"><span class="t">+${Math.max(0,Math.round(e[0]-f.start))}s</span><b>${name(e[3])}</b> ${esc(FIGHT_ACT[e[4]]||e[4])}${target?` <i>→ ${name(e[5])}</i>`:''}</li>`;
+    }).join('');
+    return `<div class="w5-fight-hd">${W&&W.slowNow?'<span class="slow">慢放</span>':''}${esc(FIGHT_RES[f.res]||FIGHT_KIND[f.kind]||'交战')} · ${f.a} 对 ${f.b}</div>${lines?`<ul>${lines}</ul>`:''}`;
+  }
   function feedHtml(V){
     const list = V.feed.slice(-40).reverse();
     return list.map((f,i)=>`<div class="w5-fl ${f.hl?'hl':''} ${f.side?(f.side===V.blueSide?'b':'r'):''} ${i===0?'new':''}"><span class="t">${esc(f.t)}</span><span class="tg">${esc(f.tag)}</span><span class="tx">${f.attr?`<span class="at-tag sp-${esc(f.attr)}">${esc(typeof attrCn==='function'?attrCn(f.attr):f.attr)}</span>`:''}${esc(f.text)}</span></div>`).join('') || '<div class="w5-fl"><span class="tx">比赛即将开始，双方选手正在进入召唤师峡谷……</span></div>';
@@ -430,6 +478,7 @@ const Watch = (()=>{
     return `<div class="w-ctrl">
       ${SPEEDS.map(v=>`<button class="spd-btn ${sp===v&&!(w&&w.paused)?'on':''}" data-a="wSpeed" data-v="${v}">${v}x</button>`).join('')}
       <button class="spd-btn ${w&&w.paused?'on':''}" data-a="wPause">${icoFn(w&&w.paused?'play':'pause')} ${w&&w.paused?'继续':'暂停'}</button>
+      ${kind==='g5' || (w && w.kind==='g5') ? `<button class="spd-btn ${w&&w.slow?'on':''}" data-a="wSlow" title="团战、遭遇战开打时自动放慢到 1/4 速度">交战慢放</button>` : ''}
       <button class="spd-btn ${tabOn?'on':''}" data-a="wTab" title="鼠标点一下常驻开关；键盘按住 Tab 实时查看">${icoFn('tab')} 装备 Tab</button>
       ${w && w.replay ? `<input type="range" class="w-seek" id="w-seek" min="0" max="${Math.round(w.dur)}" value="${Math.round(w.t||0)}">
         <button class="spd-btn skip" data-a="wExit">退出回放</button>`
@@ -442,7 +491,7 @@ const Watch = (()=>{
       <div class="w5-score" id="w5-score"></div>
       <div class="w5-mtabs"><button data-a="wPane" data-v="feed" class="${W&&W.pane==='feed'?'on':''}">战报</button><button data-a="wPane" data-v="data" class="${W&&W.pane==='data'?'on':''}">数据</button></div>
       <div class="w5-main">
-        <div class="w5-mapcell"><div class="w5-mapbox"><canvas id="w5-map"></canvas><canvas id="w5-gold" class="w5-goldcv"></canvas>
+        <div class="w5-mapcell"><div class="w5-mapbox"><canvas id="w5-map"></canvas><canvas id="w5-gold" class="w5-goldcv"></canvas><div class="w5-fight" id="w5-fight"></div>
           <div class="w5-banner" id="w5-banner" style="display:none"></div></div></div>
         <div class="w5-side">
           <div class="w5-players" id="w5-players"></div>
@@ -563,7 +612,8 @@ const Watch = (()=>{
     if(!W) return;
     const dt = lastTs ? Math.min(0.1, (ts - lastTs)/1000) : 0; lastTs = ts;
     if(!W.paused && !W.done){
-      const rate = (W.kind==='g5' ? SIM_RATE5 : SIM_RATE1) * W.speed;
+      W.slowNow = W.slow && fightingNow();
+      const rate = (W.kind==='g5' ? SIM_RATE5 : SIM_RATE1) * W.speed * (W.slowNow ? SLOW_RATE : 1);
       if(W.replay){
         W.t = Math.min(W.dur, (W.t||0) + dt*rate);
         if(W.t >= W.dur) finish();
@@ -588,6 +638,7 @@ const Watch = (()=>{
       if(forceDom || now - _domT > 220){
         _domT = now;
         const gcv = document.getElementById('w5-gold'); if(gcv) drawGold(gcv, V);
+        setHtml('w5-fight', fightHtml(V));
         setHtml('w5-score', scoreHtml(V)); setHtml('w5-players', playersHtml(V)); setHtml('w5-feed', feedHtml(V));
         if(W.tab) setHtml('w5-tab', tabHtml(V));
         const sk = document.getElementById('w-seek'); if(sk && W.replay && !W.seeking) sk.value = Math.round(W.t);
@@ -623,7 +674,7 @@ const Watch = (()=>{
   }
   function start(opts){
     stop();
-    W = Object.assign({ speed:1, paused:false, acc:0, t:0, tab:false, tabPin:false, tabHold:false, pane:'feed', done:false }, opts);
+    W = Object.assign({ speed:1, slow:slowPref(), paused:false, acc:0, t:0, tab:false, tabPin:false, tabHold:false, pane:'feed', done:false }, opts);
     lastTs = 0;
     if(!raf) raf = requestAnimationFrame(frame);
   }
@@ -644,7 +695,7 @@ const Watch = (()=>{
   function afterRender(){
     if(!W) return;
     _domT = 0;
-    ['w5-score','w5-players','w5-feed','w5-tab','w1-cards','w1-feed','w1-tab'].forEach(id=>{ const el=document.getElementById(id); if(el) el._h=null; });
+    ['w5-score','w5-players','w5-feed','w5-tab','w5-fight','w1-cards','w1-feed','w1-tab'].forEach(id=>{ const el=document.getElementById(id); if(el) el._h=null; });
     paint(true);
     if(!raf) raf = requestAnimationFrame(frame);
   }
@@ -658,6 +709,7 @@ const Watch = (()=>{
     if(!W) return false;
     if(act==='speed'){ W.speed = +v || 1; W.paused = false; }
     else if(act==='pause'){ W.paused = !W.paused; }
+    else if(act==='slow'){ W.slow = !W.slow; try{ localStorage.setItem(SLOW_KEY, W.slow?'1':'0'); }catch(e){} }
     else if(act==='tab'){ W.tabPin = !W.tabPin; W.tabHold = false; syncTabState(); }
     else if(act==='pane'){ W.pane = v; }
     else if(act==='skip'){ skip(); return true; }

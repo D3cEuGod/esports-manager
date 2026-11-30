@@ -1061,9 +1061,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "Impact": {
-   "lon": 12,
+   "lon": 3,
    "conf": "user",
-   "why": "用户指定：调低；1995 后出生，不算早期选手"
+   "why": "用户指定：生涯太长，削减"
   },
   "HamBak": {
    "lon": 10,
@@ -1766,9 +1766,9 @@
    "why": "b.1993, SKT starter 2013-2016, faded by ~24；早期选手整体 −3；早期选手再 −2"
   },
   "Piglet": {
-   "lon": 12,
-   "conf": "low",
-   "why": "b.1995, LCK/LCS starter until mid-20s；1995 后出生，不算早期选手"
+   "lon": 5,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "PoohManDu": {
    "lon": 4,
@@ -1776,9 +1776,9 @@
    "why": "b.1991, peak 2014 Samsung, declined by ~25；早期选手整体 −3；早期选手再 −2"
   },
   "MaRin": {
-   "lon": 9,
-   "conf": "mid",
-   "why": "b.1993, top-level into LPL until ~27；早期选手整体 −3；早期选手再 −2"
+   "lon": 1,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "H0R0": {
    "lon": 3,
@@ -1791,9 +1791,9 @@
    "why": "b.1993, LCK/LCS mid to ~25；早期选手整体 −3；早期选手再 −2"
   },
   "Bang": {
-   "lon": 12,
-   "conf": "mid",
-   "why": "b.1996，2019 后下滑，25 岁左右淡出；1995 后出生，不算早期选手"
+   "lon": 5,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "Wolf": {
    "lon": 13,
@@ -1961,14 +1961,14 @@
    "why": "b.1992, moderate career；早期选手整体 −3；早期选手再 −2"
   },
   "imp": {
-   "lon": 15,
-   "conf": "mid",
-   "why": "b.1996, elite ADC 2015-2022, to 26-27"
+   "lon": 3,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "Mata": {
-   "lon": 15,
-   "conf": "mid",
-   "why": "b.1994, top support into ~27"
+   "lon": 3,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "Acorn": {
    "lon": 2,
@@ -2066,9 +2066,9 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "Smeb": {
-   "lon": 16,
-   "conf": "high",
-   "why": "b.1995, elite top to ~27 (2022)"
+   "lon": 5,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "Lilac": {
    "lon": 5,
@@ -2886,9 +2886,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "PawN": {
-   "lon": 12,
-   "conf": "mid",
-   "why": "LPL/LCK starter to ~2023"
+   "lon": 1,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "Mystic": {
    "lon": 9,
@@ -3091,9 +3091,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "Huni": {
-   "lon": 15,
-   "conf": "mid",
-   "why": "b.1996, top leagues until 2024 (28)"
+   "lon": 3,
+   "conf": "user",
+   "why": "用户指定：生涯太长，削减"
   },
   "Reignover": {
    "lon": 14,

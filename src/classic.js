@@ -127,7 +127,7 @@ function newClassicGame(userShort, opts={}){
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
   if(opts.custom) setupCustomTeam(userKey, opts.custom);
   Object.values(S.teams).forEach(t=>{ if(!(opts.custom && t.key===userKey)) ensureRoster(t.key); autoLineup(t.key); trimRoster(t.key); });
-  initTeamBonds();
+  initTeamBonds(); seedMates();
   S.lplOrder = Object.values(S.teams).filter(t=>t.region==='LPL').map(t=>t.key);
   classicBuildSeason({rosterSetup:true});
   addNews(opts.custom

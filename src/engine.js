@@ -289,6 +289,12 @@ function migrateSave(s){
     initTeamBonds();
     S = prevS;
   }
+  if(!s.mates || typeof s.mates !== 'object'){
+    s.mates = {};
+    const prevS = S; S = s;
+    seedMates();
+    S = prevS;
+  }
   return s;
 }
 
@@ -395,6 +401,7 @@ function newGame(userTeam, opts={}){
   if(opts.custom) setupCustomTeam(userTeam, opts.custom);
   Object.values(S.teams).forEach(t=>{ autoLineup(t.key); trimRoster(t.key); });
   initTeamBonds();
+  seedMates();
   // LPL 2026 第一赛段分组（官方：按2025排名）
   S.lplOrder = ['BLG','AL','TES','IG','JDG','WBG','NIP','WE','EDG','TT','LGD','UP','LNG','OMG'].filter(k=>S.teams[k]);
   Object.values(S.teams).filter(t=>t.region==='LPL'&&!S.lplOrder.includes(t.key)).forEach(t=>S.lplOrder.push(t.key));
@@ -828,6 +835,133 @@ function evolveTeamBonds(isOffseason){
       if(nv < 4) delete S.bonds[pk]; else S.bonds[pk] = nv;
     }
   }
+}
+
+// ================= 羁绊词条（同队首发满一年才生效，词条属于选手本人，可随队员转会；拆散半年后过期） =================
+// S.mates[pairKey] = { y: 同队首发年数（每半个赛季 +0.5）, sep: 拆散时的赛历时刻（年份 + 赛程进度） | 缺省 }
+const MATE_MIN_YEARS = 1;
+const BOND_TAG_CAP = 1.5;
+const BOND_TAG_DEFS = {
+  bot:     { label:'下路双人组', desc:'AD 与辅助同队首发满 1 年：对线期 +0.3' },
+  midjg:   { label:'中野双子星', desc:'中单与打野同队首发满 1 年：前中期 +0.3' },
+  topjg:   { label:'上野联动',   desc:'上单与打野同队首发满 1 年：对线期 +0.3' },
+  jgsup:   { label:'野辅游走',   desc:'打野与辅助同队首发满 1 年：对线期 +0.3' },
+  vet2:    { label:'老搭档',     desc:'首发中有两人同队满 2 年：全程 +0.2' },
+  vet3:    { label:'多年战友',   desc:'首发中有两人同队满 3 年：全程 +0.3（替代老搭档）' },
+  four:    { label:'四人铁核',   desc:'四名首发互相同队满 1 年：全程 +0.4' },
+  five:    { label:'原班五人组', desc:'五名首发互相同队满 1 年：全程 +0.6' },
+  dynasty: { label:'王朝班底',   desc:'五人同队满 2 年且期间一起夺得世界赛冠军：全程 +0.5，国际赛淘汰赛再 +0.3' },
+};
+function mateClock(){
+  if(!S) return 0;
+  const n=(S.events||[]).length||1;
+  return (S.year||0) + Math.min(n-1, S.evIdx||0)/n;
+}
+function mateYears(a,b){
+  if(!S || !S.mates || !a || !b || a===b) return 0;
+  const m=S.mates[pairKey(a,b)];
+  return m ? (m.y||0) : 0;
+}
+function lineupPairsOf(t){
+  const ids=ROLES.map(r=>t.lineup && t.lineup[r]).filter(id=>id && P(id) && P(id).team===t.key);
+  const out=[];
+  for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++) out.push([ids[i],ids[j]]);
+  return out;
+}
+// 半个赛季结算：同队首发的搭档 +0.5 年
+function accrueMates(){
+  if(!S) return;
+  S.mates=S.mates||{};
+  Object.values(S.teams).forEach(t=>{
+    for(const [a,b] of lineupPairsOf(t)){
+      const k=pairKey(a,b), m=S.mates[k]||(S.mates[k]={y:0});
+      m.y=Math.round(((m.y||0)+0.5)*10)/10; delete m.sep;
+    }
+  });
+}
+// 检查拆散/重聚/过期：同队（含替补）即视为未拆散；拆散后过半年仍未重聚则词条过期
+function refreshMates(){
+  if(!S || !S.mates) return;
+  const now=mateClock();
+  for(const k of Object.keys(S.mates)){
+    const m=S.mates[k], [a,b]=k.split('|'), pa=P(a), pb=P(b);
+    const together=pa && pb && pa.team && pa.team===pb.team && !pa.retired && !pb.retired;
+    if(together){ delete m.sep; continue; }
+    if(m.sep==null){ m.sep=now; continue; }
+    if(now-m.sep>=0.5-1e-9) delete S.mates[k];
+  }
+}
+// 开局：已经长期磨合的同队首发（默契 ≥72，含现实核心班底）按满 1 年起算
+function seedMates(){
+  if(!S) return;
+  S.mates=S.mates||{};
+  Object.values(S.teams).forEach(t=>{
+    for(const [a,b] of lineupPairsOf(t)){
+      const k=pairKey(a,b);
+      if(!S.mates[k] && (S.bonds&&S.bonds[k]||0)>=72) S.mates[k]={y:MATE_MIN_YEARS};
+    }
+  });
+}
+// 拆散后的剩余期限说明（选手资料用）
+function mateExpiryText(m){
+  if(!m || m.sep==null) return '';
+  const end=m.sep+0.5, y=Math.floor(end+1e-9);
+  return `约 ${y} 赛季${end-y<0.5?'上半程':'下半程'}过期`;
+}
+function playerMateTags(pid){
+  if(!S || !S.mates) return [];
+  const out=[];
+  for(const [k,m] of Object.entries(S.mates)){
+    if((m.y||0)<MATE_MIN_YEARS) continue;
+    const [a,b]=k.split('|'); if(a!==pid && b!==pid) continue;
+    const other=P(a===pid?b:a); if(!other) continue;
+    out.push({pid:other.pid, tag:playerTag(other), years:m.y, split:m.sep!=null, expiry:mateExpiryText(m)});
+  }
+  return out.sort((x,y)=>y.years-x.years);
+}
+function wonWorldsTogether(pids, sinceYear){
+  return (S.honors||[]).some(h=>h && h.ev==='worlds' && (h.year||0)>=sinceYear && Array.isArray(h.champRoster)
+    && pids.every(id=>h.champRoster.includes(id)));
+}
+// 首发五人的羁绊词条与加成。lineup: {TOP,JUG,MID,ADC,SUP} → pid
+function lineupBondTags(lineup){
+  const res={ tags:[], early:0, mid:0, late:0, big:0 };
+  if(!S || !lineup) return res;
+  const ok=(a,b,min=MATE_MIN_YEARS)=>a && b && mateYears(a,b)>=min;
+  const add=(k, members, e, m, l, big=0)=>{
+    res.tags.push({ key:k, ...BOND_TAG_DEFS[k], members:members.map(id=>playerTag(P(id))) });
+    res.early+=e; res.mid+=m; res.late+=l; res.big+=big;
+  };
+  if(ok(lineup.ADC, lineup.SUP)) add('bot', [lineup.ADC, lineup.SUP], 0.3, 0, 0);
+  if(ok(lineup.MID, lineup.JUG)) add('midjg', [lineup.MID, lineup.JUG], 0.3, 0.3, 0);
+  if(ok(lineup.TOP, lineup.JUG)) add('topjg', [lineup.TOP, lineup.JUG], 0.3, 0, 0);
+  if(ok(lineup.JUG, lineup.SUP)) add('jgsup', [lineup.JUG, lineup.SUP], 0.3, 0, 0);
+  const ids=ROLES.map(r=>lineup[r]).filter(Boolean);
+  {
+    const pairs=[];
+    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const y=mateYears(ids[i],ids[j]); if(y>=2) pairs.push([ids[i],ids[j],y]); }
+    pairs.sort((a,b)=>b[2]-a[2]);
+    if(pairs.length){
+      const k=pairs[0][2]>=3?'vet3':'vet2', v=k==='vet3'?0.3:0.2;
+      const mem=[...new Set(pairs.filter(x=>x[2]>=(k==='vet3'?3:2)).slice(0,3).flatMap(x=>[x[0],x[1]]))];
+      add(k, mem, v, v, v);
+    }
+  }
+  const clique=(list,min)=>list.every((a,i)=>list.slice(i+1).every(b=>ok(a,b,min)));
+  if(ids.length===5 && clique(ids,MATE_MIN_YEARS)){
+    add('five', ids, 0.6, 0.6, 0.6);
+    if(clique(ids,2) && wonWorldsTogether(ids, (S.year||0)-2)) add('dynasty', ids, 0.5, 0.5, 0.5, 0.3);
+  } else if(ids.length>=4){
+    for(let skip=0; skip<ids.length; skip++){
+      const four=ids.filter((_,i)=>i!==skip);
+      if(four.length===4 && clique(four,MATE_MIN_YEARS)){ add('four', four, 0.4, 0.4, 0.4); break; }
+    }
+  }
+  for(const k of ['early','mid','late','big']) res[k]=Math.min(BOND_TAG_CAP, Math.round(res[k]*100)/100);
+  return res;
+}
+function teamBondTags(teamKey){
+  const t=T(teamKey); return lineupBondTags(t ? t.lineup : null);
 }
 
 // 隐藏特质：stab 稳定性（波动倍率，越低越稳）、big 大赛系数、ko 淘汰赛系数（能力点）、res 抗压（心态韧性倍率）、base 历来表现基线
@@ -2256,12 +2390,16 @@ function draftPower(d, side){
   ci.notes.unshift(...notes,...risks);
   const chem = teamChemistry(team);
   const chemB = chem.bonus; // 团队化学反应轻中度加成（满默契约 +2.0，生疏拼凑约 -1.8）
+  // 羁绊词条小加成（同队首发满一年；国际赛淘汰赛另有王朝班底加成），各阶段封顶 BOND_TAG_CAP
+  const bt = lineupBondTags(Object.fromEntries(ROLES.map(r=>[r, lu[r] && lu[r].pid])));
+  const btBig = d.ctx && d.ctx.intl && d.ctx.ko ? bt.big : 0;
+  const btE = Math.min(BOND_TAG_CAP, bt.early+btBig), btM = Math.min(BOND_TAG_CAP, bt.mid+btBig), btL = Math.min(BOND_TAG_CAP, bt.late+btBig);
   return {
-    power: s/5 + (ci.score + tacShare + tactics.score)*DRAFT_COMPOSITION_WEIGHT + chemB,
-    early: earlyP + (ci.early*1.1 + tacShare + tacEarly + tactics.early)*DRAFT_COMPOSITION_WEIGHT + chemB*0.85,
-    mid:   midP   + (ci.mid + ci.score*0.6 + tacShare + tactics.mid)*DRAFT_COMPOSITION_WEIGHT + chemB*1.05,
-    late:  lateP  + (ci.late*1.15 + ci.score*0.7 + tacShare*0.8 + tactics.late)*DRAFT_COMPOSITION_WEIGHT + chemB*1.1,
-    comp: ci, chem, det, tactics:{notes,risks}
+    power: s/5 + (ci.score + tacShare + tactics.score)*DRAFT_COMPOSITION_WEIGHT + chemB + (btE+btM+btL)/3,
+    early: earlyP + (ci.early*1.1 + tacShare + tacEarly + tactics.early)*DRAFT_COMPOSITION_WEIGHT + chemB*0.85 + btE,
+    mid:   midP   + (ci.mid + ci.score*0.6 + tacShare + tactics.mid)*DRAFT_COMPOSITION_WEIGHT + chemB*1.05 + btM,
+    late:  lateP  + (ci.late*1.15 + ci.score*0.7 + tacShare*0.8 + tactics.late)*DRAFT_COMPOSITION_WEIGHT + chemB*1.1 + btL,
+    comp: ci, chem, bondTags: bt.tags, det, tactics:{notes,risks}
   };
 }
 
@@ -3401,8 +3539,11 @@ function simCurrentRound(){
 }
 function advanceEvent(){
   const ev=curEvent(); if(!ev.done) return;
+  const midIdx=Math.floor(S.events.length/2), beforeMid=S.evIdx<midIdx;
   S.evIdx++;
   if(S.evIdx>=S.events.length){ S.evIdx=S.events.length-1; }
+  if(beforeMid && S.evIdx>=midIdx) accrueMates();
+  refreshMates();
   const nxt=curEvent();
   if(nxt && nxt.type==='off') EV.off.init(nxt);
 }
@@ -3648,6 +3789,7 @@ function aiSuperteamChase(lplRanked){
 function lastLplSplit(){ return [...S.events].reverse().find(e=>/^lpl_s[123]$/.test(e.type) && e.done) || S.events.find(e=>e.type==='lpl_s3'); }
 function finishOffseason(){
   const y=S.year;
+  accrueMates();
   const np = ensureNextPatch();
   Object.values(S.players).forEach(p=>{ if(!p.team || p.contract>y) return;
     if(p.team===S.user){ if(!p.renewed){ const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; addNews(`离队：${playerTag(p)} 合同到期离队，成为自由球员。`);} }
@@ -3687,6 +3829,7 @@ function finishOffseason(){
   S.history = S.history||[]; S.history.push({year:y, points:{...S.points}, lpl:S.events.filter(e=>/lpl_s/.test(e.type)).map(e=>e.res.champ), fst:championOf('fst'), msi:championOf('msi'), ewc:championOf('ewc'), worlds:championOf('worlds')});
   S.lplOrder=ranked;
   buildSeason();
+  refreshMates();
   if(userTrainLogs.length) addNews(`🎯 冬训成果：${userTrainLogs.join('；')}。`);
   addNews(`🎆 ${S.year} 赛季正式开启！版本 ${np.ver} 实装上线。`);
 }

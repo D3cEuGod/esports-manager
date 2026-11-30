@@ -54,7 +54,7 @@ function backToLobby(){
   Object.assign(UI, {view:'home', modal:null, match:null, replay:null, evSel:null, db:{region:null, team:null}, entry:'lobby', pickTeam:false, lobbyTab:'saves'});
 }
 function toast(t){ UI.toast=t; render(); setTimeout(()=>{ if(UI.toast===t){UI.toast=null; render();} },3000); }
-const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; return `<span class="tt ${cls} ${k===S.user?'me':''}" title="${esc(t.name)}"><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
+const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; const click=!UI.match; return `<span class="tt ${cls} ${k===S.user?'me':''}${click?' tt-click':''}" title="${esc(t.name)}${click?' · 点击查看战队资料卡':''}"${click?` data-a="teamCard" data-k="${esc(k)}"`:''}><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
 const champName = c => c? (CH[c]?CH[c].cn:c) : '';
 const ovrBadge = v => `<b class="ovr ${Math.round(v)>=90?'s':v>=80?'a':v>=72?'b':'c'}">${Math.round(v)}</b>`;
 // 稀有度：按当前能力（取整后）实时划分，SSR 90+ 红、SR 82–89 金、R 82 以下蓝
@@ -770,6 +770,7 @@ VIEWS.roster = () => {
   return `<section class="card roster-view"><h2>${esc(t.name)} ${t.cn?`<small>${esc(t.cn)}</small>`:''}</h2>
    <p>战力 ${ovrBadge(teamOvr(S.user))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span> · 预算 ${fmtMoney(t.budget)} · 年薪总额 ${fmtMoney(sal)} · 阵容 <b class="${ps.length>ROSTER_MAX?'r':''}">${ps.length}/${ROSTER_MAX}</b> · 首发外援 ${starters(S.user).filter(isForeign).length}/2</p>
    <div class="chem-bar-row">${coresHtml}</div>
+   ${bondTagsHtml(S.user)}
    <p class="rs-note muted">${ico('chem')} 默契：选手与当前其余首发队友的平均羁绊（<span class="bd-val hi">72+</span> 高 · <span class="bd-val mid">50–71</span> 中 · <span class="bd-val lo">&lt;50</span> 低），同队出战越久越高，并影响团队化学反应。</p>
    ${probs()}
    <div class="rs-head"><h3>首发</h3><button class="btn sm ghost" data-a="autoLineup">自动最佳合规阵容</button></div>
@@ -895,7 +896,9 @@ VIEWS.events = () => {
   const i = UI.evSel==null? S.evIdx : UI.evSel;
   const evs=S.events.map((e,k)=>[e,k]).filter(([e])=>!['window','off'].includes(e.type));
   const ev=S.events[i];
-  return `<section class="card"><div class="evtabs">${evs.map(([e,k])=>`<a data-a="evSel" data-i="${k}" class="${k===i?'on':''}">${esc((eventInfo(e)||{}).name||'')}</a>`).join('')}</div>
+  const histTab = `<a data-a="evHist" class="${UI.evSel==='hist'?'on':''}">${ico('trophy','gold')} 历届世界赛</a>`;
+  if(UI.evSel==='hist') return `<section class="card"><div class="evtabs">${evs.map(([e,k])=>`<a data-a="evSel" data-i="${k}">${esc((eventInfo(e)||{}).name||'')}</a>`).join('')}${histTab}</div>${worldsHistoryHtml()}</section>`;
+  return `<section class="card"><div class="evtabs">${evs.map(([e,k])=>`<a data-a="evSel" data-i="${k}" class="${k===i?'on':''}">${esc((eventInfo(e)||{}).name||'')}</a>`).join('')}${histTab}</div>
    ${!ev||['window','off'].includes(ev.type)?'<p>请选择赛事</p>': !ev.started?'<p class="muted">赛事尚未开始。</p><p class="fmt">'+esc((eventInfo(ev)||{}).fmt||'')+'</p>' :
      ev.stages.map(st=>stageView(st)).join('') + eventSummary(ev)}</section>`;
 };
@@ -1286,6 +1289,7 @@ function dbPlayerModal(pid, opts={}){
         ${regional?kv('赛区标签', regional):''}
         ${honors?kv('荣誉', honors):''}
         ${t?kv('默契', `<span class="bd-val ${bondCls(bd)}">${bd}</span> <small class="muted">与其余首发队友的平均羁绊</small>`):''}
+        ${playerMatesHtml(p)}
         ${kv('身价', fmtMoney(playerValue(p)))}
         ${kv('年薪', fmtMoney(p.salary||0))}
         ${kv('合同至', p.contract!=null?p.contract:'—')}
@@ -1344,6 +1348,86 @@ function teamHonorList(key){
   }
   return out.sort((a,b)=>(b.year||0)-(a.year||0));
 }
+// ================= 历届世界赛冠军榜（存档开始前的年份用真实历史补全） =================
+const REAL_WORLDS = [
+  [2011,'Fnatic','EU','against All authority'],
+  [2012,'台北暗杀星 TPA','LMS','Azubu Frost'],
+  [2013,'SK Telecom T1','LCK','皇族 Royal Club'],
+  [2014,'Samsung White','LCK','星辰皇族 Star Horn Royal Club'],
+  [2015,'SK Telecom T1','LCK','KOO Tigers'],
+  [2016,'SK Telecom T1','LCK','Samsung Galaxy'],
+  [2017,'Samsung Galaxy','LCK','SK Telecom T1'],
+  [2018,'Invictus Gaming IG','LPL','Fnatic'],
+  [2019,'FunPlus Phoenix FPX','LPL','G2 Esports'],
+  [2020,'DAMWON Gaming','LCK','苏宁 Suning'],
+  [2021,'EDward Gaming EDG','LPL','DWG KIA'],
+  [2022,'DRX','LCK','T1'],
+  [2023,'T1','LCK','微博 Weibo Gaming'],
+  [2024,'T1','LCK','Bilibili Gaming BLG'],
+  [2025,'T1','LCK','KT Rolster'],
+];
+function saveStartYear(){
+  if(S.classic && S.classic.start) return S.classic.start;
+  const ys=(S.history||[]).map(h=>h.year).concat((S.honors||[]).map(h=>h&&h.year).filter(Boolean));
+  return Math.min(2026, S.year, ...ys);
+}
+function worldsHistoryHtml(){
+  const start=saveStartYear();
+  const game=(S.honors||[]).filter(h=>h && h.ev==='worlds' && h.champ).sort((a,b)=>b.year-a.year);
+  const gameYears=new Set(game.map(h=>h.year));
+  const plTag=id=>{ const p=P(id); return p?`<a class="wh-pl" data-a="dbPlayer" data-p="${esc(id)}">${esc(playerTag(p))}</a>`:''; };
+  const rows=game.map(h=>`<tr><td class="wh-y">${h.year}</td><td>${ico('trophy','gold')} ${teamTag(h.champ)}</td><td>${h.runner?teamTag(h.runner):'—'}</td><td>${h.fmvp&&P(h.fmvp)?plTag(h.fmvp):h.fmvpTag?esc(h.fmvpTag):'—'}</td><td class="wh-roster">${(h.champRoster||[]).map(plTag).filter(Boolean).join(' · ')||'—'}</td></tr>`);
+  const real=REAL_WORLDS.filter(([y])=>y<start && !gameYears.has(y)).sort((a,b)=>b[0]-a[0])
+    .map(([y,c,r,ru])=>`<tr class="wh-real"><td class="wh-y">${y}</td><td>${ico('trophy','gold')} <b>${esc(c)}</b> <small class="muted">${esc(r)}</small></td><td>${esc(ru)}</td><td>—</td><td><span class="wh-badge">真实历史</span></td></tr>`);
+  const champCount={};
+  game.forEach(h=>{ champCount[h.champ]=(champCount[h.champ]||0)+1; });
+  const top=Object.entries(champCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `<h2>${ico('trophy','gold')} 历届全球总决赛冠军</h2>
+    <p class="muted">${start} 赛季起为本存档实际打出的结果；更早的年份为现实世界的历届冠军。点击战队名可查看战队资料卡。</p>
+    ${top.length?`<div class="wh-top">${top.map(([k,n])=>`<span class="wh-topi">${teamTag(k)} <b>${n}</b> 冠</span>`).join('')}</div>`:''}
+    ${rows.length||real.length?`<table class="tbl wh-tbl"><tr><th>年份</th><th>冠军</th><th>亚军</th><th>FMVP</th><th>冠军首发</th></tr>${rows.join('')}${real.join('')}</table>`:'<p class="muted">还没有世界赛冠军记录。</p>'}`;
+}
+
+// ================= 战队资料卡与羁绊词条 =================
+function bondTagsHtml(key, opts={}){
+  const bt = typeof teamBondTags==='function' ? teamBondTags(key) : {tags:[]};
+  if(!bt.tags.length) return opts.full ? '<p class="muted bt-none">首发中还没有同队满 1 年的搭档，暂无羁绊词条。</p>' : '';
+  return `<div class="bt-row">${bt.tags.map(t=>`<span class="bt-tag bt-${t.key}" title="${esc(t.desc)}">${ico('chem')} <b>${esc(t.label)}</b>${opts.full?` <small>${t.members.map(esc).join(' · ')}</small>`:''}</span>`).join('')}</div>
+    ${opts.full?`<ul class="bt-desc">${bt.tags.map(t=>`<li><b>${esc(t.label)}</b>：${esc(t.desc)}</li>`).join('')}</ul>`:''}`;
+}
+function playerMatesHtml(p){
+  if(typeof playerMateTags!=='function') return '';
+  const ms=playerMateTags(p.pid);
+  if(!ms.length) return '';
+  const fmtY=y=>Number.isInteger(y)?`${y}`:y.toFixed(1);
+  const li=ms.map(m=>m.split
+    ? `<li class="pm-split"><a data-a="dbPlayer" data-p="${esc(m.pid)}">${esc(m.tag)}</a> <small>前搭档 · 同队 ${fmtY(m.years)} 年 · ${esc(m.expiry)}</small></li>`
+    : `<li><a data-a="dbPlayer" data-p="${esc(m.pid)}">${esc(m.tag)}</a> <small>同队首发 ${fmtY(m.years)} 年</small></li>`).join('');
+  return `<tr><th>搭档</th><td><ul class="pm-list">${li}</ul><small class="muted">同队首发满 1 年可形成羁绊词条；转会后一起到新队仍有效，拆散半年后过期。</small></td></tr>`;
+}
+function teamCardModal(key){
+  return () => {
+    const t=T(key);
+    if(!t) return `<h3>战队资料卡</h3><p class="muted">该战队不存在。</p><div class="btns"><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+    const { slots, subs } = dbSquad(t);
+    const chem = teamChemistry(key);
+    const pl = p => `<a class="tc-p" data-a="dbPlayer" data-p="${esc(p.pid)}">${esc(playerTag(p))}</a>`;
+    const starterRows = slots.map(({r,p})=>`<tr><td><span class="tagon">${ROLE_CN[r]}</span></td><td>${p?pl(p):'<em class="muted">空缺</em>'}</td><td>${p?ovrBadge(p.rating||0):''}</td><td>${p?esc(p.nat||''):''}</td><td>${p&&p.age!=null?p.age+' 岁':''}</td></tr>`).join('');
+    const coach = key===S.user ? '<span class="tagon">我的战队</span>' : '';
+    return `<div class="tcard">
+      <h3>${esc(t.name||t.short||key)} ${t.cn?`<small>${esc(t.cn)}</small>`:''} ${coach}</h3>
+      <p>${esc(t.region||'')} · 战力 ${ovrBadge(teamOvr(key))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span>${t.budget!=null?` · 预算 ${fmtMoney(t.budget)}`:''}</p>
+      <h4>羁绊词条</h4>
+      ${bondTagsHtml(key,{full:true})}
+      <h4>首发</h4>
+      <table class="tbl tc-tbl">${starterRows}</table>
+      <h4>替补 <small class="muted">${subs.length} 人</small></h4>
+      ${subs.length?`<p class="tc-subs">${subs.map(p=>`${pl(p)} <small class="muted">${ROLE_CN[p.role]||''}</small>`).join('　')}</p>`:'<p class="muted">暂无替补。</p>'}
+      ${honorWallHtml(key)}
+      </div><div class="btns"><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+  };
+}
+
 // 荣誉墙：冠军为奖杯牌，亚军为小号银牌
 function honorWallHtml(key){
   const hs = teamHonorList(key);
@@ -2489,6 +2573,8 @@ const ACT = {
     toast(`${ph.label}完成${n}${u?`，我方最后一场${u.won?'胜':'负'}：${teamName(u.a)} ${u.s[0]}:${u.s[1]} ${teamName(u.b)}`:''}${ph.stopsAt?`，停在「${ph.stopsAt}」开始前`:''}`);
   },
   evSel:d=>{ UI.evSel=+d.i; render(); },
+  evHist:()=>{ UI.evSel='hist'; render(); },
+  teamCard:d=>{ if(UI.match || !T(d.k)) return; UI.modal=teamCardModal(d.k); render(); },
   showMatch:d=>{ UI.modal=matchDetail(d.m); render(); },
   autoLineup:()=>{ autoLineup(S.user); save(); render(); },
   setStarter:d=>{ T(S.user).lineup[d.r]=d.p; save(); render(); },

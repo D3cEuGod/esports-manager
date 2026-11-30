@@ -1512,6 +1512,25 @@ body.cb-lock{overflow:hidden}
 .slot-warn{color:var(--ac)}
 .lobby-settings .card{margin-bottom:0}
 @media(max-width:900px){.slot-grid{grid-template-columns:1fr}}
+
+/* ===== 战队资料卡 / 羁绊词条 / 历届世界赛 ===== */
+.tt.tt-click{cursor:pointer}.tt.tt-click:hover b{text-decoration:underline;text-underline-offset:3px}
+.bt-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bt-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid #c9b46a;background:#fbf6e4;color:#6b5410;font-size:13px}
+.bt-tag small{color:#8a7430;font-weight:400}
+.bt-tag.bt-bot{border-color:#8fc1e8;background:#eef6fd;color:#174f7a}.bt-tag.bt-bot small{color:#3d6f96}
+.bt-tag.bt-midjg{border-color:#c3a7e6;background:#f6f0fd;color:#4f2a7f}.bt-tag.bt-midjg small{color:#6e4f99}
+.bt-tag.bt-four,.bt-tag.bt-five{border-color:#96d8cb;background:#eef9f6;color:#0b6156}.bt-tag.bt-four small,.bt-tag.bt-five small{color:#2f7f73}
+.bt-tag.bt-dynasty{border-color:#d9a400;background:linear-gradient(90deg,#fff4c9,#ffe79a);color:#5a3f00;font-weight:700}
+.bt-desc{margin:4px 0 8px;padding-left:18px;font-size:12px;color:var(--mu)}
+.tcard h4{margin:14px 0 6px}.tc-tbl td{padding:4px 8px}.tc-p,.wh-pl,.pm-list a{cursor:pointer;color:var(--ac);text-decoration:none}.tc-p:hover,.wh-pl:hover,.pm-list a:hover{text-decoration:underline}
+.tc-subs{line-height:1.9}
+.pm-list{margin:0 0 4px;padding-left:16px}.pm-list li.pm-split{opacity:.75}
+.wh-tbl td{vertical-align:middle}.wh-y{font-family:var(--num);font-weight:700;font-size:16px}
+.wh-real{color:var(--mu)}.wh-real b{color:var(--ink)}
+.wh-badge{font-size:11px;padding:1px 6px;border:1px solid var(--ln);color:var(--mu)}
+.wh-roster{font-size:13px}
+.wh-top{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 12px}.wh-topi{padding:4px 10px;border:1px solid var(--ln)}
 </style></head>
 <body><div id="app"></div>
 <script>window.ROSTER={"CBLOL": {"teams": [{"name": "FURIA", "short": "FUR", "cn": "FUR", "tier": 2, "players": [{"id": "guigo", "name": "Guilherme Ruiz", "role": "TOP", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Tatu", "name": "Tatu", "role": "JUG", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Tutsz", "name": "Tutsz", "role": "MID", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Ayu", "name": "Ayu", "role": "ADC", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Jojo", "name": "Jojo", "role": "SUP", "nat": "BR", "age": null, "rating": 64, "sub": false}]}, {"name": "Los Grandes", "short": "LOS", "cn": "LOS", "tier": 1, "players": [{"id": "Zest", "name": "Zest", "role": "TOP", "nat": "KR", "age": null, "rating": 70, "sub": false}, {"id": "Curse", "name": "Curse", "role": "JUG", "nat": "BR", "age": null, "rating": 69, "sub": false}, {"id": "Feisty", "name": "Feisty", "role": "MID", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Duduhh", "name": "Duduhh", "role": "ADC", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Ackerman", "name": "Ackerman", "role": "SUP", "nat": "BR", "age": null, "rating": 66, "sub": false}]}, {"name": "LOUD", "short": "LLL", "cn": "LOUD", "tier": 3, "players": [{"id": "xyno", "name": "xyno", "role": "TOP", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "uZent", "name": "uZent", "role": "JUG", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "Envy", "name": "Envy", "role": "MID", "nat": "BR", "age": null, "rating": 66, "sub": false}, {"id": "Bull", "name": "Bull", "role": "ADC", "nat": "BR", "age": null, "rating": 66, "sub": false}, {"id": "YoungJae", "name": "YoungJae", "role": "SUP", "nat": "KR", "age": null, "rating": 66, "sub": false}]}, {"name": "paiN Gaming", "short": "PNG", "cn": "PNG", "tier": 5, "players": [{"id": "Robo", "name": "Robo", "role": "TOP", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "Cariok", "name": "Cariok", "role": "JUG", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "keine", "name": "keine", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Trigger", "name": "Trigger", "role": "ADC", "nat": "BR", "age": null, "rating": 63, "sub": false}, {"id": "Kuri", "name": "Kuri", "role": "SUP", "nat": "BR", "age": null, "rating": 62, "sub": false}]}, {"name": "Fluxo W7M", "short": "FX", "cn": "FLX", "tier": 6, "players": [{"id": "curty", "name": "curty", "role": "TOP", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Peach", "name": "Peach", "role": "JUG", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Momochi", "name": "Momochi", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "BAO", "name": "BAO", "role": "ADC", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "cody", "name": "cody", "role": "SUP", "nat": "BR", "age": null, "rating": 58, "sub": false}]}, {"name": "Leviatan", "short": "LEV", "cn": "LEV", "tier": 7, "players": [{"id": "Devost", "name": "Devost", "role": "TOP", "nat": "CL", "age": null, "rating": 60, "sub": false}, {"id": "Booki", "name": "Booki", "role": "JUG", "nat": "AR", "age": null, "rating": 60, "sub": false}, {"id": "Enga", "name": "Enga", "role": "MID", "nat": "CL", "age": null, "rating": 62, "sub": false}, {"id": "Snaker", "name": "Snaker", "role": "ADC", "nat": "CL", "age": null, "rating": 60, "sub": false}, {"id": "TopLop", "name": "TopLop", "role": "SUP", "nat": "CL", "age": null, "rating": 58, "sub": false}]}, {"name": "RED Canids Kalunga", "short": "RED", "cn": "RED", "tier": 4, "players": [{"id": "STEPZ", "name": "STEPZ", "role": "TOP", "nat": "BR", "age": null, "rating": 63, "sub": false}, {"id": "zvnts", "name": "zvnts", "role": "JUG", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Kaze", "name": "Kaze", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Morttheus", "name": "Morttheus", "role": "ADC", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "frostyy", "name": "frostyy", "role": "SUP", "nat": "BR", "age": null, "rating": 60, "sub": false}]}, {"name": "Vivo Keyd Stars", "short": "VKS", "cn": "VKS", "tier": 8, "players": [{"id": "ZekaS", "name": "ZekaS", "role": "TOP", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Disamis", "name": "Disamis", "role": "JUG", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Mireu", "name": "Mireu", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Ceo", "name": "Ceo", "role": "ADC", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Scamber", "name": "Scamber", "role": "SUP", "nat": "BR", "age": null, "rating": 58, "sub": false}]}]}, "LCK": {"teams": [{"name": "Gen.G Esports", "short": "GEN", "cn": "Gen.G", "tier": 1, "players": [{"id": "Kiin", "name": "Kim Gi-in", "role": "TOP", "nat": "KR", "age": 27, "rating": 88, "sub": false}, {"id": "Canyon", "name": "Kim Geon-bu", "role": "JUG", "nat": "KR", "age": 25, "rating": 90, "sub": false}, {"id": "Chovy", "name": "Jeong Ji-hoon", "role": "MID", "nat": "KR", "age": 25, "rating": 91, "sub": false}, {"id": "Ruler", "name": "Park Jae-hyuk", "role": "ADC", "nat": "KR", "age": 28, "rating": 89, "sub": false}, {"id": "Duro", "name": "Joo Min-kyu", "role": "SUP", "nat": "KR", "age": 24, "rating": 84, "sub": false}]}, {"name": "T1", "short": "T1", "cn": "T1", "tier": 1, "players": [{"id": "Doran", "name": "Choi Hyeon-joon", "role": "TOP", "nat": "KR", "age": 25, "rating": 85, "sub": false}, {"id": "Oner", "name": "Mun Hyeon-jun", "role": "JUG", "nat": "KR", "age": 24, "rating": 89, "sub": false}, {"id": "Faker", "name": "Lee Sang-hyeok", "role": "MID", "nat": "KR", "age": 30, "rating": 91, "sub": false}, {"id": "Peyz", "name": "Kim Su-hwan", "role": "ADC", "nat": "KR", "age": 20, "rating": 88, "sub": false}, {"id": "Keria", "name": "Ryu Min-seok", "role": "SUP", "nat": "KR", "age": 24, "rating": 91, "sub": false}]}, {"name": "Hanwha Life Esports", "short": "HLE", "cn": "韩华", "tier": 1, "players": [{"id": "Zeus", "name": "Choi Woo-je", "role": "TOP", "nat": "KR", "age": 22, "rating": 90, "sub": false}, {"id": "Kanavi", "name": "Seo Jin-hyeok", "role": "JUG", "nat": "KR", "age": 26, "rating": 87, "sub": false}, {"id": "Zeka", "name": "Kim Geon-woo", "role": "MID", "nat": "KR", "age": 23, "rating": 88, "sub": false}, {"id": "Gumayusi", "name": "Lee Min-hyeong", "role": "ADC", "nat": "KR", "age": 24, "rating": 89, "sub": false}, {"id": "Delight", "name": "Yoo Hwan-joong", "role": "SUP", "nat": "KR", "age": 23, "rating": 87, "sub": false}]}, {"name": "Dplus KIA", "short": "DK", "cn": "DK", "tier": 2, "players": [{"id": "Siwoo", "name": "Jeon Si-woo", "role": "TOP", "nat": "KR", "age": 21, "rating": 81, "sub": false}, {"id": "Lucid", "name": "Choi Yong-hyeok", "role": "JUG", "nat": "KR", "age": 22, "rating": 84, "sub": false}, {"id": "ShowMaker", "name": "Heo Su", "role": "MID", "nat": "KR", "age": 26, "rating": 88, "sub": false}, {"id": "Smash", "name": "Shin Geum-jae", "role": "ADC", "nat": "KR", "age": 21, "rating": 81, "sub": false}, {"id": "Career", "name": "Oh Hyeong-seok", "role": "SUP", "nat": "KR", "age": 22, "rating": 77, "sub": false}]}, {"name": "KT Rolster", "short": "KT", "cn": "KT", "tier": 3, "players": [{"id": "PerfecT", "name": "Lee Seung-min", "role": "TOP", "nat": "KR", "age": 21, "rating": 79, "sub": false}, {"id": "Cuzz", "name": "Mun U-chan", "role": "JUG", "nat": "KR", "age": 26, "rating": 84, "sub": false}, {"id": "Bdd", "name": "Gwak Bo-sung", "role": "MID", "nat": "KR", "age": 29, "rating": 89, "sub": false}, {"id": "Aiming", "name": "Kim Ha-ram", "role": "ADC", "nat": "KR", "age": 27, "rating": 85, "sub": false}, {"id": "Pollu", "name": "Oh Dong-gyu", "role": "SUP", "nat": "KR", "age": 21, "rating": 76, "sub": false}, {"id": "Ghost", "name": "Jang Yong-jun", "role": "SUP", "nat": "KR", "age": 26, "rating": 76, "sub": true}]}, {"name": "BNK FEARX", "short": "BFX", "cn": "FearX", "tier": 3, "players": [{"id": "Clear", "name": "Song Hyeon-min", "role": "TOP", "nat": "KR", "age": 21, "rating": 76, "sub": false}, {"id": "Raptor", "name": "Jeon Eo-jin", "role": "JUG", "nat": "KR", "age": 22, "rating": 79, "sub": false}, {"id": "VicLa", "name": "Lee Dae-kwang", "role": "MID", "nat": "KR", "age": 25, "rating": 79, "sub": false}, {"id": "Diable", "name": "Nam Dae-geun", "role": "ADC", "nat": "KR", "age": 21, "rating": 80, "sub": false}, {"id": "Kellin", "name": "Kim Hyeong-gyu", "role": "SUP", "nat": "KR", "age": 26, "rating": 79, "sub": false}, {"id": "Daystar", "name": "Yoo Ji-myeong", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "Nongshim RedForce", "short": "NS", "cn": "农心", "tier": 3, "players": [{"id": "Kingen", "name": "Hwang Seong-hoon", "role": "TOP", "nat": "KR", "age": 26, "rating": 80, "sub": false}, {"id": "Sponge", "name": "Bae Young-jun", "role": "JUG", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Scout", "name": "Lee Ye-chan", "role": "MID", "nat": "KR", "age": 28, "rating": 83, "sub": false}, {"id": "Taeyoon", "name": "Kim Tae-yoon", "role": "ADC", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Lehends", "name": "Son Si-woo", "role": "SUP", "nat": "KR", "age": 27, "rating": 83, "sub": false}, {"id": "Calix", "name": "Seon Hyeon-bin", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "DN SOOPers", "short": "DNS", "cn": "DN SOOPers", "tier": 4, "players": [{"id": "DuDu", "name": "Lee Dong-ju", "role": "TOP", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Pyosik", "name": "Hong Chang-hyeon", "role": "JUG", "nat": "KR", "age": 25, "rating": 80, "sub": false}, {"id": "Clozer", "name": "Lee Ju-hyun", "role": "MID", "nat": "KR", "age": 21, "rating": 82, "sub": false}, {"id": "deokdam", "name": "Seo Dae-gil", "role": "ADC", "nat": "KR", "age": 25, "rating": 80, "sub": false}, {"id": "Peter", "name": "Jeong Yoon-su", "role": "SUP", "nat": "KR", "age": 25, "rating": 76, "sub": false}, {"id": "Life", "name": "Kim Jeong-min", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": true}]}, {"name": "HANJIN BRION", "short": "BRO", "cn": "BRO", "tier": 4, "players": [{"id": "Casting", "name": "Shin Min-jae", "role": "TOP", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "GIDEON", "name": "Kim Min-seong", "role": "JUG", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Fisher", "name": "Lee Jeong-tae", "role": "MID", "nat": "KR", "age": null, "rating": 77, "sub": false}, {"id": "Teddy", "name": "Park Jin-seong", "role": "ADC", "nat": "KR", "age": 27, "rating": 81, "sub": false}, {"id": "Namgung", "name": "Namgung Seong-hoon", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": false}, {"id": "Roamer", "name": "Cho Woo-jin", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "DRX", "short": "DRX", "cn": "DRX", "tier": 5, "players": [{"id": "Rich", "name": "Lee Jae-won", "role": "TOP", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Vincenzo", "name": "Ha Seung-min", "role": "JUG", "nat": "KR", "age": null, "rating": 73, "sub": false}, {"id": "ucal", "name": "Son Woo-hyeon", "role": "MID", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Jiwoo", "name": "Jung Ji-woo", "role": "ADC", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Andil", "name": "Mun Gwan-bin", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": false}]}]}, "LCP": {"teams": [{"name": "CTBC Flying Oyster", "short": "CFO", "cn": "CFO", "tier": 1, "players": [{"id": "Rest", "name": "Rest", "role": "TOP", "nat": "TW", "age": null, "rating": 76, "sub": false}, {"id": "Shad0w", "name": "Shad0w", "role": "JUG", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Pout", "name": "Pout", "role": "MID", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Doggo", "name": "Doggo", "role": "ADC", "nat": "TW", "age": null, "rating": 79, "sub": false}, {"id": "Kino", "name": "Kino", "role": "SUP", "nat": "TW", "age": null, "rating": 73, "sub": false}, {"id": "Pungyeon", "name": "Pungyeon", "role": "MID", "nat": "KR", "age": null, "rating": 66, "sub": true}, {"id": "Orca", "name": "Orca", "role": "SUP", "nat": "TW", "age": null, "rating": 64, "sub": true}]}, {"name": "Secret Whales", "short": "SW", "cn": "SW", "tier": 2, "players": [{"id": "Pun", "name": "Pun", "role": "TOP", "nat": "VN", "age": null, "rating": 66, "sub": false}, {"id": "Hizto", "name": "Hizto", "role": "JUG", "nat": "VN", "age": null, "rating": 67, "sub": false}, {"id": "Dire", "name": "Dire", "role": "MID", "nat": "VN", "age": null, "rating": 68, "sub": false}, {"id": "Eddie", "name": "Eddie", "role": "ADC", "nat": "VN", "age": null, "rating": 66, "sub": false}, {"id": "Bie", "name": "Bie", "role": "SUP", "nat": "VN", "age": null, "rating": 65, "sub": false}, {"id": "Hiro02", "name": "Hiro02", "role": "TOP", "nat": "VN", "age": null, "rating": 62, "sub": true}]}, {"name": "GAM Esports", "short": "GAM", "cn": "GAM", "tier": 3, "players": [{"id": "Kiaya", "name": "Kiaya", "role": "TOP", "nat": "VN", "age": null, "rating": 67, "sub": false}, {"id": "Draktharr", "name": "Draktharr", "role": "JUG", "nat": "VN", "age": null, "rating": 66, "sub": false}, {"id": "Aress", "name": "Aress", "role": "MID", "nat": "VN", "age": null, "rating": 65, "sub": false}, {"id": "Artemis", "name": "Artemis", "role": "ADC", "nat": "VN", "age": null, "rating": 67, "sub": false}, {"id": "Taki", "name": "Taki", "role": "SUP", "nat": "VN", "age": null, "rating": 65, "sub": false}]}, {"name": "Fukuoka SoftBank HAWKS", "short": "SHG", "cn": "HAWKS", "tier": 4, "players": [{"id": "Evi", "name": "Shunsuke Murase", "role": "TOP", "nat": "JP", "age": null, "rating": 68, "sub": false}, {"id": "Van", "name": "Van", "role": "JUG", "nat": "JP", "age": null, "rating": 64, "sub": false}, {"id": "Aria", "name": "Aria", "role": "MID", "nat": "JP", "age": null, "rating": 64, "sub": false}, {"id": "Marble", "name": "Marble", "role": "ADC", "nat": "JP", "age": null, "rating": 64, "sub": false}, {"id": "Vsta", "name": "Vsta", "role": "SUP", "nat": "JP", "age": null, "rating": 62, "sub": false}]}, {"name": "MVK Esports", "short": "MVK", "cn": "MVK", "tier": 5, "players": [{"id": "Kratos", "name": "Kratos", "role": "TOP", "nat": "VN", "age": null, "rating": 64, "sub": false}, {"id": "Gury", "name": "Gury", "role": "JUG", "nat": "VN", "age": null, "rating": 65, "sub": false}, {"id": "Chika", "name": "Chika", "role": "MID", "nat": "VN", "age": null, "rating": 64, "sub": false}, {"id": "Harky", "name": "Harky", "role": "ADC", "nat": "VN", "age": null, "rating": 64, "sub": false}, {"id": "SiuLoong", "name": "SiuLoong", "role": "SUP", "nat": "VN", "age": null, "rating": 63, "sub": false}, {"id": "Kati", "name": "Kati", "role": "MID", "nat": "VN", "age": null, "rating": 62, "sub": true}, {"id": "Puddin", "name": "Puddin", "role": "ADC", "nat": "VN", "age": null, "rating": 62, "sub": true}, {"id": "Seany", "name": "Seany", "role": "MID", "nat": "VN", "age": null, "rating": 60, "sub": true}]}, {"name": "Relove Deep Cross Gaming", "short": "DCG", "cn": "DCG", "tier": 6, "players": [{"id": "Flauren", "name": "Flauren", "role": "TOP", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "665", "name": "665", "role": "JUG", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "HongSuo", "name": "HongSuo", "role": "MID", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "Feng", "name": "Feng", "role": "ADC", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "ShiauC", "name": "ShiauC", "role": "SUP", "nat": "TW", "age": null, "rating": 60, "sub": false}]}, {"name": "Ground Zero Gaming", "short": "GZG", "cn": "GZG", "tier": 7, "players": [{"id": "1Jiang", "name": "1Jiang", "role": "TOP", "nat": "TW", "age": null, "rating": 60, "sub": false}, {"id": "Karsa", "name": "Hsiao Ming-Hsin", "role": "JUG", "nat": "TW", "age": null, "rating": 64, "sub": false}, {"id": "Maple", "name": "Maple", "role": "MID", "nat": "TW", "age": null, "rating": 60, "sub": false}, {"id": "Betty", "name": "Betty", "role": "ADC", "nat": "TW", "age": null, "rating": 60, "sub": false}, {"id": "Woody", "name": "Woody", "role": "SUP", "nat": "TW", "age": null, "rating": 58, "sub": false}, {"id": "Azhi", "name": "Azhi", "role": "TOP", "nat": "TW", "age": null, "rating": 56, "sub": true}]}, {"name": "DetonatioN FocusMe", "short": "DFM", "cn": "DFM", "tier": 8, "players": [{"id": "RayFarky", "name": "RayFarky", "role": "TOP", "nat": "JP", "age": null, "rating": 60, "sub": false}, {"id": "Citrus", "name": "Citrus", "role": "JUG", "nat": "JP", "age": null, "rating": 60, "sub": false}, {"id": "DFM Mid (unverified)", "name": "Unknown", "role": "MID", "nat": "JP", "age": null, "rating": 58, "sub": false}, {"id": "Kakkun", "name": "Kakkun", "role": "ADC", "nat": "JP", "age": null, "rating": 60, "sub": false}, {"id": "Harp", "name": "Harp", "role": "SUP", "nat": "JP", "age": null, "rating": 58, "sub": false}]}]}, "LCS": {"teams": [{"name": "LYON", "short": "LYON", "cn": "LYON", "tier": 1, "players": [{"id": "Zamudo", "name": "Zamudo", "role": "TOP", "nat": "US", "age": null, "rating": 74, "sub": false}, {"id": "Inspired", "name": "Kacper Sl:oma", "role": "JUG", "nat": "PL", "age": 25, "rating": 83, "sub": false}, {"id": "Saint", "name": "Saint", "role": "MID", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Berserker", "name": "Kim Min-cheol", "role": "ADC", "nat": "KR", "age": 24, "rating": 82, "sub": false}, {"id": "Isles", "name": "Isles", "role": "SUP", "nat": "US", "age": null, "rating": 74, "sub": false}]}, {"name": "Team Liquid", "short": "TL", "cn": "TL", "tier": 2, "players": [{"id": "Morgan", "name": "Morgan", "role": "TOP", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Josedeodo", "name": "Brandon Joel Villegas", "role": "JUG", "nat": "US", "age": null, "rating": 76, "sub": false}, {"id": "Quid", "name": "Quid", "role": "MID", "nat": "KR", "age": null, "rating": 80, "sub": false}, {"id": "Yeon", "name": "Yeon", "role": "ADC", "nat": "US", "age": null, "rating": 81, "sub": false}, {"id": "CoreJJ", "name": "Jo Yong-in", "role": "SUP", "nat": "KR", "age": 29, "rating": 78, "sub": false}]}, {"name": "Cloud9", "short": "C9", "cn": "C9", "tier": 3, "players": [{"id": "Thanatos", "name": "Thanatos", "role": "TOP", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Blaber", "name": "Robert Huang", "role": "JUG", "nat": "US", "age": 27, "rating": 78, "sub": false}, {"id": "APA", "name": "Eain Stearns", "role": "MID", "nat": "US", "age": null, "rating": 75, "sub": false}, {"id": "Zven", "name": "Jesper Svenningsen", "role": "ADC", "nat": "DK", "age": 29, "rating": 75, "sub": false}, {"id": "Vulcan", "name": "Philippe Laflamme", "role": "SUP", "nat": "CA", "age": null, "rating": 75, "sub": false}, {"id": "Tactical", "name": "Edward Ra", "role": "ADC", "nat": "US", "age": null, "rating": 64, "sub": true}]}, {"name": "FlyQuest", "short": "FLY", "cn": "FLY", "tier": 4, "players": [{"id": "Gakgos", "name": "Ibrahim Samet Bulut", "role": "TOP", "nat": "TR", "age": null, "rating": 74, "sub": false}, {"id": "Gryffinn", "name": "Johnson Le", "role": "JUG", "nat": "US", "age": null, "rating": 75, "sub": false}, {"id": "Quad", "name": "Song Su-hyeong", "role": "MID", "nat": "KR", "age": null, "rating": 78, "sub": false}, {"id": "Massu", "name": "Fahad Abdulmalek", "role": "ADC", "nat": "US", "age": null, "rating": 80, "sub": false}, {"id": "Cryogen", "name": "Cryogen", "role": "SUP", "nat": "US", "age": null, "rating": 73, "sub": false}]}, {"name": "Sentinels", "short": "SEN", "cn": "SEN", "tier": 5, "players": [{"id": "Impact", "name": "Jeong Eon-young", "role": "TOP", "nat": "US", "age": 28, "rating": 76, "sub": false}, {"id": "HamBak", "name": "HamBak", "role": "JUG", "nat": "KR", "age": null, "rating": 66, "sub": false}, {"id": "DARKWINGS", "name": "DARKWINGS", "role": "MID", "nat": "KR", "age": null, "rating": 68, "sub": false}, {"id": "Rahel", "name": "Rahel", "role": "ADC", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Huhi", "name": "Huhi", "role": "SUP", "nat": "US", "age": null, "rating": 74, "sub": false}]}, {"name": "Shopify Rebellion", "short": "SR", "cn": "SR", "tier": 6, "players": [{"id": "Fudge", "name": "Ibrahim Allami", "role": "TOP", "nat": "AU", "age": null, "rating": 74, "sub": false}, {"id": "Contractz", "name": "Juan Garcia", "role": "JUG", "nat": "US", "age": null, "rating": 74, "sub": false}, {"id": "Zinie", "name": "Yoo Baek-jin", "role": "MID", "nat": "KR", "age": null, "rating": 68, "sub": false}, {"id": "Bvoy", "name": "Bvoy", "role": "ADC", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Zeyzal", "name": "Tristan Stidam", "role": "SUP", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Ceos", "name": "Denilson Oliveira Goncalves", "role": "SUP", "nat": "BR", "age": null, "rating": 64, "sub": true}]}, {"name": "Disguised", "short": "DSG", "cn": "DSG", "tier": 7, "players": [{"id": "Srtty", "name": "Srtty", "role": "TOP", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "KryRa", "name": "KryRa", "role": "JUG", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Calime", "name": "Calime", "role": "MID", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Sajed", "name": "Sajed", "role": "ADC", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Lyonz", "name": "Lyonz", "role": "SUP", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Castle", "name": "Castle", "role": "TOP", "nat": "US", "age": null, "rating": 60, "sub": true}]}, {"name": "Dignitas", "short": "DIG", "cn": "DIG", "tier": 8, "players": [{"id": "Denathor", "name": "Noah Erikson", "role": "TOP", "nat": "US", "age": null, "rating": 60, "sub": false}, {"id": "eXyu", "name": "eXyu", "role": "JUG", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Palafox", "name": "Palafox", "role": "MID", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "FBI", "name": "Victor Huang", "role": "ADC", "nat": "US", "age": null, "rating": 64, "sub": false}, {"id": "IgNar", "name": "IgNar", "role": "SUP", "nat": "KR", "age": null, "rating": 60, "sub": false}, {"id": "Photon", "name": "Photon", "role": "TOP", "nat": "KR", "age": null, "rating": 62, "sub": true}]}]}, "LEC": {"teams": [{"name": "G2 Esports", "short": "G2", "cn": "G2", "tier": 1, "players": [{"id": "BrokenBlade", "name": "Sergen Celik", "role": "TOP", "nat": "TR", "age": 25, "rating": 83, "sub": false}, {"id": "SkewMond", "name": "Kim Dong-hyeon", "role": "JUG", "nat": "KR", "age": null, "rating": 80, "sub": false}, {"id": "Caps", "name": "Rasmus Winther", "role": "MID", "nat": "DK", "age": 27, "rating": 87, "sub": false}, {"id": "Hans Sama", "name": "Steven Liv", "role": "ADC", "nat": "FR", "age": 26, "rating": 84, "sub": false}, {"id": "Labrov", "name": "Labros Papoutsakis", "role": "SUP", "nat": "GR", "age": null, "rating": 80, "sub": false}]}, {"name": "Karmine Corp", "short": "KC", "cn": "KC", "tier": 2, "players": [{"id": "Canna", "name": "Kim Chang-dong", "role": "TOP", "nat": "KR", "age": 25, "rating": 82, "sub": false}, {"id": "Yike", "name": "Martin Sundelin", "role": "JUG", "nat": "SE", "age": null, "rating": 81, "sub": false}, {"id": "Kyeahoo", "name": "Kyeahoo", "role": "MID", "nat": "KR", "age": null, "rating": 79, "sub": false}, {"id": "Caliste", "name": "Caliste Henry-Hennebert", "role": "ADC", "nat": "FR", "age": null, "rating": 81, "sub": false}, {"id": "Busio", "name": "Alan Cwalina", "role": "SUP", "nat": "US", "age": null, "rating": 78, "sub": false}]}, {"name": "Movistar KOI", "short": "MKOI", "cn": "KOI", "tier": 3, "players": [{"id": "Myrwn", "name": "Alex Pastor", "role": "TOP", "nat": "ES", "age": null, "rating": 76, "sub": false}, {"id": "Elyoya", "name": "Javier Prades", "role": "JUG", "nat": "ES", "age": 27, "rating": 82, "sub": false}, {"id": "Jojopyun", "name": "Joseph Joon Pyun", "role": "MID", "nat": "CA", "age": 21, "rating": 79, "sub": false}, {"id": "Supa", "name": "Supa", "role": "ADC", "nat": "ES", "age": null, "rating": 77, "sub": false}, {"id": "Alvaro", "name": "Alvaro Fernandez", "role": "SUP", "nat": "ES", "age": null, "rating": 77, "sub": false}]}, {"name": "GIANTX", "short": "GX", "cn": "GX", "tier": 6, "players": [{"id": "Oscarinin", "name": "Oscar Munoz", "role": "TOP", "nat": "ES", "age": null, "rating": 68, "sub": false}, {"id": "ISMA", "name": "Ismael Fernandez", "role": "JUG", "nat": "ES", "age": null, "rating": 71, "sub": false}, {"id": "Jackies", "name": "Jakub Binek", "role": "MID", "nat": "CZ", "age": null, "rating": 72, "sub": false}, {"id": "Flakked", "name": "Victor Lirola", "role": "ADC", "nat": "ES", "age": null, "rating": 71, "sub": false}, {"id": "Jun", "name": "Jun", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": false}, {"id": "Lot", "name": "Lot", "role": "TOP", "nat": "ES", "age": null, "rating": 66, "sub": true}, {"id": "Noah", "name": "Noah Kim", "role": "ADC", "nat": "KR", "age": null, "rating": 69, "sub": true}]}, {"name": "Team Vitality", "short": "VIT", "cn": "VIT", "tier": 4, "players": [{"id": "Naak Nako", "name": "Naak Nako", "role": "TOP", "nat": "FR", "age": null, "rating": 73, "sub": false}, {"id": "Lyncas", "name": "Lyncas", "role": "JUG", "nat": "LT", "age": null, "rating": 72, "sub": false}, {"id": "FIESTA", "name": "FIESTA", "role": "MID", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Carzzy", "name": "Matyas Orsag", "role": "ADC", "nat": "CZ", "age": null, "rating": 79, "sub": false}, {"id": "Fleshy", "name": "Fleshy", "role": "SUP", "nat": "NL", "age": null, "rating": 73, "sub": false}, {"id": "Humanoid", "name": "Marek Brazda", "role": "MID", "nat": "CZ", "age": null, "rating": 78, "sub": true}]}, {"name": "Natus Vincere", "short": "NAVI", "cn": "NAVI", "tier": 8, "players": [{"id": "Maynter", "name": "Maynter", "role": "TOP", "nat": "FR", "age": null, "rating": 68, "sub": false}, {"id": "Rhilech", "name": "Rhilech", "role": "JUG", "nat": "ES", "age": null, "rating": 68, "sub": false}, {"id": "Poby", "name": "Poby", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": false}, {"id": "Hans SamD", "name": "Hans SamD", "role": "ADC", "nat": "FR", "age": null, "rating": 68, "sub": false}, {"id": "Parus", "name": "Parus", "role": "SUP", "nat": "KR", "age": null, "rating": 68, "sub": false}]}, {"name": "Fnatic", "short": "FNC", "cn": "FNC", "tier": 5, "players": [{"id": "Soboro", "name": "Soboro", "role": "TOP", "nat": "KR", "age": null, "rating": 72, "sub": false}, {"id": "Razork", "name": "Iván Martín Díaz", "role": "JUG", "nat": "ES", "age": null, "rating": 80, "sub": false}, {"id": "Vladi", "name": "Vladimiros Kourtidis", "role": "MID", "nat": "GR", "age": null, "rating": 78, "sub": false}, {"id": "Upset", "name": "Elias Lipp", "role": "ADC", "nat": "DE", "age": 26, "rating": 80, "sub": false}, {"id": "Lospa", "name": "Lospa", "role": "SUP", "nat": "DE", "age": null, "rating": 70, "sub": false}, {"id": "Empyros", "name": "Empyros", "role": "TOP", "nat": "NL", "age": null, "rating": 68, "sub": true}]}, {"name": "SK Gaming", "short": "SK", "cn": "SK", "tier": 7, "players": [{"id": "Wunder", "name": "Martin Hansen", "role": "TOP", "nat": "DK", "age": 27, "rating": 74, "sub": false}, {"id": "Skeanz", "name": "Skeanz", "role": "JUG", "nat": "FR", "age": null, "rating": 73, "sub": false}, {"id": "SlowQ", "name": "SlowQ", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": false}, {"id": "Jopa", "name": "Jopa", "role": "ADC", "nat": "SE", "age": null, "rating": 70, "sub": false}, {"id": "Mikyx", "name": "Mihael Mehle", "role": "SUP", "nat": "SI", "age": null, "rating": 80, "sub": false}, {"id": "LIDER", "name": "LIDER", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "Shifters", "short": "SHFT", "cn": "SHF", "tier": 9, "players": [{"id": "Rooster", "name": "Rooster", "role": "TOP", "nat": "FR", "age": null, "rating": 68, "sub": false}, {"id": "Sheo", "name": "Sheo", "role": "JUG", "nat": "FR", "age": null, "rating": 70, "sub": false}, {"id": "nuc", "name": "nuc", "role": "MID", "nat": "ES", "age": null, "rating": 68, "sub": false}, {"id": "Paduck", "name": "Paduck", "role": "ADC", "nat": "FR", "age": null, "rating": 67, "sub": false}, {"id": "Stend", "name": "Stend", "role": "SUP", "nat": "ES", "age": null, "rating": 66, "sub": false}, {"id": "Boukada", "name": "Boukada", "role": "JUG", "nat": "FR", "age": null, "rating": 66, "sub": true}, {"id": "Trymbi", "name": "Adam Trymbi", "role": "SUP", "nat": "PL", "age": null, "rating": 66, "sub": true}]}, {"name": "Team Heretics", "short": "TH", "cn": "TH", "tier": 10, "players": [{"id": "Tracyn", "name": "Tracyn", "role": "TOP", "nat": "EE", "age": null, "rating": 66, "sub": false}, {"id": "Daglas", "name": "Daglas", "role": "JUG", "nat": "ES", "age": null, "rating": 64, "sub": false}, {"id": "Serin", "name": "Serin", "role": "MID", "nat": "KR", "age": null, "rating": 68, "sub": false}, {"id": "Hype", "name": "Hype", "role": "ADC", "nat": "ES", "age": null, "rating": 64, "sub": false}, {"id": "Way", "name": "Way", "role": "SUP", "nat": "ES", "age": null, "rating": 66, "sub": false}, {"id": "Ice", "name": "Ice", "role": "ADC", "nat": "ES", "age": null, "rating": 64, "sub": true}]}]}, "LPL": {"teams": [{"name": "Bilibili Gaming", "short": "BLG", "cn": "哔哩哔哩电竞", "tier": 1, "players": [{"id": "Bin", "name": "Chen Zebin", "role": "TOP", "nat": "CN", "age": null, "rating": 90, "sub": false}, {"id": "XUN", "name": "Peng Lixun", "role": "JUG", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "knight", "name": "Zhuo Ding", "role": "MID", "nat": "CN", "age": null, "rating": 89, "sub": false}, {"id": "Viper", "name": "Park Do-hyeon", "role": "ADC", "nat": "KR", "age": null, "rating": 89, "sub": false}, {"id": "ON", "name": "Luo Wenjun", "role": "SUP", "nat": "CN", "age": null, "rating": 90, "sub": false}]}, {"name": "Anyone's Legend", "short": "AL", "cn": "AL电子竞技俱乐部", "tier": 1, "players": [{"id": "Flandre", "name": "Li Xuanjun", "role": "TOP", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "Tarzan", "name": "Lee Seung-yong", "role": "JUG", "nat": "KR", "age": null, "rating": 88, "sub": false}, {"id": "Shanks", "name": "Cui Xiaojun", "role": "MID", "nat": "CN", "age": null, "rating": 86, "sub": false}, {"id": "Hope", "name": "Wang Jie", "role": "ADC", "nat": "CN", "age": null, "rating": 81, "sub": false}, {"id": "Kael", "name": "Kim Jin-hong", "role": "SUP", "nat": "KR", "age": null, "rating": 87, "sub": false}, {"id": "Breathe", "name": "Chen Chen", "role": "TOP", "nat": "CN", "age": null, "rating": 81, "sub": true}]}, {"name": "Top Esports", "short": "TES", "cn": "TOP电竞", "tier": 2, "players": [{"id": "369", "name": "Bai Jiahao", "role": "TOP", "nat": "CN", "age": null, "rating": 88, "sub": false}, {"id": "Tian", "name": "Gao Tianliang", "role": "JUG", "nat": "CN", "age": null, "rating": 86, "sub": false}, {"id": "Creme", "name": "Lin Jian", "role": "MID", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "JackeyLove", "name": "Yu Wenbo", "role": "ADC", "nat": "CN", "age": null, "rating": 88, "sub": false}, {"id": "fengyue", "name": "Wang Runlai", "role": "SUP", "nat": "CN", "age": null, "rating": 79, "sub": false}, {"id": "ZUIAN", "name": "Cheng Zihao", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": true}]}, {"name": "Invictus Gaming", "short": "IG", "cn": "Invictus Gaming", "tier": 2, "players": [{"id": "TheShy", "name": "Kang Seung-lok", "role": "TOP", "nat": "KR", "age": null, "rating": 85, "sub": false}, {"id": "Wei", "name": "Yan Yangwei", "role": "JUG", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "Rookie", "name": "Song Eui-jin", "role": "MID", "nat": "KR", "age": null, "rating": 85, "sub": false}, {"id": "JiaQi", "name": "Zi Jiaqi", "role": "ADC", "nat": "CN", "age": null, "rating": 80, "sub": false}, {"id": "Meiko", "name": "Tian Ye", "role": "SUP", "nat": "CN", "age": null, "rating": 84, "sub": false}, {"id": "Soboro", "name": "Soboro", "role": "TOP", "nat": "KR", "age": null, "rating": 78, "sub": true}]}, {"name": "JD Gaming", "short": "JDG", "cn": "京东电竞", "tier": 2, "players": [{"id": "Xiaoxu", "name": "Xu Xingzu", "role": "TOP", "nat": "CN", "age": null, "rating": 80, "sub": false}, {"id": "JunJia", "name": "Yu Chun-chia", "role": "JUG", "nat": "TW", "age": null, "rating": 83, "sub": false}, {"id": "HongQ", "name": "Tsai Ming-hong", "role": "MID", "nat": "TW", "age": null, "rating": 81, "sub": false}, {"id": "GALA", "name": "Chen Wei", "role": "ADC", "nat": "CN", "age": null, "rating": 88, "sub": false}, {"id": "Vampire", "name": "Zhao Zhecan", "role": "SUP", "nat": "CN", "age": null, "rating": 80, "sub": false}]}, {"name": "Weibo Gaming", "short": "WBG", "cn": "微博电竞", "tier": 3, "players": [{"id": "Zika", "name": "Chen Chen", "role": "TOP", "nat": "CN", "age": null, "rating": 81, "sub": false}, {"id": "Jiejie", "name": "Zhao Lijie", "role": "JUG", "nat": "CN", "age": null, "rating": 83, "sub": false}, {"id": "Xiaohu", "name": "Li Yuanhao", "role": "MID", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "Elk", "name": "Zhao Jiahao", "role": "ADC", "nat": "CN", "age": null, "rating": 89, "sub": false}, {"id": "Erha", "name": "Liu Qingsong", "role": "SUP", "nat": "CN", "age": null, "rating": 76, "sub": false}]}, {"name": "LNG Esports", "short": "LNG", "cn": "LNG电子竞技俱乐部", "tier": 3, "players": [{"id": "sheer", "name": "Xu Wenjie", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Croco", "name": "Kim Dong-beom", "role": "JUG", "nat": "KR", "age": null, "rating": 80, "sub": false}, {"id": "BuLLDoG", "name": "Lee Tae-young", "role": "MID", "nat": "KR", "age": null, "rating": 77, "sub": false}, {"id": "1xn", "name": "Li Sau Nam", "role": "ADC", "nat": "HK", "age": null, "rating": 79, "sub": false}, {"id": "Missing", "name": "Lou Yunfeng", "role": "SUP", "nat": "CN", "age": null, "rating": 79, "sub": false}, {"id": "5t5", "name": "Zeng Jun", "role": "JUG", "nat": "CN", "age": null, "rating": 74, "sub": true}, {"id": "fishone", "name": "Yu Yi", "role": "ADC", "nat": "CN", "age": null, "rating": 74, "sub": true}, {"id": "OvO", "name": "Zhang Jiahao", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": true}]}, {"name": "EDward Gaming", "short": "EDG", "cn": "EDward Gaming", "tier": 3, "players": [{"id": "Zdz", "name": "Zdz", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Xiaohao", "name": "Xiaohao", "role": "JUG", "nat": "CN", "age": null, "rating": 80, "sub": false}, {"id": "Angel", "name": "Angel", "role": "MID", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Leave", "name": "Leave", "role": "ADC", "nat": "CN", "age": null, "rating": 78, "sub": false}, {"id": "Parukia", "name": "Parukia", "role": "SUP", "nat": "CN", "age": null, "rating": 74, "sub": false}]}, {"name": "Ninjas in Pyjamas", "short": "NIP", "cn": "Ninjas in Pyjamas", "tier": 3, "players": [{"id": "HOYA", "name": "HOYA", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Guwon", "name": "Guwon", "role": "JUG", "nat": "KR", "age": null, "rating": 78, "sub": false}, {"id": "Care", "name": "Care", "role": "MID", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Assum", "name": "Assum", "role": "ADC", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Zhuo", "name": "Zhuo", "role": "SUP", "nat": "CN", "age": null, "rating": 75, "sub": false}]}, {"name": "Team WE", "short": "WE", "cn": "Team WE", "tier": 4, "players": [{"id": "Cube", "name": "Cube", "role": "TOP", "nat": "CN", "age": null, "rating": 76, "sub": false}, {"id": "Monki", "name": "Monki", "role": "JUG", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Karis", "name": "Karis", "role": "MID", "nat": "CN", "age": null, "rating": 75, "sub": false}, {"id": "About", "name": "About", "role": "ADC", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "yaoyao", "name": "yaoyao", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": false}]}, {"name": "Ultra Prime", "short": "UP", "cn": "Ultra Prime", "tier": 4, "players": [{"id": "Liangchen", "name": "Liangchen", "role": "TOP", "nat": "CN", "age": null, "rating": 75, "sub": false}, {"id": "Grizzly", "name": "Grizzly", "role": "JUG", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Saber", "name": "Saber", "role": "MID", "nat": "CN", "age": null, "rating": 75, "sub": false}, {"id": "Hena", "name": "Hena", "role": "ADC", "nat": "KR", "age": null, "rating": 77, "sub": false}, {"id": "Xiaoxia", "name": "Xiaoxia", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": false}]}, {"name": "ThunderTalk Gaming", "short": "TT", "cn": "ThunderTalk Gaming", "tier": 4, "players": [{"id": "Keshi", "name": "Keshi", "role": "TOP", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Junhao", "name": "Junhao", "role": "JUG", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Heru", "name": "Heru", "role": "MID", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Ryan3", "name": "Ryan3", "role": "ADC", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Feather", "name": "Feather", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": false}]}, {"name": "Oh My God", "short": "OMG", "cn": "OMG电子竞技俱乐部", "tier": 4, "players": [{"id": "Hery", "name": "Hery", "role": "TOP", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Juhan", "name": "Juhan", "role": "JUG", "nat": "CN", "age": null, "rating": 72, "sub": false}, {"id": "haichao", "name": "haichao", "role": "MID", "nat": "CN", "age": null, "rating": 76, "sub": false}, {"id": "Starry", "name": "Starry", "role": "ADC", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Moham", "name": "Moham", "role": "SUP", "nat": "CN", "age": null, "rating": 71, "sub": false}]}, {"name": "LGD Gaming", "short": "LGD", "cn": "LGD大鹅", "tier": 5, "players": [{"id": "sasi", "name": "sasi", "role": "TOP", "nat": "CN", "age": null, "rating": 70, "sub": false}, {"id": "Heng", "name": "Heng", "role": "JUG", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Tangyuan", "name": "Tangyuan", "role": "MID", "nat": "CN", "age": null, "rating": 72, "sub": false}, {"id": "Shaoye", "name": "Shaoye", "role": "ADC", "nat": "CN", "age": null, "rating": 71, "sub": false}, {"id": "ycx", "name": "ycx", "role": "SUP", "nat": "CN", "age": null, "rating": 68, "sub": false}]}]}};
@@ -3771,6 +3790,12 @@ function migrateSave(s){
     initTeamBonds();
     S = prevS;
   }
+  if(!s.mates || typeof s.mates !== 'object'){
+    s.mates = {};
+    const prevS = S; S = s;
+    seedMates();
+    S = prevS;
+  }
   return s;
 }
 
@@ -3877,6 +3902,7 @@ function newGame(userTeam, opts={}){
   if(opts.custom) setupCustomTeam(userTeam, opts.custom);
   Object.values(S.teams).forEach(t=>{ autoLineup(t.key); trimRoster(t.key); });
   initTeamBonds();
+  seedMates();
   // LPL 2026 第一赛段分组（官方：按2025排名）
   S.lplOrder = ['BLG','AL','TES','IG','JDG','WBG','NIP','WE','EDG','TT','LGD','UP','LNG','OMG'].filter(k=>S.teams[k]);
   Object.values(S.teams).filter(t=>t.region==='LPL'&&!S.lplOrder.includes(t.key)).forEach(t=>S.lplOrder.push(t.key));
@@ -4310,6 +4336,133 @@ function evolveTeamBonds(isOffseason){
       if(nv < 4) delete S.bonds[pk]; else S.bonds[pk] = nv;
     }
   }
+}
+
+// ================= 羁绊词条（同队首发满一年才生效，词条属于选手本人，可随队员转会；拆散半年后过期） =================
+// S.mates[pairKey] = { y: 同队首发年数（每半个赛季 +0.5）, sep: 拆散时的赛历时刻（年份 + 赛程进度） | 缺省 }
+const MATE_MIN_YEARS = 1;
+const BOND_TAG_CAP = 1.5;
+const BOND_TAG_DEFS = {
+  bot:     { label:'下路双人组', desc:'AD 与辅助同队首发满 1 年：对线期 +0.3' },
+  midjg:   { label:'中野双子星', desc:'中单与打野同队首发满 1 年：前中期 +0.3' },
+  topjg:   { label:'上野联动',   desc:'上单与打野同队首发满 1 年：对线期 +0.3' },
+  jgsup:   { label:'野辅游走',   desc:'打野与辅助同队首发满 1 年：对线期 +0.3' },
+  vet2:    { label:'老搭档',     desc:'首发中有两人同队满 2 年：全程 +0.2' },
+  vet3:    { label:'多年战友',   desc:'首发中有两人同队满 3 年：全程 +0.3（替代老搭档）' },
+  four:    { label:'四人铁核',   desc:'四名首发互相同队满 1 年：全程 +0.4' },
+  five:    { label:'原班五人组', desc:'五名首发互相同队满 1 年：全程 +0.6' },
+  dynasty: { label:'王朝班底',   desc:'五人同队满 2 年且期间一起夺得世界赛冠军：全程 +0.5，国际赛淘汰赛再 +0.3' },
+};
+function mateClock(){
+  if(!S) return 0;
+  const n=(S.events||[]).length||1;
+  return (S.year||0) + Math.min(n-1, S.evIdx||0)/n;
+}
+function mateYears(a,b){
+  if(!S || !S.mates || !a || !b || a===b) return 0;
+  const m=S.mates[pairKey(a,b)];
+  return m ? (m.y||0) : 0;
+}
+function lineupPairsOf(t){
+  const ids=ROLES.map(r=>t.lineup && t.lineup[r]).filter(id=>id && P(id) && P(id).team===t.key);
+  const out=[];
+  for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++) out.push([ids[i],ids[j]]);
+  return out;
+}
+// 半个赛季结算：同队首发的搭档 +0.5 年
+function accrueMates(){
+  if(!S) return;
+  S.mates=S.mates||{};
+  Object.values(S.teams).forEach(t=>{
+    for(const [a,b] of lineupPairsOf(t)){
+      const k=pairKey(a,b), m=S.mates[k]||(S.mates[k]={y:0});
+      m.y=Math.round(((m.y||0)+0.5)*10)/10; delete m.sep;
+    }
+  });
+}
+// 检查拆散/重聚/过期：同队（含替补）即视为未拆散；拆散后过半年仍未重聚则词条过期
+function refreshMates(){
+  if(!S || !S.mates) return;
+  const now=mateClock();
+  for(const k of Object.keys(S.mates)){
+    const m=S.mates[k], [a,b]=k.split('|'), pa=P(a), pb=P(b);
+    const together=pa && pb && pa.team && pa.team===pb.team && !pa.retired && !pb.retired;
+    if(together){ delete m.sep; continue; }
+    if(m.sep==null){ m.sep=now; continue; }
+    if(now-m.sep>=0.5-1e-9) delete S.mates[k];
+  }
+}
+// 开局：已经长期磨合的同队首发（默契 ≥72，含现实核心班底）按满 1 年起算
+function seedMates(){
+  if(!S) return;
+  S.mates=S.mates||{};
+  Object.values(S.teams).forEach(t=>{
+    for(const [a,b] of lineupPairsOf(t)){
+      const k=pairKey(a,b);
+      if(!S.mates[k] && (S.bonds&&S.bonds[k]||0)>=72) S.mates[k]={y:MATE_MIN_YEARS};
+    }
+  });
+}
+// 拆散后的剩余期限说明（选手资料用）
+function mateExpiryText(m){
+  if(!m || m.sep==null) return '';
+  const end=m.sep+0.5, y=Math.floor(end+1e-9);
+  return `约 ${y} 赛季${end-y<0.5?'上半程':'下半程'}过期`;
+}
+function playerMateTags(pid){
+  if(!S || !S.mates) return [];
+  const out=[];
+  for(const [k,m] of Object.entries(S.mates)){
+    if((m.y||0)<MATE_MIN_YEARS) continue;
+    const [a,b]=k.split('|'); if(a!==pid && b!==pid) continue;
+    const other=P(a===pid?b:a); if(!other) continue;
+    out.push({pid:other.pid, tag:playerTag(other), years:m.y, split:m.sep!=null, expiry:mateExpiryText(m)});
+  }
+  return out.sort((x,y)=>y.years-x.years);
+}
+function wonWorldsTogether(pids, sinceYear){
+  return (S.honors||[]).some(h=>h && h.ev==='worlds' && (h.year||0)>=sinceYear && Array.isArray(h.champRoster)
+    && pids.every(id=>h.champRoster.includes(id)));
+}
+// 首发五人的羁绊词条与加成。lineup: {TOP,JUG,MID,ADC,SUP} → pid
+function lineupBondTags(lineup){
+  const res={ tags:[], early:0, mid:0, late:0, big:0 };
+  if(!S || !lineup) return res;
+  const ok=(a,b,min=MATE_MIN_YEARS)=>a && b && mateYears(a,b)>=min;
+  const add=(k, members, e, m, l, big=0)=>{
+    res.tags.push({ key:k, ...BOND_TAG_DEFS[k], members:members.map(id=>playerTag(P(id))) });
+    res.early+=e; res.mid+=m; res.late+=l; res.big+=big;
+  };
+  if(ok(lineup.ADC, lineup.SUP)) add('bot', [lineup.ADC, lineup.SUP], 0.3, 0, 0);
+  if(ok(lineup.MID, lineup.JUG)) add('midjg', [lineup.MID, lineup.JUG], 0.3, 0.3, 0);
+  if(ok(lineup.TOP, lineup.JUG)) add('topjg', [lineup.TOP, lineup.JUG], 0.3, 0, 0);
+  if(ok(lineup.JUG, lineup.SUP)) add('jgsup', [lineup.JUG, lineup.SUP], 0.3, 0, 0);
+  const ids=ROLES.map(r=>lineup[r]).filter(Boolean);
+  {
+    const pairs=[];
+    for(let i=0;i<ids.length;i++) for(let j=i+1;j<ids.length;j++){ const y=mateYears(ids[i],ids[j]); if(y>=2) pairs.push([ids[i],ids[j],y]); }
+    pairs.sort((a,b)=>b[2]-a[2]);
+    if(pairs.length){
+      const k=pairs[0][2]>=3?'vet3':'vet2', v=k==='vet3'?0.3:0.2;
+      const mem=[...new Set(pairs.filter(x=>x[2]>=(k==='vet3'?3:2)).slice(0,3).flatMap(x=>[x[0],x[1]]))];
+      add(k, mem, v, v, v);
+    }
+  }
+  const clique=(list,min)=>list.every((a,i)=>list.slice(i+1).every(b=>ok(a,b,min)));
+  if(ids.length===5 && clique(ids,MATE_MIN_YEARS)){
+    add('five', ids, 0.6, 0.6, 0.6);
+    if(clique(ids,2) && wonWorldsTogether(ids, (S.year||0)-2)) add('dynasty', ids, 0.5, 0.5, 0.5, 0.3);
+  } else if(ids.length>=4){
+    for(let skip=0; skip<ids.length; skip++){
+      const four=ids.filter((_,i)=>i!==skip);
+      if(four.length===4 && clique(four,MATE_MIN_YEARS)){ add('four', four, 0.4, 0.4, 0.4); break; }
+    }
+  }
+  for(const k of ['early','mid','late','big']) res[k]=Math.min(BOND_TAG_CAP, Math.round(res[k]*100)/100);
+  return res;
+}
+function teamBondTags(teamKey){
+  const t=T(teamKey); return lineupBondTags(t ? t.lineup : null);
 }
 
 // 隐藏特质：stab 稳定性（波动倍率，越低越稳）、big 大赛系数、ko 淘汰赛系数（能力点）、res 抗压（心态韧性倍率）、base 历来表现基线
@@ -5738,12 +5891,16 @@ function draftPower(d, side){
   ci.notes.unshift(...notes,...risks);
   const chem = teamChemistry(team);
   const chemB = chem.bonus; // 团队化学反应轻中度加成（满默契约 +2.0，生疏拼凑约 -1.8）
+  // 羁绊词条小加成（同队首发满一年；国际赛淘汰赛另有王朝班底加成），各阶段封顶 BOND_TAG_CAP
+  const bt = lineupBondTags(Object.fromEntries(ROLES.map(r=>[r, lu[r] && lu[r].pid])));
+  const btBig = d.ctx && d.ctx.intl && d.ctx.ko ? bt.big : 0;
+  const btE = Math.min(BOND_TAG_CAP, bt.early+btBig), btM = Math.min(BOND_TAG_CAP, bt.mid+btBig), btL = Math.min(BOND_TAG_CAP, bt.late+btBig);
   return {
-    power: s/5 + (ci.score + tacShare + tactics.score)*DRAFT_COMPOSITION_WEIGHT + chemB,
-    early: earlyP + (ci.early*1.1 + tacShare + tacEarly + tactics.early)*DRAFT_COMPOSITION_WEIGHT + chemB*0.85,
-    mid:   midP   + (ci.mid + ci.score*0.6 + tacShare + tactics.mid)*DRAFT_COMPOSITION_WEIGHT + chemB*1.05,
-    late:  lateP  + (ci.late*1.15 + ci.score*0.7 + tacShare*0.8 + tactics.late)*DRAFT_COMPOSITION_WEIGHT + chemB*1.1,
-    comp: ci, chem, det, tactics:{notes,risks}
+    power: s/5 + (ci.score + tacShare + tactics.score)*DRAFT_COMPOSITION_WEIGHT + chemB + (btE+btM+btL)/3,
+    early: earlyP + (ci.early*1.1 + tacShare + tacEarly + tactics.early)*DRAFT_COMPOSITION_WEIGHT + chemB*0.85 + btE,
+    mid:   midP   + (ci.mid + ci.score*0.6 + tacShare + tactics.mid)*DRAFT_COMPOSITION_WEIGHT + chemB*1.05 + btM,
+    late:  lateP  + (ci.late*1.15 + ci.score*0.7 + tacShare*0.8 + tactics.late)*DRAFT_COMPOSITION_WEIGHT + chemB*1.1 + btL,
+    comp: ci, chem, bondTags: bt.tags, det, tactics:{notes,risks}
   };
 }
 
@@ -6883,8 +7040,11 @@ function simCurrentRound(){
 }
 function advanceEvent(){
   const ev=curEvent(); if(!ev.done) return;
+  const midIdx=Math.floor(S.events.length/2), beforeMid=S.evIdx<midIdx;
   S.evIdx++;
   if(S.evIdx>=S.events.length){ S.evIdx=S.events.length-1; }
+  if(beforeMid && S.evIdx>=midIdx) accrueMates();
+  refreshMates();
   const nxt=curEvent();
   if(nxt && nxt.type==='off') EV.off.init(nxt);
 }
@@ -7130,6 +7290,7 @@ function aiSuperteamChase(lplRanked){
 function lastLplSplit(){ return [...S.events].reverse().find(e=>/^lpl_s[123]$/.test(e.type) && e.done) || S.events.find(e=>e.type==='lpl_s3'); }
 function finishOffseason(){
   const y=S.year;
+  accrueMates();
   const np = ensureNextPatch();
   Object.values(S.players).forEach(p=>{ if(!p.team || p.contract>y) return;
     if(p.team===S.user){ if(!p.renewed){ const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; addNews(`离队：${playerTag(p)} 合同到期离队，成为自由球员。`);} }
@@ -7169,6 +7330,7 @@ function finishOffseason(){
   S.history = S.history||[]; S.history.push({year:y, points:{...S.points}, lpl:S.events.filter(e=>/lpl_s/.test(e.type)).map(e=>e.res.champ), fst:championOf('fst'), msi:championOf('msi'), ewc:championOf('ewc'), worlds:championOf('worlds')});
   S.lplOrder=ranked;
   buildSeason();
+  refreshMates();
   if(userTrainLogs.length) addNews(`🎯 冬训成果：${userTrainLogs.join('；')}。`);
   addNews(`🎆 ${S.year} 赛季正式开启！版本 ${np.ver} 实装上线。`);
 }
@@ -7303,7 +7465,7 @@ function newClassicGame(userShort, opts={}){
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
   if(opts.custom) setupCustomTeam(userKey, opts.custom);
   Object.values(S.teams).forEach(t=>{ if(!(opts.custom && t.key===userKey)) ensureRoster(t.key); autoLineup(t.key); trimRoster(t.key); });
-  initTeamBonds();
+  initTeamBonds(); seedMates();
   S.lplOrder = Object.values(S.teams).filter(t=>t.region==='LPL').map(t=>t.key);
   classicBuildSeason({rosterSetup:true});
   addNews(opts.custom
@@ -11052,7 +11214,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.15',
+  currentVersion: '2.2.16',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }
@@ -12067,7 +12229,7 @@ function backToLobby(){
   Object.assign(UI, {view:'home', modal:null, match:null, replay:null, evSel:null, db:{region:null, team:null}, entry:'lobby', pickTeam:false, lobbyTab:'saves'});
 }
 function toast(t){ UI.toast=t; render(); setTimeout(()=>{ if(UI.toast===t){UI.toast=null; render();} },3000); }
-const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; return `<span class="tt ${cls} ${k===S.user?'me':''}" title="${esc(t.name)}"><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
+const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; const click=!UI.match; return `<span class="tt ${cls} ${k===S.user?'me':''}${click?' tt-click':''}" title="${esc(t.name)}${click?' · 点击查看战队资料卡':''}"${click?` data-a="teamCard" data-k="${esc(k)}"`:''}><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
 const champName = c => c? (CH[c]?CH[c].cn:c) : '';
 const ovrBadge = v => `<b class="ovr ${Math.round(v)>=90?'s':v>=80?'a':v>=72?'b':'c'}">${Math.round(v)}</b>`;
 // 稀有度：按当前能力（取整后）实时划分，SSR 90+ 红、SR 82–89 金、R 82 以下蓝
@@ -12783,6 +12945,7 @@ VIEWS.roster = () => {
   return `<section class="card roster-view"><h2>${esc(t.name)} ${t.cn?`<small>${esc(t.cn)}</small>`:''}</h2>
    <p>战力 ${ovrBadge(teamOvr(S.user))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span> · 预算 ${fmtMoney(t.budget)} · 年薪总额 ${fmtMoney(sal)} · 阵容 <b class="${ps.length>ROSTER_MAX?'r':''}">${ps.length}/${ROSTER_MAX}</b> · 首发外援 ${starters(S.user).filter(isForeign).length}/2</p>
    <div class="chem-bar-row">${coresHtml}</div>
+   ${bondTagsHtml(S.user)}
    <p class="rs-note muted">${ico('chem')} 默契：选手与当前其余首发队友的平均羁绊（<span class="bd-val hi">72+</span> 高 · <span class="bd-val mid">50–71</span> 中 · <span class="bd-val lo">&lt;50</span> 低），同队出战越久越高，并影响团队化学反应。</p>
    ${probs()}
    <div class="rs-head"><h3>首发</h3><button class="btn sm ghost" data-a="autoLineup">自动最佳合规阵容</button></div>
@@ -12908,7 +13071,9 @@ VIEWS.events = () => {
   const i = UI.evSel==null? S.evIdx : UI.evSel;
   const evs=S.events.map((e,k)=>[e,k]).filter(([e])=>!['window','off'].includes(e.type));
   const ev=S.events[i];
-  return `<section class="card"><div class="evtabs">${evs.map(([e,k])=>`<a data-a="evSel" data-i="${k}" class="${k===i?'on':''}">${esc((eventInfo(e)||{}).name||'')}</a>`).join('')}</div>
+  const histTab = `<a data-a="evHist" class="${UI.evSel==='hist'?'on':''}">${ico('trophy','gold')} 历届世界赛</a>`;
+  if(UI.evSel==='hist') return `<section class="card"><div class="evtabs">${evs.map(([e,k])=>`<a data-a="evSel" data-i="${k}">${esc((eventInfo(e)||{}).name||'')}</a>`).join('')}${histTab}</div>${worldsHistoryHtml()}</section>`;
+  return `<section class="card"><div class="evtabs">${evs.map(([e,k])=>`<a data-a="evSel" data-i="${k}" class="${k===i?'on':''}">${esc((eventInfo(e)||{}).name||'')}</a>`).join('')}${histTab}</div>
    ${!ev||['window','off'].includes(ev.type)?'<p>请选择赛事</p>': !ev.started?'<p class="muted">赛事尚未开始。</p><p class="fmt">'+esc((eventInfo(ev)||{}).fmt||'')+'</p>' :
      ev.stages.map(st=>stageView(st)).join('') + eventSummary(ev)}</section>`;
 };
@@ -13299,6 +13464,7 @@ function dbPlayerModal(pid, opts={}){
         ${regional?kv('赛区标签', regional):''}
         ${honors?kv('荣誉', honors):''}
         ${t?kv('默契', `<span class="bd-val ${bondCls(bd)}">${bd}</span> <small class="muted">与其余首发队友的平均羁绊</small>`):''}
+        ${playerMatesHtml(p)}
         ${kv('身价', fmtMoney(playerValue(p)))}
         ${kv('年薪', fmtMoney(p.salary||0))}
         ${kv('合同至', p.contract!=null?p.contract:'—')}
@@ -13357,6 +13523,86 @@ function teamHonorList(key){
   }
   return out.sort((a,b)=>(b.year||0)-(a.year||0));
 }
+// ================= 历届世界赛冠军榜（存档开始前的年份用真实历史补全） =================
+const REAL_WORLDS = [
+  [2011,'Fnatic','EU','against All authority'],
+  [2012,'台北暗杀星 TPA','LMS','Azubu Frost'],
+  [2013,'SK Telecom T1','LCK','皇族 Royal Club'],
+  [2014,'Samsung White','LCK','星辰皇族 Star Horn Royal Club'],
+  [2015,'SK Telecom T1','LCK','KOO Tigers'],
+  [2016,'SK Telecom T1','LCK','Samsung Galaxy'],
+  [2017,'Samsung Galaxy','LCK','SK Telecom T1'],
+  [2018,'Invictus Gaming IG','LPL','Fnatic'],
+  [2019,'FunPlus Phoenix FPX','LPL','G2 Esports'],
+  [2020,'DAMWON Gaming','LCK','苏宁 Suning'],
+  [2021,'EDward Gaming EDG','LPL','DWG KIA'],
+  [2022,'DRX','LCK','T1'],
+  [2023,'T1','LCK','微博 Weibo Gaming'],
+  [2024,'T1','LCK','Bilibili Gaming BLG'],
+  [2025,'T1','LCK','KT Rolster'],
+];
+function saveStartYear(){
+  if(S.classic && S.classic.start) return S.classic.start;
+  const ys=(S.history||[]).map(h=>h.year).concat((S.honors||[]).map(h=>h&&h.year).filter(Boolean));
+  return Math.min(2026, S.year, ...ys);
+}
+function worldsHistoryHtml(){
+  const start=saveStartYear();
+  const game=(S.honors||[]).filter(h=>h && h.ev==='worlds' && h.champ).sort((a,b)=>b.year-a.year);
+  const gameYears=new Set(game.map(h=>h.year));
+  const plTag=id=>{ const p=P(id); return p?`<a class="wh-pl" data-a="dbPlayer" data-p="${esc(id)}">${esc(playerTag(p))}</a>`:''; };
+  const rows=game.map(h=>`<tr><td class="wh-y">${h.year}</td><td>${ico('trophy','gold')} ${teamTag(h.champ)}</td><td>${h.runner?teamTag(h.runner):'—'}</td><td>${h.fmvp&&P(h.fmvp)?plTag(h.fmvp):h.fmvpTag?esc(h.fmvpTag):'—'}</td><td class="wh-roster">${(h.champRoster||[]).map(plTag).filter(Boolean).join(' · ')||'—'}</td></tr>`);
+  const real=REAL_WORLDS.filter(([y])=>y<start && !gameYears.has(y)).sort((a,b)=>b[0]-a[0])
+    .map(([y,c,r,ru])=>`<tr class="wh-real"><td class="wh-y">${y}</td><td>${ico('trophy','gold')} <b>${esc(c)}</b> <small class="muted">${esc(r)}</small></td><td>${esc(ru)}</td><td>—</td><td><span class="wh-badge">真实历史</span></td></tr>`);
+  const champCount={};
+  game.forEach(h=>{ champCount[h.champ]=(champCount[h.champ]||0)+1; });
+  const top=Object.entries(champCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return `<h2>${ico('trophy','gold')} 历届全球总决赛冠军</h2>
+    <p class="muted">${start} 赛季起为本存档实际打出的结果；更早的年份为现实世界的历届冠军。点击战队名可查看战队资料卡。</p>
+    ${top.length?`<div class="wh-top">${top.map(([k,n])=>`<span class="wh-topi">${teamTag(k)} <b>${n}</b> 冠</span>`).join('')}</div>`:''}
+    ${rows.length||real.length?`<table class="tbl wh-tbl"><tr><th>年份</th><th>冠军</th><th>亚军</th><th>FMVP</th><th>冠军首发</th></tr>${rows.join('')}${real.join('')}</table>`:'<p class="muted">还没有世界赛冠军记录。</p>'}`;
+}
+
+// ================= 战队资料卡与羁绊词条 =================
+function bondTagsHtml(key, opts={}){
+  const bt = typeof teamBondTags==='function' ? teamBondTags(key) : {tags:[]};
+  if(!bt.tags.length) return opts.full ? '<p class="muted bt-none">首发中还没有同队满 1 年的搭档，暂无羁绊词条。</p>' : '';
+  return `<div class="bt-row">${bt.tags.map(t=>`<span class="bt-tag bt-${t.key}" title="${esc(t.desc)}">${ico('chem')} <b>${esc(t.label)}</b>${opts.full?` <small>${t.members.map(esc).join(' · ')}</small>`:''}</span>`).join('')}</div>
+    ${opts.full?`<ul class="bt-desc">${bt.tags.map(t=>`<li><b>${esc(t.label)}</b>：${esc(t.desc)}</li>`).join('')}</ul>`:''}`;
+}
+function playerMatesHtml(p){
+  if(typeof playerMateTags!=='function') return '';
+  const ms=playerMateTags(p.pid);
+  if(!ms.length) return '';
+  const fmtY=y=>Number.isInteger(y)?`${y}`:y.toFixed(1);
+  const li=ms.map(m=>m.split
+    ? `<li class="pm-split"><a data-a="dbPlayer" data-p="${esc(m.pid)}">${esc(m.tag)}</a> <small>前搭档 · 同队 ${fmtY(m.years)} 年 · ${esc(m.expiry)}</small></li>`
+    : `<li><a data-a="dbPlayer" data-p="${esc(m.pid)}">${esc(m.tag)}</a> <small>同队首发 ${fmtY(m.years)} 年</small></li>`).join('');
+  return `<tr><th>搭档</th><td><ul class="pm-list">${li}</ul><small class="muted">同队首发满 1 年可形成羁绊词条；转会后一起到新队仍有效，拆散半年后过期。</small></td></tr>`;
+}
+function teamCardModal(key){
+  return () => {
+    const t=T(key);
+    if(!t) return `<h3>战队资料卡</h3><p class="muted">该战队不存在。</p><div class="btns"><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+    const { slots, subs } = dbSquad(t);
+    const chem = teamChemistry(key);
+    const pl = p => `<a class="tc-p" data-a="dbPlayer" data-p="${esc(p.pid)}">${esc(playerTag(p))}</a>`;
+    const starterRows = slots.map(({r,p})=>`<tr><td><span class="tagon">${ROLE_CN[r]}</span></td><td>${p?pl(p):'<em class="muted">空缺</em>'}</td><td>${p?ovrBadge(p.rating||0):''}</td><td>${p?esc(p.nat||''):''}</td><td>${p&&p.age!=null?p.age+' 岁':''}</td></tr>`).join('');
+    const coach = key===S.user ? '<span class="tagon">我的战队</span>' : '';
+    return `<div class="tcard">
+      <h3>${esc(t.name||t.short||key)} ${t.cn?`<small>${esc(t.cn)}</small>`:''} ${coach}</h3>
+      <p>${esc(t.region||'')} · 战力 ${ovrBadge(teamOvr(key))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span>${t.budget!=null?` · 预算 ${fmtMoney(t.budget)}`:''}</p>
+      <h4>羁绊词条</h4>
+      ${bondTagsHtml(key,{full:true})}
+      <h4>首发</h4>
+      <table class="tbl tc-tbl">${starterRows}</table>
+      <h4>替补 <small class="muted">${subs.length} 人</small></h4>
+      ${subs.length?`<p class="tc-subs">${subs.map(p=>`${pl(p)} <small class="muted">${ROLE_CN[p.role]||''}</small>`).join('　')}</p>`:'<p class="muted">暂无替补。</p>'}
+      ${honorWallHtml(key)}
+      </div><div class="btns"><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+  };
+}
+
 // 荣誉墙：冠军为奖杯牌，亚军为小号银牌
 function honorWallHtml(key){
   const hs = teamHonorList(key);
@@ -14502,6 +14748,8 @@ const ACT = {
     toast(`${ph.label}完成${n}${u?`，我方最后一场${u.won?'胜':'负'}：${teamName(u.a)} ${u.s[0]}:${u.s[1]} ${teamName(u.b)}`:''}${ph.stopsAt?`，停在「${ph.stopsAt}」开始前`:''}`);
   },
   evSel:d=>{ UI.evSel=+d.i; render(); },
+  evHist:()=>{ UI.evSel='hist'; render(); },
+  teamCard:d=>{ if(UI.match || !T(d.k)) return; UI.modal=teamCardModal(d.k); render(); },
   showMatch:d=>{ UI.modal=matchDetail(d.m); render(); },
   autoLineup:()=>{ autoLineup(S.user); save(); render(); },
   setStarter:d=>{ T(S.user).lineup[d.r]=d.p; save(); render(); },

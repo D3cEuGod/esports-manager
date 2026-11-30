@@ -1500,3 +1500,22 @@ body.cb-lock{overflow:hidden}
 .slot-warn{color:var(--ac)}
 .lobby-settings .card{margin-bottom:0}
 @media(max-width:900px){.slot-grid{grid-template-columns:1fr}}
+
+/* ===== 战队资料卡 / 羁绊词条 / 历届世界赛 ===== */
+.tt.tt-click{cursor:pointer}.tt.tt-click:hover b{text-decoration:underline;text-underline-offset:3px}
+.bt-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bt-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border:1px solid #c9b46a;background:#fbf6e4;color:#6b5410;font-size:13px}
+.bt-tag small{color:#8a7430;font-weight:400}
+.bt-tag.bt-bot{border-color:#8fc1e8;background:#eef6fd;color:#174f7a}.bt-tag.bt-bot small{color:#3d6f96}
+.bt-tag.bt-midjg{border-color:#c3a7e6;background:#f6f0fd;color:#4f2a7f}.bt-tag.bt-midjg small{color:#6e4f99}
+.bt-tag.bt-four,.bt-tag.bt-five{border-color:#96d8cb;background:#eef9f6;color:#0b6156}.bt-tag.bt-four small,.bt-tag.bt-five small{color:#2f7f73}
+.bt-tag.bt-dynasty{border-color:#d9a400;background:linear-gradient(90deg,#fff4c9,#ffe79a);color:#5a3f00;font-weight:700}
+.bt-desc{margin:4px 0 8px;padding-left:18px;font-size:12px;color:var(--mu)}
+.tcard h4{margin:14px 0 6px}.tc-tbl td{padding:4px 8px}.tc-p,.wh-pl,.pm-list a{cursor:pointer;color:var(--ac);text-decoration:none}.tc-p:hover,.wh-pl:hover,.pm-list a:hover{text-decoration:underline}
+.tc-subs{line-height:1.9}
+.pm-list{margin:0 0 4px;padding-left:16px}.pm-list li.pm-split{opacity:.75}
+.wh-tbl td{vertical-align:middle}.wh-y{font-family:var(--num);font-weight:700;font-size:16px}
+.wh-real{color:var(--mu)}.wh-real b{color:var(--ink)}
+.wh-badge{font-size:11px;padding:1px 6px;border:1px solid var(--ln);color:var(--mu)}
+.wh-roster{font-size:13px}
+.wh-top{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 12px}.wh-topi{padding:4px 10px;border:1px solid var(--ln)}

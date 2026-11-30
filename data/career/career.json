@@ -1,0 +1,3804 @@
+{
+ "pot99": [
+  "Faker",
+  "Uzi"
+ ],
+ "note": "生涯耐久 1-20：按选手真实生涯（何时不再是顶级联赛首发 / 退役年龄）设定。conf=high/mid 为有依据的估计，default=资料不足按普通生涯（10，22 岁及以下 11）。子代理整理于 2026-11-30，主要依据模型知识，网页搜索没有返回可用摘要。",
+ "players": {
+  "369": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.2000, LPL starter since 2019, active"
+  },
+  "665": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "957": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Bin": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2003, BLG top star since 2021, active"
+  },
+  "XUN": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2001, LPL jungler, active"
+  },
+  "knight": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1999, top LPL mid since 2019, active at 27"
+  },
+  "Viper": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.2000, elite ADC since 2018, active at 26"
+  },
+  "ON": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2002, LPL support, active"
+  },
+  "Flandre": {
+   "lon": 17,
+   "conf": "mid",
+   "why": "b.1997, LPL top starter since 2015, still starting at 28"
+  },
+  "Tarzan": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1999, LCK jungler since 2018, peak declined mid-20s"
+  },
+  "Shanks": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2001, LPL mid, active"
+  },
+  "Hope": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2000, LPL ADC since 2019, active"
+  },
+  "Kael": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Breathe": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2001, LPL top, active"
+  },
+  "Tian": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.2000, elite LPL jungler since 2018, active"
+  },
+  "Creme": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2003, young LPL mid, active"
+  },
+  "JackeyLove": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.2000, top ADC since 2018, active at 26"
+  },
+  "fengyue": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ZUIAN": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "TheShy": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.2000, injuries; declined by ~23-24 after 2020"
+  },
+  "Wei": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2003, young LPL jungler, active"
+  },
+  "Rookie": {
+   "lon": 17,
+   "conf": "mid",
+   "why": "b.1997, LPL starter 2017-2025 into age 28"
+  },
+  "JiaQi": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Meiko": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1998, LPL support since 2016, still starting at 27"
+  },
+  "Soboro": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Xiaoxu": {
+   "lon": 10,
+   "conf": "low",
+   "why": "young LPL top, little history"
+  },
+  "JunJia": {
+   "lon": 10,
+   "conf": "low",
+   "why": "young jungler, little history"
+  },
+  "HongQ": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "GALA": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2001, LPL ADC elite 2019-2023, active"
+  },
+  "Vampire": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zika": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2002, young LPL top, active"
+  },
+  "Jiejie": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2001, LPL jungler since 2021, active"
+  },
+  "Xiaohu": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1998, top LPL mid since 2018, active at 28"
+  },
+  "Elk": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2001, LPL ADC since 2021, active"
+  },
+  "Erha": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "sheer": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Croco": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2000, LCK/LPL jungler, active"
+  },
+  "BuLLDoG": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "1xn": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Missing": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "LPL support since 2019, active"
+  },
+  "5t5": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "fishone": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "OvO": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zdz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Xiaohao": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Angel": {
+   "lon": 10,
+   "conf": "low",
+   "why": "LPL mid, little history"
+  },
+  "Leave": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Parukia": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "HOYA": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Guwon": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Care": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Assum": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zhuo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cube": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Monki": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Karis": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "About": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "yaoyao": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Liangchen": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Grizzly": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Saber": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hena": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Xiaoxia": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Keshi": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Junhao": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Heru": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ryan3": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Feather": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hery": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Juhan": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "haichao": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Starry": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Moham": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "sasi": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Heng": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tangyuan": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Shaoye": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ycx": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kiin": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1999, LCK top since 2018, still elite at 27"
+  },
+  "Canyon": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.2001, elite jungler since 2020, active"
+  },
+  "Chovy": {
+   "lon": 17,
+   "conf": "mid",
+   "why": "b.2001, elite mid since 2019, extreme discipline"
+  },
+  "Ruler": {
+   "lon": 17,
+   "conf": "high",
+   "why": "b.1998, elite ADC 2017-2025, still top at 27"
+  },
+  "Duro": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Doran": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, T1 top, Worlds champ, active"
+  },
+  "Oner": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.2002, elite jungler since 2020, active"
+  },
+  "Faker": {
+   "lon": 20,
+   "conf": "high",
+   "why": "b.1996, elite since 2013, still top at 30"
+  },
+  "Peyz": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2005, young elite ADC"
+  },
+  "Keria": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.2002, elite support since 2020"
+  },
+  "Zeus": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.2004, elite top since 2020"
+  },
+  "Kanavi": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, elite jungler 2020-, peak fading mid-20s"
+  },
+  "Zeka": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2002, elite mid since 2021"
+  },
+  "Gumayusi": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.2002, elite ADC since 2021"
+  },
+  "Delight": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Siwoo": {
+   "lon": 11,
+   "conf": "low",
+   "why": "young LCK top, active"
+  },
+  "Lucid": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2005, young LCK jungler"
+  },
+  "ShowMaker": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.2000, elite mid since 2019, active"
+  },
+  "Smash": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.2006, young ADC prospect"
+  },
+  "Career": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "PerfecT": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cuzz": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1999, elite jungler 2018-2022, declined mid-20s"
+  },
+  "Bdd": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1999, LCK mid 2018-2024 starter to ~25"
+  },
+  "Aiming": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.1999, top ADC 2018-2022, declined ~24"
+  },
+  "Pollu": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ghost": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1998, LCK support since 2018, no longer top"
+  },
+  "Clear": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Raptor": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "VicLa": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Diable": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kellin": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Daystar": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kingen": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, LCK top since 2020"
+  },
+  "Sponge": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Scout": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1998, elite LCK mid since 2017, active at 28"
+  },
+  "Taeyoon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lehends": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1998, elite LCK support since 2017"
+  },
+  "Calix": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "DuDu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Pyosik": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, LCK jungler since 2019"
+  },
+  "Clozer": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2003, young LCK mid"
+  },
+  "deokdam": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, LCK ADC since 2019"
+  },
+  "Peter": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Life": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2003, young LCK support"
+  },
+  "Casting": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "GIDEON": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Fisher": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Teddy": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1998, LCK ADC 2017-2025, long run"
+  },
+  "Namgung": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Roamer": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rich": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Vincenzo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ucal": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2000, LCK mid since 2020, modest"
+  },
+  "Jiwoo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Andil": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "BrokenBlade": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.2000, LEC top since 2019, active"
+  },
+  "SkewMond": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Caps": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1999, elite LEC mid since 2016, still top at 26"
+  },
+  "Hans Sama": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1999，至今顶级联赛首发"
+  },
+  "Labrov": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Canna": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2000, LCK/LEC top since 2020"
+  },
+  "Yike": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kyeahoo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Caliste": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.2002, young elite EU ADC"
+  },
+  "Busio": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Myrwn": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Elyoya": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.2000, elite EU jungler since 2019"
+  },
+  "Jojopyun": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Supa": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Alvaro": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Oscarinin": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ISMA": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jackies": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Flakked": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jun": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lot": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Noah": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Naak Nako": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lyncas": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "FIESTA": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Carzzy": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2000, EU ADC since 2019"
+  },
+  "Fleshy": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Humanoid": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, EU mid since 2018"
+  },
+  "Maynter": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rhilech": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Poby": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hans SamD": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Parus": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Razork": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "EU jungler since 2018, active"
+  },
+  "Vladi": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Upset": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1999, EU ADC since 2018, active"
+  },
+  "Lospa": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Empyros": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Wunder": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1998，长期 LEC 首发"
+  },
+  "Skeanz": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.2001, young EU jungler"
+  },
+  "SlowQ": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jopa": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Mikyx": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1998, EU support since 2015, still starter"
+  },
+  "LIDER": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rooster": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sheo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "nuc": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Paduck": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Stend": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Boukada": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Trymbi": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tracyn": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Daglas": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Serin": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hype": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Way": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ice": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zamudo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Inspired": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.2000, EU jungler since 2019"
+  },
+  "Saint": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Berserker": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Isles": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Morgan": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Josedeodo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Quid": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Yeon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "CoreJJ": {
+   "lon": 19,
+   "conf": "high",
+   "why": "b.1994, elite support 2015-2025, starter past 30"
+  },
+  "Thanatos": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Blaber": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1999, NA jungler since 2018, active"
+  },
+  "APA": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zven": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1996, EU/NA ADC since 2014, starter to ~28"
+  },
+  "Vulcan": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tactical": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gakgos": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gryffinn": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Quad": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Massu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cryogen": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Impact": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1995, NA top since 2013, starter to ~29"
+  },
+  "HamBak": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "DARKWINGS": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rahel": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Huhi": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Fudge": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1998, LCS/LCO top since 2018"
+  },
+  "Contractz": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zinie": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Bvoy": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zeyzal": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ceos": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Srtty": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "KryRa": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Calime": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sajed": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lyonz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Castle": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Denathor": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "eXyu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Palafox": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "FBI": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "IgNar": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Photon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "guigo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tatu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tutsz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ayu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jojo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zest": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Curse": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Feisty": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Duduhh": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ackerman": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "xyno": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "uZent": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Envy": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Bull": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "YoungJae": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Robo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cariok": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "keine": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Trigger": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kuri": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "curty": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Peach": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Momochi": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "BAO": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "cody": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Devost": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Booki": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Enga": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Snaker": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "TopLop": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "STEPZ": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "zvnts": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kaze": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Morttheus": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "frostyy": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ZekaS": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Disamis": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Mireu": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ceo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Scamber": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rest": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Shad0w": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Pout": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Doggo": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2002, young ADC"
+  },
+  "Kino": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Pungyeon": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Orca": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Pun": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hizto": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Dire": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Eddie": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Bie": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hiro02": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kiaya": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Draktharr": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Aress": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Artemis": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Taki": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Evi": {
+   "lon": 13,
+   "conf": "low",
+   "why": "LJL veteran top, many years"
+  },
+  "Van": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Aria": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Marble": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Vsta": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kratos": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gury": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Chika": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Harky": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "SiuLoong": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kati": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Puddin": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Seany": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Flauren": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "HongSuo": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Feng": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ShiauC": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "1Jiang": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Karsa": {
+   "lon": 17,
+   "conf": "high",
+   "why": "b.1996, top jungler 2014-2025, retired at 29 after 11 years"
+  },
+  "Maple": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.1997, LMS/PCS mid until ~2023"
+  },
+  "Betty": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1997, LMS/PCS ADC, strong into mid-20s"
+  },
+  "Woody": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Azhi": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "RayFarky": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Citrus": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "DFM Mid (unverified)": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kakkun": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Harp": {
+   "lon": 11,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Uzi (2018)": {
+   "lon": 5,
+   "conf": "high",
+   "why": "b.1997, wrist injuries ended top level at ~23"
+  },
+  "Clearlove7 (2017)": {
+   "lon": 17,
+   "conf": "high",
+   "why": "b.1993, top LPL jungler until ~2021 (28)"
+  },
+  "CaoMei": {
+   "lon": 6,
+   "conf": "mid",
+   "why": "b.1990, early LPL top, short top-level run"
+  },
+  "Clearlove": {
+   "lon": 17,
+   "conf": "high",
+   "why": "b.1993, top LPL jungler until 2021 (28)"
+  },
+  "Misaya": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1991, LPL mid peak ~2015-2018 (to 27)"
+  },
+  "WeiXiao": {
+   "lon": 9,
+   "conf": "mid",
+   "why": "b.1992, LPL ADC peak 2015-2017 (to ~25)"
+  },
+  "Fzzf": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gogoing": {
+   "lon": 6,
+   "conf": "mid",
+   "why": "b.1995, short LPL top career"
+  },
+  "LoveLin": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cool": {
+   "lon": 6,
+   "conf": "mid",
+   "why": "b.1993, early LPL mid, short"
+  },
+  "San": {
+   "lon": 6,
+   "conf": "low",
+   "why": "b.1993, short career"
+  },
+  "Bigpomelo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "GoDlike": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lucky": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Wh1t3zZ": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.1994 HK/GPL-era mid, faded by ~23; not RNG/EDG"
+  },
+  "Uzi": {
+   "lon": 5,
+   "conf": "high",
+   "why": "b.1997, retired 2019 at 22 due to chronic hand injuries"
+  },
+  "Tabe": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1992 HK support, retired after Worlds ~2016 at 24"
+  },
+  "PDD": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1991, IG-era top, retired ~2015 aged ~24"
+  },
+  "illuSioN": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zz1tai": {
+   "lon": 6,
+   "conf": "mid",
+   "why": "b.1997, EDG mid peak 2018-2019, retired by 23"
+  },
+  "Kid": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "XiaoXiao": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Aluka": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ella": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Mor": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "XiaoWeiXiao": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1995, LPL mid 2015-2018, faded ~24"
+  },
+  "Vasilii": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ClouD": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Aaron": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "U": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "NaMei": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1994, LPL ADC 2015-2018, faded ~24"
+  },
+  "bengi": {
+   "lon": 9,
+   "conf": "mid",
+   "why": "b.1993, SKT starter 2013-2016, faded by ~24"
+  },
+  "Piglet": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.1995, LCK/LCS starter until mid-20s"
+  },
+  "PoohManDu": {
+   "lon": 9,
+   "conf": "mid",
+   "why": "b.1991, peak 2014 Samsung, declined by ~25"
+  },
+  "MaRin": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1993, top-level into LPL until ~27"
+  },
+  "H0R0": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1993, Samsung jungler peak 2014-2015, faded ~24"
+  },
+  "easyhoon": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1993, LCK/LCS mid to ~25"
+  },
+  "Bang": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1996，2019 后下滑，25 岁左右淡出"
+  },
+  "Wolf": {
+   "lon": 13,
+   "conf": "low",
+   "why": "b.1996, SKT support 2016-2018, starter until mid-20s"
+  },
+  "Flame": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1993 top, short Samsung/Gigabyte peak"
+  },
+  "Helios": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.1993, short career"
+  },
+  "Ambition": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1992, CJ/Samsung champion to ~2018 (26)"
+  },
+  "Space": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1993, short peak"
+  },
+  "Lustboy": {
+   "lon": 9,
+   "conf": "low",
+   "why": "b.1993 support, steady to ~25"
+  },
+  "Shy": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1993, top until ~25 incl LPL"
+  },
+  "CloudTemplar": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1990, peak 2013-2014, early-era"
+  },
+  "Rapidstar": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.1991, short peak"
+  },
+  "Cpt Jack": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.1992, short peak early era"
+  },
+  "Madlife": {
+   "lon": 9,
+   "conf": "mid",
+   "why": "b.1993, Taipei/Samsung support, moderate"
+  },
+  "Expession": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.1992, short career"
+  },
+  "Watch": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nagne": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "PraY": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.1994, LCK ADC until ~2019 (25)"
+  },
+  "Cain": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Save": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "NoFe": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "GBM": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1993, moderate career"
+  },
+  "Zefa": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1993, moderate career"
+  },
+  "Gorilla": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1994, LCK support until ~2019 (25)"
+  },
+  "inSec": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1995 jungler, starter until ~2019"
+  },
+  "KaKAO": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1993, KT jungler until ~25"
+  },
+  "Ryu": {
+   "lon": 9,
+   "conf": "low",
+   "why": "b.1994, moderate mid career"
+  },
+  "Score": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1992, KT ADC/jungle to ~25"
+  },
+  "Mafa": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ssumday": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1996, elite top 2015-2020, declined mid-20s"
+  },
+  "Lee": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hachani": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ripple": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Looper": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.1994, SKT/LCK top until ~25"
+  },
+  "DanDy": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.1993, jungler until ~25"
+  },
+  "dade": {
+   "lon": 9,
+   "conf": "low",
+   "why": "b.1992, moderate career"
+  },
+  "imp": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1996, elite ADC 2015-2022, to 26-27"
+  },
+  "Mata": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1994, top support into ~27"
+  },
+  "Acorn": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.1990, short early-era career"
+  },
+  "Spirit": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1992, moderate career"
+  },
+  "Deft": {
+   "lon": 19,
+   "conf": "high",
+   "why": "b.1996, elite LCK ADC to 29 (2025)"
+  },
+  "Heart": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1994, moderate career"
+  },
+  "Ragan": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Daydream": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Coco": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1996, Korean mid in China, moderate"
+  },
+  "Arrow": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1995, KT ADC starter to ~25"
+  },
+  "Comet": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "TrAce": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Chaser": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "HooN": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1993, moderate career"
+  },
+  "Pilot": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1994, solid ADC to mid-20s"
+  },
+  "Chei": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Miso": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Reapered": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1992, played to ~26, then coach"
+  },
+  "Raven": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Roar": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "StarLast": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Smeb": {
+   "lon": 16,
+   "conf": "high",
+   "why": "b.1995, elite top to ~27 (2022)"
+  },
+  "Lilac": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Frozen1": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Paragon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "GGyuAng": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sylph": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Swift": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1996, moderate career"
+  },
+  "kurO": {
+   "lon": 7,
+   "conf": "mid",
+   "why": "b.1994, ROX mid peak 2016, retired young"
+  },
+  "Scarlett": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "BBuing": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cheonju": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Raccoon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "mima": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ggoggo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ryuna": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "sOAZ": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1989, Fnatic top starter to ~27"
+  },
+  "Cyanide": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "xPeke": {
+   "lon": 11,
+   "conf": "high",
+   "why": "b.1991, top 2011-2015, retired at 25 briefly"
+  },
+  "Puszu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "YellOwStaR": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.~1990, EU support top 2011-2017"
+  },
+  "nRated": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Darien": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Diamondprox": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.~1992, top 2012-2016"
+  },
+  "Alex Ich": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.~1990, top 2011-2015, later declined"
+  },
+  "Genja": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Voidle": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Darker": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Wickd": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Snoopeh": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.~1991, moderate EU career"
+  },
+  "Froggen": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1992, top EU mid 2011-2018"
+  },
+  "Yellowpete": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Krepo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Shacker": {
+   "lon": 8,
+   "conf": "low",
+   "why": "moderate career"
+  },
+  "GodBro": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Svenskeren": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1996, top NA jungler 2016-2023"
+  },
+  "Bjergsen": {
+   "lon": 12,
+   "conf": "high",
+   "why": "b.1996, TSM star 2013-2020, retired ~2023 at 26"
+  },
+  "TheTess": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Deficio": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "extinkt": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Malunoo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kev1n": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "hyrqBot": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ocelote": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.~1991, starter ~2012-2016, then owner"
+  },
+  "Candy Panda": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nyph": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Moopz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Noonia": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kerp": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Araneae": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "ForellenLord": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Creaton": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jree": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Metalx": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "WhiteKnight108": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zorozero": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "dexter1": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nukeduck": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.~1995, LEC mid 2015-2019"
+  },
+  "Tabzz": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.~1991, moderate EU career"
+  },
+  "Mithy": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.~1992, EU support until ~2020"
+  },
+  "wewillfailer": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "MrRalleZ": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kubon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Mokatte": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Czaru": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Makler": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Libik": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kikis": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Overpow": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Dyrus": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.1991, TSM top 2011-2016 (25)"
+  },
+  "TheOddOne": {
+   "lon": 9,
+   "conf": "low",
+   "why": "b.~1990, moderate EU/NA career"
+  },
+  "Reginald": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.~1992, TSM mid, owner"
+  },
+  "WildTurtle": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1994, TSM ADC peak ~2015-2017"
+  },
+  "Xpecial": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.~1990, early-era support"
+  },
+  "Nien": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "bigfatlp": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Link": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Doublelift": {
+   "lon": 18,
+   "conf": "high",
+   "why": "b.1993, top NA ADC to 29 (2022)"
+  },
+  "Chauster": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "HotshotGG": {
+   "lon": 6,
+   "conf": "low",
+   "why": "b.~1990, early-era top, short"
+  },
+  "NydusHerMain": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Balls": {
+   "lon": 8,
+   "conf": "low",
+   "why": "early-era top, moderate"
+  },
+  "Meteos": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1993, top jungler 2013-2018"
+  },
+  "Hai": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1989, C9 starter to ~28"
+  },
+  "Sneaky": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1994, NA ADC starter to ~26"
+  },
+  "LemonNation": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.~1988, short competitive career"
+  },
+  "MegaZero": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Scarra": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.~1990, early-era top"
+  },
+  "Crumbz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "KiWiKiD": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Imaqtpie": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1991, competitive 2011-2015"
+  },
+  "Patoy": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Heartbeat": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zamphira": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Voyboy": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1994，24 岁左右退役"
+  },
+  "Saintvicious": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nyjacky": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cop": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Edward": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.~1992, Gambit support to ~2016"
+  },
+  "Rhux": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jaximus": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "OneBadBrad": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sycho Sid": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Xmithie": {
+   "lon": 13,
+   "conf": "low",
+   "why": "b.~1993, EU/NA jungler to ~2021"
+  },
+  "mandatorycloud": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zuna": {
+   "lon": 8,
+   "conf": "low",
+   "why": "short peak"
+  },
+  "BloodWater": {
+   "lon": 9,
+   "conf": "low",
+   "why": "moderate career"
+  },
+  "ZionSpartan": {
+   "lon": 9,
+   "conf": "low",
+   "why": "moderate career"
+  },
+  "NintendudeX": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Shiphtur": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "DontMashMe": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Daydreamin": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jintae": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cris": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "NK Inc": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "frommaplestreet": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Slackoh": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Evaniskus": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Prolly": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kami": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "brTT": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.~1994, CBLOL/LCS ADC"
+  },
+  "Venon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Leko": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Revolta": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Takeshi": {
+   "lon": 8,
+   "conf": "low",
+   "why": "moderate career"
+  },
+  "esA": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Aloc": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "manajj": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Mylon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Haelz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "LEP": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "TinOwns": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "bit1": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Digolera": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "dans": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Stanley": {
+   "lon": 8,
+   "conf": "low",
+   "why": "short peak"
+  },
+  "Toyz": {
+   "lon": 9,
+   "conf": "low",
+   "why": "moderate career"
+  },
+  "BeBe": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sarsky": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lilballz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "DinTer": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Morning": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ziv": {
+   "lon": 8,
+   "conf": "low",
+   "why": "short peak"
+  },
+  "Mountain": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Westdoor": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "An": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Albis": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Benw": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "DDan": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Chawy": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kryonics": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Harleluyar": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "QTV": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Safety": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "NIXWATER": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Archie": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Junie": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Burning": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Roron": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "NdD": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "InTreso": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sek": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "SKLz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tockers": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jockster": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "PawN": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "LPL/LCK starter to ~2023"
+  },
+  "Mystic": {
+   "lon": 9,
+   "conf": "low",
+   "why": "LCK ADC faded after 2021"
+  },
+  "SwordArt": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1994，打到 28 岁"
+  },
+  "Yoo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gamsu": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Quas": {
+   "lon": 11,
+   "conf": "low",
+   "why": "LCS starter 2013-2018ish"
+  },
+  "Bunny FuFuu": {
+   "lon": 12,
+   "conf": "low",
+   "why": "LCS support until ~2019"
+  },
+  "Aphromoo": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1992, LCS starter until ~2020 (28)"
+  },
+  "Pobelter": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "LCS 首发到 26–27 岁"
+  },
+  "Gleeb": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Whitelotus": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rekkles": {
+   "lon": 18,
+   "conf": "high",
+   "why": "b.1996, LEC top-level until 2024 (28)"
+  },
+  "Jankos": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1995，LEC 首发到 28 岁"
+  },
+  "VandeR": {
+   "lon": 8,
+   "conf": "low",
+   "why": "EU/NA support, faded around 2017"
+  },
+  "Unlimited": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Amazing": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "EU jungler, starter until ~2019-2020"
+  },
+  "Shook": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Fox": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Koro1": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1994, LPL starter until ~2021-22"
+  },
+  "Mlxg": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1993, LPL starter until ~2021 (28)"
+  },
+  "Loong": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1995, LPL starter to ~2021"
+  },
+  "Pyl": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Yang": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Blank": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1996, LPL starter to ~2021"
+  },
+  "Duke": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1994, LPL starter until ~2022"
+  },
+  "CuVee": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1995, LCK starter until 2022 (27)"
+  },
+  "Zeitnot": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "LCK ADC faded by ~2018"
+  },
+  "Kaiwing": {
+   "lon": 10,
+   "conf": "low",
+   "why": "HK support, LMS/LPL to ~2021"
+  },
+  "Rush": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "KR jungler, top leagues until ~2023"
+  },
+  "Hauntzer": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1995, LCS starter until 2023 (28)"
+  },
+  "Dardoch": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1996, LCS starter until ~2023"
+  },
+  "Fenix": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Keane": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Santorin": {
+   "lon": 16,
+   "conf": "mid",
+   "why": "b.1995, LCS/LEC until ~2024 (29)"
+  },
+  "Ablazeolive": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Altec": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gate": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Mickey": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Seraph": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jenkins": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zig": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Huni": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1996, top leagues until 2024 (28)"
+  },
+  "Reignover": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1996, LCS/LCK to ~2023"
+  },
+  "Febiven": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.1996, LEC/LCS starter until ~2022"
+  },
+  "Hylissang": {
+   "lon": 18,
+   "conf": "high",
+   "why": "b.1995, LEC starter until 2025 (30)"
+  },
+  "Vizicsacsi": {
+   "lon": 10,
+   "conf": "low",
+   "why": "HU top, EU starter to ~2021"
+  },
+  "Exileh": {
+   "lon": 7,
+   "conf": "mid",
+   "why": "HU mid, faded after 2019"
+  },
+  "Samux": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "LEC ADC starter until ~2023"
+  },
+  "Odoamne": {
+   "lon": 17,
+   "conf": "high",
+   "why": "b.1995, LEC starter until 2024 (29)"
+  },
+  "Jesiz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Betsy": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "German ADC, faded by ~2019"
+  },
+  "Steeelback": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lourlo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Pridestalker": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Letme": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1995，2019 年因伤病 24 岁退役"
+  },
+  "GimGoon": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1996, LCK starter until ~2022"
+  },
+  "Wuxx": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Doinb": {
+   "lon": 15,
+   "conf": "high",
+   "why": "b.1996, LPL starter until 2023 (27)"
+  },
+  "Smlz": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1997, LPL starter to ~2021"
+  },
+  "Mouse": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Peanut": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1998, LCK/LPL starter still active at ~27-28"
+  },
+  "Crown": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1995, LCK/LPL starter until ~2023"
+  },
+  "Khan": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1995，26 岁世界赛后退役"
+  },
+  "Rascal": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1996，LCK 首发到 27 岁左右"
+  },
+  "BeryL": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1997, LCK starter until ~2025"
+  },
+  "MMD": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hanabi": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jensen": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1995，LCS 首发到 28 岁"
+  },
+  "Smoothie": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1992, LCS support until ~2018"
+  },
+  "Stunt": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Biofrost": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hakuho": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rikara": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Moon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Stixxay": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1996, LCS starter until ~2023"
+  },
+  "Darshan": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Perkz": {
+   "lon": 15,
+   "conf": "high",
+   "why": "b.1998, top-level to 2025 (27)"
+  },
+  "Trick": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "b.1996, LCK starter to ~2022"
+  },
+  "Nisqy": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1997, LEC starter until 2025 (28)"
+  },
+  "Alphari": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "LEC top, active through ~2025"
+  },
+  "Hjarnan": {
+   "lon": 9,
+   "conf": "mid",
+   "why": "SE ADC, LCS to ~2019"
+  },
+  "Hypnotic": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kasing": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Selfmade": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1998, LEC starter until ~2025"
+  },
+  "Freeze": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kobbe": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1997, LEC starter until ~2025"
+  },
+  "Flaxxish": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gilius": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Maxlore": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ming": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.1998, LPL support starter to ~2025"
+  },
+  "SofM": {
+   "lon": 7,
+   "conf": "mid",
+   "why": "b.1998, LPL jungler declined ~2020"
+  },
+  "Corn": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1998, LPL mid, faded early-mid 20s"
+  },
+  "Xiye": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "b.1997, LPL starter to ~2022"
+  },
+  "Condi": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1997, LPL starter to ~2022"
+  },
+  "Baolan": {
+   "lon": 9,
+   "conf": "low",
+   "why": "b.1997, LPL support to ~2021"
+  },
+  "Crisp": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.1999, LPL support starter to ~2025"
+  },
+  "Brance": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Effort": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.2000, LCK starter still active in 2025"
+  },
+  "Cody Sun": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1997，LCS/LPL 打到 27 岁左右"
+  },
+  "LiRa": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lost": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Licorice": {
+   "lon": 15,
+   "conf": "mid",
+   "why": "b.1996, LCS starter until 2024 (28)"
+  },
+  "Trashy": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sam": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kobe": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Jizuke": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Th3Antonio": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ardent": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Zanzarah": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Lyon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Sheriff": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Chres": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Groovy": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Fabbe": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Ning": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.1998, LPL starter to ~2025"
+  },
+  "iBoy": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1998, LPL ADC faded ~2021"
+  },
+  "Yagao": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1998, LPL mid faded ~2021"
+  },
+  "LvMao": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1998, LPL support to ~2023"
+  },
+  "Clid": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2000, LCK/LPL starter, active"
+  },
+  "Lwx": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1999, LPL starter active"
+  },
+  "Langx": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1999, LPL top faded ~2022"
+  },
+  "Sword": {
+   "lon": 10,
+   "conf": "low",
+   "why": "b.1997, LPL top to ~2022"
+  },
+  "Spica": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Olleh": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Akaadian": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "PowerOfEvil": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1996, LEC/LCS starter until ~2025"
+  },
+  "Ryoma": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Damonte": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1995, LCS starter until 2022 (27)"
+  },
+  "Dhokla": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Grig": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Broxah": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1997, LEC starter until ~2025"
+  },
+  "Bwipo": {
+   "lon": 14,
+   "conf": "mid",
+   "why": "b.1998, LEC starter until ~2025"
+  },
+  "Czekolad": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Haro": {
+   "lon": 8,
+   "conf": "low",
+   "why": "b.1998, KR jungler, brief LPL/LCK"
+  },
+  "Zoom": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.1998, LPL top starter to ~2023"
+  },
+  "Holder": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nuguri": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2000, LCK/LPL starter, active"
+  },
+  "Kongyue": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Wiggily": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Tomio": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Rocca": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kold": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kaiser": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Carlos": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Shadow": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Orome": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Insanity": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nemesis": {
+   "lon": 13,
+   "conf": "mid",
+   "why": "b.1999, LEC starter until ~2025"
+  },
+  "Larssen": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "SE mid, LEC starter until ~2023"
+  },
+  "Lothar": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Special": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Huanfeng": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2001, active LPL starter"
+  },
+  "Weiwei": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2001, active LPL jungler"
+  },
+  "Light": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2001, active LPL ADC"
+  },
+  "Cryin": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2000, active LPL mid"
+  },
+  "Ale": {
+   "lon": 11,
+   "conf": "low",
+   "why": "b.2000, active LPL top"
+  },
+  "Ranger": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Dan": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gabriel": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Magifelix": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Nikolaus": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Eika": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Diamond": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Armao": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Bo": {
+   "lon": 12,
+   "conf": "mid",
+   "why": "SE jungler, active top-level"
+  },
+  "Kryoz": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Targamas": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2001, LEC support, active"
+  },
+  "Armut": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Cryo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Gemstone": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Kento": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Neo": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Eyla": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Eryk": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Fumes": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Neon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hide": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Hang": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2003, active young support"
+  },
+  "Marlon": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  },
+  "Saken": {
+   "lon": 10,
+   "conf": "mid",
+   "why": "FR mid, LEC to ~2023"
+  },
+  "Peng": {
+   "lon": 8,
+   "conf": "low",
+   "why": "KR ADC, short top-level stint"
+  },
+  "Beichuan": {
+   "lon": 12,
+   "conf": "low",
+   "why": "b.2004, active young jungler"
+  },
+  "Shanji": {
+   "lon": 10,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理"
+  }
+ }
+}

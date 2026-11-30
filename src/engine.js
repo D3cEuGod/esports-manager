@@ -242,6 +242,11 @@ function migrateSave(s){
     Object.values(s.players).forEach(p=>{ if(Number.isFinite(p.pot) && Number.isFinite(p.rating) && p.pot<p.rating) p.pot=Math.round(p.rating); });
     s.potVer=1;
   }
+  // v2.2.12：点名的潜力 99 选手补上 99（只执行一次）
+  if((s.potVer||0)<2 && s.players){
+    Object.values(s.players).forEach(p=>{ if(isPot99(p)) p.pot=99; });
+    s.potVer=2;
+  }
   if(!s.moodVer && s.players){
     Object.values(s.players).forEach(p=>{
       if(p.retired) return;
@@ -380,7 +385,7 @@ function newGame(userTeam, opts={}){
   }
   S.playerDevelopment=1;
   S.moodVer=1;
-  S.potVer=1;
+  S.potVer=2;
   S.legendsVer=1;
   S.attrsVer=1;
   newPatch();
@@ -409,7 +414,13 @@ function setupCustomTeam(seatKey, {name, short}){
 }
 // 潜力（v2.1.17）：职业选手 = 当前能力 + 按年龄和天赋随机的上升空间，开档时不会低于当前能力；
 // 新秀仍按天赋大范围随机（至少比当前高 3），保证有人能成长为明星。
+// 潜力 99（v2.2.12）：只开放给 data/career/career.json 里点名的极少数选手，其余仍最高 98
+const CAREER = window.CAREER || { players:{}, pot99:[] };
+const POT99_TAGS = new Set((CAREER.pot99||[]).map(t=>String(t).toLowerCase()));
+function careerKey(p){ return String(p?.tag||p?.pid||'').replace(/\s*[（(].*[)）]\s*$/,'').trim().toLowerCase(); }
+function isPot99(p){ return !p?.rookie && POT99_TAGS.has(careerKey(p)); }
 function initialPotential(p){
+  if(isPot99(p)) return 99;
   const r=srand(hash('potential:'+p.pid));
   const talent=(r()+r())*0.5;
   if(p.rookie) return Math.round(clamp(Math.max(57 + talent*40 + (p.age<=21?7:p.age<=24?2:0), (p.rating||60)+3),55,98));
@@ -424,6 +435,30 @@ function potentialGrowthMul(pot){
 }
 const POT_OVER_RATE = 0.25;   // 达到潜力后，成长只剩四分之一
 const POT_OVER_CAP = 2;       // 最多超出潜力 2 分
+// 能力上限（v2.2.12）：按潜力分档锁死总能力，和“最多超出潜力 2 分”取更严的那个；已经超过的不往下砍，只是不再成长
+function potentialCap(pot){
+  pot = Number.isFinite(pot) ? pot : 80;
+  return pot>=99 ? 96 : pot>=95 ? 94 : pot>=90 ? 92 : pot>=85 ? 88 : 85;
+}
+function ratingCeiling(p){
+  return Number.isFinite(p.pot) ? Math.min(p.pot+POT_OVER_CAP, potentialCap(p.pot)) : 98;
+}
+// 生涯耐久（v2.2.12）：1–20，按真实生涯调研设定（data/career/career.json），虚构新秀固定 10。
+// 决定衰退起始年龄的前后偏移（最多提前 4 岁、最多推迟 3 岁）和衰退速度（1.4 倍 → 0.6 倍）
+const CAREER_DEFAULT = 10;
+function careerLongevity(p){
+  if(!p) return CAREER_DEFAULT;
+  const v = p.rookie ? null : CAREER.players?.[careerKey(p)];
+  return Number.isFinite(v) ? clamp(Math.round(v),1,20) : CAREER_DEFAULT;
+}
+function longevityAgeShift(lon){
+  return lon<=3 ? -4 : lon<=5 ? -3 : lon<=7 ? -2 : lon<=9 ? -1 : lon<=14 ? 0 : lon<=17 ? 1 : lon<=19 ? 2 : 3;
+}
+function longevityDeclineMul(lon){ return 1.4 - (clamp(lon,1,20)-1)*0.8/19; }
+function longevityLabel(p){
+  const lon=careerLongevity(p);
+  return lon>=16 ? '长青' : lon>=8 ? '稳定' : '早衰';
+}
 const styleForPlayer=new Map();
 function professionalPicks(p){ return champOverride(p)?.picks || PRO_DATA.players[String(playerTag(p)).toLowerCase()] || {}; }
 // 传奇选手作为自由球员加入（只有玩家能签，AI 不会签约）；已存在则跳过
@@ -432,7 +467,7 @@ function addLegends(){
     if(S.players[l.pid]) continue;
     const pl = { pid:l.pid, tag:l.id, name:l.name||l.id, role:l.role, nat:l.nat||'CN', age:l.age||22, rating:l.rating||85,
       team:null, form:0, mental:0, mvpN:0, champs:[], legend:true };
-    pl.pot = l.pot || pl.rating;
+    pl.pot = isPot99(pl) ? 99 : (l.pot || pl.rating);
     pl.legendBaseRating = pl.rating;
     pl.ratingYearStart = pl.rating;
     pl.salary = fairSalary(pl);
@@ -3171,7 +3206,7 @@ const AGING_BY_AGE = [
 const DECLINE_PER_YEAR = 0.2;
 function declineAge(p){
   const pot = Number.isFinite(p.pot) ? p.pot : 80;
-  return pot>=85 ? 30 : pot>=80 ? 29 : pot>=75 ? 28 : 27;
+  return (pot>=85 ? 30 : pot>=80 ? 29 : pot>=75 ? 28 : 27) + longevityAgeShift(careerLongevity(p));
 }
 function settlePlayerDevelopment(p){
   if(!validAttrs(p.attrs)) openingAttrs(p);
@@ -3188,9 +3223,9 @@ function settlePlayerDevelopment(p){
   if(growth>0) growth*=titleGrowthMul(p);
   p.titleStacks=0;
   const dAge=declineAge(p);
-  const aging=p.age<dAge?0:(p.age-dAge+1)*DECLINE_PER_YEAR*(1-reps*0.35);
+  const aging=p.age<dAge?0:(p.age-dAge+1)*DECLINE_PER_YEAR*(1-reps*0.35)*longevityDeclineMul(careerLongevity(p));
   let next=clamp(Math.round((p.rating+clamp(growth-aging,-1.6,3.5))*10)/10,45,98);
-  if(next>p.rating && Number.isFinite(p.pot)) next=Math.min(next, Math.max(p.rating, p.pot+POT_OVER_CAP));
+  if(next>p.rating) next=Math.min(next, Math.max(p.rating, ratingCeiling(p)));
   p.ratingDelta=roundTenth(next-p.rating);
   const ageBand=p.age<=21?0:p.age<=25?1:2;
   const weights=attrWeights(p.role), grow=GROWTH_BY_AGE[ageBand], decline=AGING_BY_AGE[ageBand];
@@ -3620,7 +3655,7 @@ function finishOffseason(){
     else { const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; }
     p.renewed=false; });
   // 经典模式改用“一整个赛年无人签约 → 退役池”（见 classic.js），不再随机退役
-  Object.values(S.players).forEach(p=>{ if(!S.classic && !p.team && !p.retired && p.age>=29 && rnd()<0.5){ p.retired=true; } p.age++; });
+  Object.values(S.players).forEach(p=>{ if(!S.classic && !p.team && !p.retired && p.age>=Math.max(25,declineAge(p)-1) && rnd()<0.5){ p.retired=true; } p.age++; });
   // 兑现新赛季版本 & 结算全员年度英雄池流转、定向冬训与团队化学反应
   S.year = y + 1;
   Object.values(S.players).forEach(p=>{ p.ratingYearStart=p.rating; p.attrsYearStart={...p.attrs}; p.ratingDelta=0; delete p.attrDelta; });

@@ -801,7 +801,7 @@ function rosterCard(p, slot, win){
     <div class="rs-chips">${formChip(p,true)}${mentalChip(p,true)}<span class="rs-bd" title="默契：与其余首发队友的平均羁绊">默契 <span class="bd-val ${bondCls(bd)}">${bd}</span></span></div>
     ${tr?`<div class="rs-trs">${tr}</div>`:''}
     <div class="pool rs-pool">${poolChipsHtml(p,{limit:4})||'<small class="muted">英雄池 —</small>'}</div>
-    <div class="rs-meta">${esc(p.nat||'—')} · ${p.age!=null?p.age+' 岁':'—'} · 潜力 ${p.pot!=null?p.pot:'—'}<br>身价 ${fmtMoney(playerValue(p))} · 年薪 ${fmtMoney(p.salary||0)} · 合同至 ${p.contract!=null?p.contract:'—'}</div>
+    <div class="rs-meta">${esc(p.nat||'—')} · ${p.age!=null?p.age+' 岁':'—'} · 潜力 ${p.pot!=null?p.pot:'—'} · 生涯 ${longevityLabel(p)}<br>身价 ${fmtMoney(playerValue(p))} · 年薪 ${fmtMoney(p.salary||0)} · 合同至 ${p.contract!=null?p.contract:'—'}</div>
     ${acts.trim()?`<div class="rs-act">${acts}</div>`:''}
   </div>`;
 }
@@ -1279,6 +1279,7 @@ function dbPlayerModal(pid, opts={}){
         ${kv('年龄', p.age!=null?p.age:'—')}
         ${kv('能力', ovrBadge(p.rating||0)+(dl?` <span class="rs-dl">${dl}</span>`:''))}
         ${kv('潜力', p.pot!=null?p.pot:'—')}
+        ${kv('生涯', `<span title="按真实生涯长度设定：长青衰退晚、掉得慢，早衰反之">${longevityLabel(p)}</span>`)}
         ${kv('当前状态', formChip(p,true))}
         ${kv('当前心态', mentalChip(p,true))}
         ${kv('特质', traitChips(p)||'<small class="muted">—</small>')}

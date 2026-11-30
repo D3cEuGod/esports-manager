@@ -23,12 +23,18 @@ if os.path.exists(os.path.join('data', 'classic', 'build_classic.py')):
     runpy.run_path(os.path.join('data', 'classic', 'build_classic.py'))['build']()
 cp = os.path.join('data', 'classic', 'classic.json')
 classic = json.load(open(cp, encoding='utf-8')) if os.path.exists(cp) else {}
+# Career longevity (1-20, researched) and the hand-picked potential-99 players (data/career/career.json)
+crp = os.path.join('data', 'career', 'career.json')
+crj = json.load(open(crp, encoding='utf-8')) if os.path.exists(crp) else {}
+career = {'players': {k.lower(): (v['lon'] if isinstance(v, dict) else v) for k, v in crj.get('players', {}).items()},
+          'pot99': crj.get('pot99', [])}
 ap = os.path.join('data', 'attrs', 'overrides.json')
 attr_overrides = json.load(open(ap, encoding='utf-8'))
 open(os.path.join('src', 'data.js'), 'w', encoding='utf-8').write(
     'window.ROSTER=' + json.dumps(d, ensure_ascii=False) + ';\n'
     + 'window.LEGENDS=' + json.dumps(legends, ensure_ascii=False) + ';\n'
     + 'window.ATTR_OVERRIDES=' + json.dumps(attr_overrides, ensure_ascii=False) + ';\n'
+    + 'window.CAREER=' + json.dumps(career, ensure_ascii=False, separators=(',', ':')) + ';\n'
     + 'window.CLASSIC=' + json.dumps(classic, ensure_ascii=False, separators=(',', ':')) + ';\n'
 )
 
@@ -87,7 +93,7 @@ manifest = {
 open(os.path.join('dist', 'manifest.webmanifest'), 'w', encoding='utf-8').write(
     json.dumps(manifest, ensure_ascii=False, indent=2)
 )
-sw_code = """const CACHE = 'rift-manager-v2.2.11';
+sw_code = """const CACHE = 'rift-manager-v2.2.12';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

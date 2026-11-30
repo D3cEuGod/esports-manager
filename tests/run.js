@@ -868,7 +868,7 @@ section('传奇自由选手与手工英雄池');
     newGame('BLG');
     const uzi=P('Uzi2018'), cl=P('Clearlove2017'), canyon=P('Canyon');
     const fresh=!!uzi && !!cl && !uzi.team && !cl.team && uzi.legend && playerTag(uzi)==='Uzi (2018)' &&
-      uzi.rating===94 && uzi.age===21 && cl.rating===85 && cl.pot===85 && cl.role==='JUG' && uzi.pot===uzi.rating;
+      uzi.rating===94 && uzi.age===21 && cl.rating===85 && cl.pot===85 && cl.role==='JUG' && uzi.pot===99;
     const pools=uzi.champs[0].c==="Kai'Sa" && cl.champs[0].c==="Rek'Sai" &&
       canyon.champs.slice(0,2).map(e=>e.c).join()==='Lee Sin,Nidalee' && playerProfTier(uzi,"Kai'Sa").name===profTier(95).name;
     const traits=traitTags(playerTraits(uzi)).some(t=>t.t==='大赛爆发') && traitTags(playerTraits(cl)).some(t=>t.t==='抗压强');
@@ -946,7 +946,7 @@ section('潜力决定成长速度与上限');
     const slowAtCap=at.ratingDelta>0 && at.ratingDelta<under.ratingDelta*0.5;
     const capped=mk(75,76.5); for(let i=0;i<12;i++){ capped.development={games:14,performance:14}; settlePlayerDevelopment(capped); }
     const old=JSON.parse(JSON.stringify(S)); delete old.potVer; const pid=Object.keys(old.players)[0]; old.players[pid].pot=old.players[pid].rating-10;
-    const m=migrateSave(old); const fixed=m.players[pid].pot>=Math.round(m.players[pid].rating) && m.potVer===1;
+    const m=migrateSave(old); const fixed=m.players[pid].pot>=Math.round(m.players[pid].rating) && m.potVer===2;
     const none=Object.values(S.players).filter(p=>!p.legend && p.pot<p.rating).length===0;
     return {speed, slowAtCap, cap:capped.rating<=77, fixed, none, d:[lo.ratingDelta,mid.ratingDelta,hi.ratingDelta]};
   })()`);
@@ -954,6 +954,25 @@ section('潜力决定成长速度与上限');
   ok(r.speed, '潜力越高成长越快');
   ok(r.slowAtCap && r.cap, '达到潜力后成长放缓，最多超出潜力 2 分');
   ok(r.fixed && r.none, '新档无人低于潜力；旧档潜力低于能力的选手补到当前能力');
+}
+section('能力上限与生涯耐久（v2.2.12）');
+{
+  const r = run(`(()=>{
+    const caps=[[80,82],[84,85],[89,88],[94,92],[97,94],[99,96]].every(([pot,c])=>ratingCeiling({pot})===c);
+    const mk=(rating,pot,age)=>{ const p=JSON.parse(JSON.stringify(Object.values(S.players).find(x=>!x.legend&&x.role==='MID'))); Object.assign(p,{pid:'capT'+pot,tag:'capT'+pot,rookie:true,rating,pot,age,ratingYearStart:rating}); p.attrs=null; return p; };
+    const g=mk(91.5,94,19); for(let i=0;i<10;i++){ g.development={games:14,performance:14}; settlePlayerDevelopment(g); }
+    const over=mk(94,94,22); settlePlayerDevelopment(over);
+    const pot99=Object.values(S.players).filter(p=>p.pot===99).map(p=>playerTag(p)).sort();
+    const faker=Object.values(S.players).find(p=>p.tag==='Faker'), uzi=P('Uzi2018');
+    const lon=careerLongevity(faker)===20 && declineAge(faker)===33 && careerLongevity(uzi)<=5 && longevityLabel(faker)==='长青' && longevityLabel(uzi)==='早衰';
+    const rookie=careerLongevity({rookie:true,tag:'Faker'})===10;
+    return {caps, grown:g.rating, overKept:over.rating<=94 && over.rating>=93, pot99, lon, rookie};
+  })()`);
+  ok(r.caps, '潜力分档上限：<85→85、85–89→88、90–94→92、95–98→94、99→96，并与“潜力+2”取更严');
+  ok(r.grown<=92, '潜力 94 的选手长不过 92（实际 ' + r.grown + '）');
+  ok(r.overKept, '已超过上限的选手不被往下砍');
+  ok(JSON.stringify(r.pot99)===JSON.stringify(['Faker','Uzi (2018)']), '潜力 99 只给 Faker 和 Uzi：' + JSON.stringify(r.pot99));
+  ok(r.lon && r.rookie, 'Faker 生涯耐久 20、33 岁才开始衰退；Uzi 早衰；虚构新秀默认 10');
 }
 
 section('真实化验收');

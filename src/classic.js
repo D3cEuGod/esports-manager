@@ -97,7 +97,7 @@ function classicMakePlayer(d, year, reg, vet){
   openingAttrs(pl);
   initPlayerRegionalData(pl);
   rollStartMood(pl);
-  pl.pot = Math.round(clamp(Math.max(d.peak||rating, rating), rating, 98));
+  pl.pot = isPot99(pl) ? 99 : Math.round(clamp(Math.max(d.peak||rating, rating), rating, 98));
   pl.ratingYearStart = pl.rating;
   pl.salary = fairSalary(pl);
   pl.contract = year + 1 + Math.floor(r()*2);
@@ -122,7 +122,7 @@ function newClassicGame(userShort, opts={}){
   const userKey = Object.values(S.teams).find(t=>t.region==='LPL' && t.short===userShort)?.key
                || Object.values(S.teams).find(t=>t.region==='LPL')?.key;
   S.user=userKey;
-  S.playerDevelopment=1; S.moodVer=1; S.potVer=1; S.legendsVer=1; S.attrsVer=1;
+  S.playerDevelopment=1; S.moodVer=1; S.potVer=2; S.legendsVer=1; S.attrsVer=1;
   newPatch();
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
   if(opts.custom) setupCustomTeam(userKey, opts.custom);

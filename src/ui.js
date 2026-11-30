@@ -118,6 +118,7 @@ window.ICONS = {
   up:       `<path fill="currentColor" d="M12 4l7 7h-4v9H9v-9H5l7-7z"/>`,
   down:     `<path fill="currentColor" d="M12 20l-7-7h4V4h6v9h4l-7 7z"/>`,
   user:     `<path fill="currentColor" d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4.4 0 8 2 8 4.5V20H4v-1.5C4 16 7.6 14 12 14z"/>`,
+  refresh:  `<path fill="currentColor" d="M17.7 6.3A8 8 0 1 0 19.9 13h-2.1a6 6 0 1 1-1.5-5.3L13 11h7V4l-2.3 2.3z"/>`,
   clock:    `<path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11H8v-2h3V6h2v7z"/>`,
 };
 window.ico = (name, cls='') => ICONS[name] ? `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>` : '';
@@ -358,7 +359,8 @@ function render(){
 function renderApp(){
   if(!S){ stopBpClock(); Watch.stop(); $app().innerHTML = startScreen() + (UI.modal?`<div class="mask" data-a="closeModal"></div><div class="modal">${UI.modal()}</div>`:'') + toastHtml(); return; }
   if(UI.replay){ $app().innerHTML = replayScreen() + toastHtml(); Watch.afterRender(); return; }
-  if(UI.match){ $app().innerHTML = matchScreen() + toastHtml(); Watch.afterRender(); return; }
+  if(UI.match){ $app().innerHTML = matchScreen() + refreshAskHtml() + toastHtml(); Watch.afterRender(); return; }
+  UI.refreshAsk = false;
   stopBpClock(); Watch.stop();
   const me=T(S.user);
   const ev=curEvent();
@@ -366,7 +368,7 @@ function renderApp(){
   $app().innerHTML = `
   <header class="top">
     <div class="brand">峡谷经理人</div>
-    <div class="hinfo"><div><small>战队</small>${teamTag(S.user)}</div><div><small>赛季</small><b>${S.year}</b></div><div><small>当前</small><b>${esc((eventInfo(ev)||{}).name||'')}</b></div><div><small>默契</small><b class="chem-top ${chem.cls}">${ico('chem')} ${chem.score}</b></div><div><small>预算</small><b>${fmtMoney(me.budget)}</b></div>${cloudPillHtml()}</div>
+    <div class="hinfo"><div><small>战队</small>${teamTag(S.user)}</div><div><small>赛季</small><b>${S.year}</b></div><div><small>当前</small><b>${esc((eventInfo(ev)||{}).name||'')}</b></div><div><small>默契</small><b class="chem-top ${chem.cls}">${ico('chem')} ${chem.score}</b></div><div><small>预算</small><b>${fmtMoney(me.budget)}</b></div>${cloudPillHtml()}${refreshBtnHtml()}</div>
   </header>
   ${updateBannerHtml()}
   <nav class="tabs">${[['home','主页'],['roster','阵容'],['market','转会'],['events','赛事'],['db','资料库'],['meta','版本'],['news','资讯'],['settings','设置']].map(([k,n])=>`<a data-a="view" data-v="${k}" class="${UI.view===k?'on':''}">${n}</a>`).join('')}</nav>
@@ -374,6 +376,8 @@ function renderApp(){
   ${UI.modal?`<div class="mask" data-a="closeModal"></div><div class="modal">${UI.modal()}</div>`:''}
   ${toastHtml()}`;
 }
+const refreshBtnHtml = (cls='') => `<button class="refresh-btn ${cls}" data-a="refreshApp" title="保存进度并重新载入页面（画面卡住时用）">${ico('refresh')}<span>刷新</span></button>`;
+const refreshAskHtml = () => UI.refreshAsk ? `<div class="mask" data-a="refreshCancel"></div><div class="modal"><h3>刷新页面？</h3><p>存档会先保存，但<b>进行到一半的这场系列赛不会保存</b>，刷新后会回到本场开赛前，需要重新打。</p><div class="btns"><button class="btn" data-a="refreshConfirm">确定刷新</button><button class="btn ghost" data-a="refreshCancel">取消</button></div></div>` : '';
 const toastHtml = () => UI.toast?`<div class="toast">${esc(UI.toast)}</div>`:'';
 
 // ---------- 第 1 屏：登录 / 游客独立门户；第 2 屏：继续存档 / 选择战队 ----------
@@ -1866,6 +1870,7 @@ function matchScreen(){
       ${d&&M.phase!=='live'?`<div class="ph-track">${stepPills}</div>`:''}
       <div class="fearless-row">
         <button class="fl-btn ${M.showLocked?'on':''}" data-a="toggleLocked">${ico('chain')} 无畏征召已锁 <b>${M.locked.length}</b> 名英雄 ${M.locked.length?(M.showLocked?'▲':'▼'):''}</button>
+        ${refreshBtnHtml('fl-btn')}
       </div>
     </div>
     <div class="mh-team right ${d?'is-red':''}">
@@ -2518,20 +2523,33 @@ const ACT = {
     save(); render();
     toast(`本场模拟完毕：${won?'胜':'负'} ${teamName(m.a)} ${m.s[0]}:${m.s[1]} ${teamName(m.b)}`);
   },
-  skipToMine:()=>{
+  // 快进：分批模拟，每批之间让出主线程，界面不会冻结，遮罩上实时显示进度
+  skipToMine:async()=>{
     const ev = curEvent();
     if(!ev || !ev.started || ev.done) return;
     let n = 0, guard = 0;
+    const label = document.querySelector('.busy-mask .busy-box b');
     while(curEvent()===ev && !ev.done && guard++ < 3000){
       const it = nextReadyMatch();
       if(!it || userInvolved(it.m)) break;
       playAI(it); n++;
+      if(n % 2 === 0){
+        if(label) label.textContent = `正在快进… 已模拟 ${n} 场`;
+        await new Promise(r=>setTimeout(r, 0));
+      }
     }
     save(); render();
     const it = !ev.done && curEvent()===ev ? nextReadyMatch() : null;
     if(it && userInvolved(it.m)) toast(`已模拟 ${n} 场 AI 对阵，下一场：${teamName(it.m.a)} vs ${teamName(it.m.b)}（${it.m.label}）`);
     else toast(`已模拟 ${n} 场比赛${ev.done?'，赛事已结束':''}`);
   },
+  // 刷新：先把存档写盘，再重新载入页面并自动回到同一个存档位
+  refreshApp:()=>{
+    if(UI.match){ UI.refreshAsk = true; render(); return; }
+    doRefresh();
+  },
+  refreshCancel:()=>{ UI.refreshAsk = false; render(); },
+  refreshConfirm:()=>{ UI.refreshAsk = false; doRefresh(); },
   dismissUpdate:()=>{ UI.hideUpdateBanner=true; render(); },
   runAppUpdate:async()=>{
     if(typeof AppUpdater === 'undefined') return;
@@ -2737,7 +2755,33 @@ const ACT = {
     UI.match=null; save(); render(); toast(won?'系列赛获胜！':'系列赛失利');
   },
 };
-document.addEventListener('click', e=>{ const el=e.target.closest('[data-a]'); if(!el) return; const f=ACT[el.dataset.a]; if(f){ e.preventDefault(); f(el.dataset); } });
+// 耗时的整段模拟（同步计算可能要好几秒）：点下后立即加锁并显示「模拟中…」遮罩，
+// 计算期间排队的多余点击在解锁前全部丢弃，避免连点落到重绘后新出现的按钮上
+const HEAVY_ACTS = new Set(['skipPhase','simStage','skipToMine','simMyMatch','nextAiMatch','autoSeries']);
+function runBusy(label, fn){
+  UI.busy = true;
+  const ov = document.createElement('div');
+  ov.className = 'busy-mask'; ov.setAttribute('role','status'); ov.setAttribute('aria-live','polite');
+  ov.innerHTML = `<div class="busy-box"><i class="busy-spin"></i><b>${esc(label)}</b><small>请稍候，计算完成前点击无效</small></div>`;
+  document.body.appendChild(ov);
+  // 等遮罩真正画出来再开始计算
+  requestAnimationFrame(()=>setTimeout(()=>{
+    const fail = err => { console.error(err); toast('模拟出错，可点「刷新」重新载入（进度已自动保存）'); };
+    const done = () => setTimeout(()=>{ ov.remove(); UI.busy = false; }, 300);
+    let r;
+    try{ r = fn(); }catch(err){ fail(err); done(); return; }
+    if(r && typeof r.then === 'function') r.then(done, err=>{ fail(err); done(); });
+    else done();
+  }, 0));
+}
+document.addEventListener('click', e=>{
+  const el=e.target.closest('[data-a]');
+  if(UI.busy){ if(el || e.target.closest('.busy-mask')){ e.preventDefault(); e.stopPropagation(); } return; }
+  if(!el) return; const a=el.dataset.a, f=ACT[a]; if(!f) return;
+  e.preventDefault();
+  if(HEAVY_ACTS.has(a)){ const ds = Object.assign({}, el.dataset); runBusy(a==='nextAiMatch'?'正在模拟…':'正在模拟比赛…', ()=>f(ds)); }
+  else f(el.dataset);
+});
 document.addEventListener('change', e=>{
   const el=e.target;
   if(el.dataset.f){ UI.mk[el.dataset.f] = el.type==='checkbox'? el.checked : el.value; render(); }
@@ -3046,6 +3090,22 @@ const Celebrate = (()=>{
   return { check, show, showFmvp, _info: INFO };
 })();
 
+let _refreshing = false;
+async function doRefresh(){
+  if(_refreshing) return; _refreshing = true;
+  try{ stopBpClock(); Watch.stop(); }catch(e){}
+  try{
+    if(S){
+      S._sync = makeSyncStamp();
+      setSlotSummary(SaveSlots.active, makeSaveSummary(S));
+      await StorageBridge.writeSaveText(JSON.stringify(S), SaveSlots.active);
+      try{ CloudSync.schedulePush(S); }catch(e){}
+      try{ sessionStorage.setItem(RESUME_KEY, String(SaveSlots.active)); }catch(e){}
+    }
+  }catch(e){ console.warn(e); }
+  location.reload();
+}
+const RESUME_KEY = 'em_resume_slot';
 async function bootApp(){
   await StorageBridge.init();
   // 先标记为存档页，开机同步只更新各存档位的文件，不会直接跳进某个存档
@@ -3061,6 +3121,9 @@ async function bootApp(){
     // 未登录：始终先展示第 1 屏（登录 / 游客独立门户），绝不与战队混在一起
     UI.entry = 'gate';
   }
+  // 「刷新」按钮重新载入后：直接回到刷新前的存档位主页
+  let resume = null; try{ resume = sessionStorage.getItem(RESUME_KEY); sessionStorage.removeItem(RESUME_KEY); }catch(e){}
+  if(resume && !CloudSync.conflict && await load(resume)){ UI.entry = 'lobby'; UI.view = 'home'; }
   render();
   if(typeof AppUpdater !== 'undefined') AppUpdater.check(false).then(r=>{ if(r && r.hasUpdate) render(); });
 }

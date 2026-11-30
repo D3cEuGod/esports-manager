@@ -999,7 +999,9 @@ hr.sep{border:none;border-top:1px solid var(--ln2);margin:20px 0}
   .match.hex.mode-live>.mh-lol{padding:3px 12px;margin-bottom:5px;flex-shrink:0}
   .match.hex.mode-live>.mh-lol .mh-score{font-size:28px}
   .match.hex.mode-live>.mh-lol .tt.big b{font-size:22px}
-  .match.hex.mode-live>.mh-lol .fearless-row{display:none}
+  .match.hex.mode-live>.mh-lol .fearless-row>.fl-btn:not(.refresh-btn){display:none}
+  .match.hex.mode-live>.mh-lol .fearless-row{margin-top:0}
+  .match.hex.mode-live>.mh-lol .refresh-btn.fl-btn{padding:0 8px;line-height:16px}
   .match.hex.mode-live .watch5{flex:1;min-height:0}
   .match.hex.mode-live .w5-score,.match.hex.mode-live .w-ctrl{flex-shrink:0}
   .match.hex.mode-live{height:100dvh}
@@ -1519,3 +1521,16 @@ body.cb-lock{overflow:hidden}
 .wh-badge{font-size:11px;padding:1px 6px;border:1px solid var(--ln);color:var(--mu)}
 .wh-roster{font-size:13px}
 .wh-top{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 12px}.wh-topi{padding:4px 10px;border:1px solid var(--ln)}
+/* 刷新按钮（顶栏 + 比赛顶栏）与耗时模拟遮罩 */
+.refresh-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;margin-left:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font:600 12px var(--sans);cursor:pointer;white-space:nowrap}
+.refresh-btn:hover{border-color:var(--hex-gold);background:rgba(200,155,60,.22)}
+.refresh-btn .ico{width:14px;height:14px}
+.refresh-btn.fl-btn{margin-left:8px;padding:2px 10px;font-size:11px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#e8e4da}
+.refresh-btn.fl-btn .ico{width:12px;height:12px}
+.fearless-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px}
+.busy-mask{position:fixed;inset:0;z-index:99999;background:rgba(8,12,20,.55);display:flex;align-items:center;justify-content:center;cursor:progress}
+.busy-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 34px;background:#0f1724;border:1px solid var(--hex-gold,#c89b3c);color:#f0e6d2;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.busy-box b{font:700 16px var(--sans)}.busy-box small{color:#a09b8c;font-size:12px}
+.busy-spin{width:30px;height:30px;border:3px solid rgba(200,155,60,.25);border-top-color:var(--hex-gold,#c89b3c);border-radius:50%;animation:busy-rot .8s linear infinite}
+@keyframes busy-rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.busy-spin{animation-duration:2.4s}}

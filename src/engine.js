@@ -444,7 +444,7 @@ function ratingCeiling(p){
   return Number.isFinite(p.pot) ? Math.min(p.pot+POT_OVER_CAP, potentialCap(p.pot)) : 98;
 }
 // 生涯耐久（v2.2.12）：1–20，按真实生涯调研设定（data/career/career.json），虚构新秀固定 10。
-// 决定衰退起始年龄的前后偏移（最多提前 4 岁、最多推迟 3 岁）和衰退速度（1.4 倍 → 0.6 倍）
+// 决定衰退起始年龄的前后偏移（v2.2.14：最多提前 7 岁、最早 20 岁开始衰退；最多推迟 3 岁）和衰退速度（1.4 倍 → 0.6 倍）
 const CAREER_DEFAULT = 10;
 function careerLongevity(p){
   if(!p) return CAREER_DEFAULT;
@@ -452,7 +452,7 @@ function careerLongevity(p){
   return Number.isFinite(v) ? clamp(Math.round(v),1,20) : CAREER_DEFAULT;
 }
 function longevityAgeShift(lon){
-  return lon<=3 ? -4 : lon<=5 ? -3 : lon<=7 ? -2 : lon<=9 ? -1 : lon<=14 ? 0 : lon<=17 ? 1 : lon<=19 ? 2 : 3;
+  return lon<=3 ? -7 : lon<=5 ? -6 : lon<=6 ? -5 : lon<=7 ? -4 : lon<=8 ? -3 : lon<=9 ? -2 : lon<=11 ? -1 : lon<=14 ? 0 : lon<=17 ? 1 : lon<=19 ? 2 : 3;
 }
 function longevityDeclineMul(lon){ return 1.4 - (clamp(lon,1,20)-1)*0.8/19; }
 function longevityLabel(p){
@@ -3206,7 +3206,7 @@ const AGING_BY_AGE = [
 const DECLINE_PER_YEAR = 0.2;
 function declineAge(p){
   const pot = Number.isFinite(p.pot) ? p.pot : 80;
-  return (pot>=85 ? 30 : pot>=80 ? 29 : pot>=75 ? 28 : 27) + longevityAgeShift(careerLongevity(p));
+  return Math.max(20, (pot>=85 ? 30 : pot>=80 ? 29 : pot>=75 ? 28 : 27) + longevityAgeShift(careerLongevity(p)));
 }
 function settlePlayerDevelopment(p){
   if(!validAttrs(p.attrs)) openingAttrs(p);

@@ -1,7 +1,7 @@
 {
-  "version": "2.2.13",
+  "version": "2.2.14",
   "date": "2026-11-30",
-  "notes": "生涯耐久修正：Uzi 调为 20，微笑、PDD、Impact 调低，2013–2014 出道的早期选手整体缩短（真正长寿的 Faker、Clearlove、Deft 等不变）",
+  "notes": "衰退提前：生涯短的选手最早 20 岁开始衰退，普通选手提前 1 岁左右；经典模式早期选手生涯再缩短（长寿选手不变）",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

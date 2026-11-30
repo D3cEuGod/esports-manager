@@ -362,6 +362,7 @@ function renderApp(){
   if(UI.match){ $app().innerHTML = matchScreen() + refreshAskHtml() + toastHtml(); Watch.afterRender(); return; }
   UI.refreshAsk = false;
   stopBpClock(); Watch.stop();
+  if(!UI.modal && typeof classicPendingRookies==='function' && classicPendingRookies().length) UI.modal=rookieChoiceModal;
   const me=T(S.user);
   const ev=curEvent();
   const chem = teamChemistry(S.user);
@@ -2327,7 +2328,23 @@ function endUserGame(g){
 }
 
 // ================= 交互 =================
+// 本队真实新秀出道：选择留下或放进自由市场；阵容已满时先挑一名放走的选手
+function rookieChoiceModal(){
+  const p=classicPendingRookies()[0]; if(!p){ UI.modal=null; return ''; }
+  const t=T(S.user), full=t.roster.length>=ROSTER_MAX;
+  const cur=P(t.lineup[p.role]);
+  const pick=UI.rookieDrop && UI.rookieDrop.pid===p.pid;
+  const list=pick ? t.roster.map(P).filter(Boolean).sort((a,b)=>a.rating-b.rating).map(x=>`<button class="btn sm ghost" data-a="rookieKeepDrop" data-p="${esc(p.pid)}" data-d="${esc(x.pid)}">${esc(playerTag(x))} · ${ROLE_CN[x.role]} · ${ovrBadge(x.rating)}</button>`).join(' ') : '';
+  return `<h3>🌱 青训新人出道：${esc(playerTag(p))}</h3>
+    <p>${ROLE_CN[p.role]} · ${p.age} 岁 · 能力 ${ovrBadge(p.rating)} · 潜力 ${Math.round(p.pot||p.rating)}${cur?`（你的同位置首发 ${esc(playerTag(cur))} ${ovrBadge(cur.rating)}）`:''}</p>
+    <p class="muted">留下：签约两年，年薪 ${fmtMoney(p.salary)}${full?`；阵容已满（${ROSTER_MAX} 人），需要先放走一名选手`:''}。放进自由市场：他会进入本赛区自由市场，其他队伍可以签他。</p>
+    ${pick?`<p><b>选一名放走的选手</b>（进入本赛区自由市场，不付违约金）：</p><div class="btns" style="flex-wrap:wrap">${list}</div>`:''}
+    <div class="btns">${pick?'':`<button class="btn" data-a="rookieKeep" data-p="${esc(p.pid)}">留下</button>`}<button class="btn ghost" data-a="rookieRelease" data-p="${esc(p.pid)}">放进自由市场</button></div>`;
+}
 const ACT = {
+  rookieKeep:d=>{ const r=classicRookieDecide(d.p, true); if(r.need==='drop'){ UI.rookieDrop={pid:d.p}; UI.modal=rookieChoiceModal; render(); return; } UI.rookieDrop=null; UI.modal=null; save(); render(); },
+  rookieKeepDrop:d=>{ const r=classicRookieDecide(d.p, true, d.d); if(!r.ok){ toast(r.msg); return; } UI.rookieDrop=null; UI.modal=null; save(); render(); },
+  rookieRelease:d=>{ classicRookieDecide(d.p, false); UI.rookieDrop=null; UI.modal=null; save(); render(); },
   view:d=>{ if(['replays','game','rules','sys'].includes(d.v)){ UI.setTab=d.v; UI.view='settings'; } else UI.view=d.v; UI.evSel=null; render(); },
   setTab:d=>{ UI.setTab=d.t; render(); },
   dbRegion:d=>{ UI.db={region:d.r, team:null}; render(); },

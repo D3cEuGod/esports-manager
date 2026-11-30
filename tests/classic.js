@@ -108,30 +108,38 @@ const cb = run(`(function(){ const me=T(S.user); while(me.roster.length>=ROSTER_
 ok(cb.ok && cb.d === 3 && cb.team === run('S.user') && !cb.retired, `退役池复出成功并扣 3 点能力（${JSON.stringify(cb)}）`);
 ok(run(`(function(){ const p=Object.values(S.players).find(p=>p.retired && !p.retirePool && !p.legend); return !p || !classicComeback(p.pid, S.user).ok; })()`), '彻底退役的选手不能复出');
 
-// 玩家选 RNG 前身（2013 用 RYL 开档）：2014 年 Xiaohu、Mlxg 出道后在玩家阵容里或自由市场（带 homeTeam），不被 AI 签走
+// 玩家选 RNG 前身（2013 用 RYL 开档）：2014 年 Xiaohu、Mlxg 出道后等待玩家决定去留（带 homeTeam，不被 AI 签走）；
+// 留下 Xiaohu（满员时须先放走一人），把 Mlxg 放进自由市场
 run(`newClassicGame('RYL')`);
 const rylCheck = run(`(function(){
-  // 确保 RYL 2013 全员续约，使 2014 休赛期时已有 5 人：Xiaohu 占满第 6 席，Mlxg 进自由市场并受 homeTeam 保护
   T(S.user).roster.map(P).forEach(p=>{ p.contract=2015; });
   finishOffseason();
-  // 再模拟一次 AI 补人和 AI 转会，验证 homeTeam 保护生效
   Object.values(S.teams).filter(t=>t.key!==S.user).forEach(t=>ensureRoster(t.key));
   aiTransfers(20);
   const xh = Object.values(S.players).find(p=>p.real && p.tag==='Xiaohu');
   const mx = Object.values(S.players).find(p=>p.real && p.tag==='Mlxg');
-  const okPlayer = p => !!p && (p.team===S.user || (!p.team && p.homeTeam===S.user && p.debutYear===2014));
+  const pending = classicPendingRookies().map(p=>p.tag);
+  const waitOk = p => !!p && !p.team && p.homeTeam===S.user && p.debutYear===2014;
+  const before = {xhWait:waitOk(xh), mxWait:waitOk(mx), pending};
+  const t=T(S.user); while(t.roster.length<ROSTER_MAX){ const f=freeAgents().find(p=>!p.homeTeam); signPlayer(f.pid,S.user,f.salary,S.year+1); }
+  const needDrop = classicRookieDecide(xh.pid, true).need==='drop';
+  const drop = t.roster.map(P).filter(p=>!Object.values(t.lineup).includes(p.pid))[0] || P(t.roster[0]);
+  const kept = classicRookieDecide(xh.pid, true, drop.pid).ok;
+  const rel = classicRookieDecide(mx.pid, false).ok;
   return {
-    year:S.year, short:T(S.user).short, aliases:T(S.user).aliases||[],
-    xhOk:okPlayer(xh), mxOk:okPlayer(mx),
-    xhTeam:xh?.team, mxTeam:mx?.team, mxHome:mx?.homeTeam,
-    joinNews:S.news.some(n=>/青训新人.*Xiaohu.*加入你的队伍/.test(n.t)),
-    fullNews:S.news.some(n=>/青训新人.*Mlxg.*自由市场/.test(n.t))
+    year:S.year, short:T(S.user).short, aliases:T(S.user).aliases||[], ...before, needDrop, kept, rel,
+    xhTeam:xh.team, mxTeam:mx.team, mxHome:mx.homeTeam||null, dropTeam:drop.team, left:classicPendingRookies().length,
+    waitNews:S.news.some(n=>/青训新人.*Xiaohu.*等待你决定/.test(n.t)),
+    keepNews:S.news.some(n=>/青训新人.*Xiaohu.*留在了你的队伍/.test(n.t)),
+    relNews:S.news.some(n=>/青训新人.*Mlxg.*自由市场/.test(n.t))
   };
 })()`);
 ok(rylCheck.short === 'SHR' && rylCheck.aliases.includes('RYL'), `2014 RYL 改名 SHR 并保留旧简称 aliases（${JSON.stringify(rylCheck.aliases)}）`);
-ok(rylCheck.xhOk && rylCheck.mxOk && rylCheck.xhTeam === run('S.user') && !rylCheck.mxTeam && rylCheck.mxHome === run('S.user'),
-  `玩家选 RYL：2014 Xiaohu 加入阵容、满员时 Mlxg 进自由市场带 homeTeam 且不被 AI 签走（${JSON.stringify(rylCheck)}）`);
-ok(rylCheck.joinNews && rylCheck.fullNews, '玩家队青训新人加入/满员提示新闻正常生成');
+ok(rylCheck.xhWait && rylCheck.mxWait && rylCheck.pending.includes('Xiaohu') && rylCheck.pending.includes('Mlxg'),
+  `玩家选 RYL：2014 Xiaohu、Mlxg 等待玩家决定去留且不被 AI 签走（${JSON.stringify(rylCheck)}）`);
+ok(rylCheck.needDrop && rylCheck.kept && rylCheck.xhTeam === run('S.user') && !rylCheck.dropTeam && rylCheck.rel && !rylCheck.mxTeam && !rylCheck.mxHome && rylCheck.left === 0,
+  `留下新秀（满员须先放走一人）与放进自由市场都生效（${JSON.stringify(rylCheck)}）`);
+ok(rylCheck.waitNews && rylCheck.keepNews && rylCheck.relNews, '玩家队青训新人待定/留下/放走新闻正常生成');
 
 // 被降级的队伍的真实新人仍然出现在该队（且支持改名）
 run(`newClassicGame('OMG')`);

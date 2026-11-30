@@ -439,7 +439,8 @@ function initialPotential(p){
   if(isPot99(p)) return 99;
   const r=srand(hash('potential:'+p.pid));
   const talent=(r()+r())*0.5;
-  if(p.rookie) return Math.round(clamp(Math.max(57 + talent*40 + (p.age<=21?7:p.age<=24?2:0), (p.rating||60)+3),55,98));
+  // 虚构新秀默认潜力不超过 91；92 以上的天才由每年的新秀名额单独指定（见 assignRookieTalents）
+  if(p.rookie) return Math.round(clamp(Math.max(55 + talent*36 + (p.age<=21?5:p.age<=24?2:0), (p.rating||60)+3),55,91));
   const age=p.age||22, rating=p.rating||70;
   const head = age<22 ? 3+talent*9 : age<=25 ? 1+talent*5 : talent*3;
   return Math.round(clamp(rating+head, rating, 98));
@@ -549,7 +550,7 @@ function genRookie(year, forceRole, forceNat){
   const rating = Math.round(56+rnd()*12);
   const nat = forceNat || pick(['CN','CN','CN','KR']);
   const pl = { pid:id, tag:id, name:id+'（虚构新秀）', role, nat, age, rating:rating+krBonus(nat), team:null, form:0, mental:0, champs:[], rookie:true, ratingYearStart:rating+krBonus(nat) };
-  pl.pot=Math.min(98, initialPotential(pl)+krBonus(nat));
+  pl.pot=Math.min(91, initialPotential(pl)+krBonus(nat));
   openingAttrs(pl);
   rollStartMood(pl);
   pl.salary = fairSalary(pl); pl.contract = year+2; genChampPool(pl,srand(hash(pl.pid)));
@@ -1364,7 +1365,9 @@ function autoLineup(key){
   const roster = t.roster.map(P).filter(Boolean);
   if(roster.length===0){ t.lineup={}; return; }
   if(maxF < 5){
-    // 针对有外援限制的赛区（LPL）：为每个位置取候选并搜出合规的最强5人
+    // 针对有外援限制的赛区（LPL）：为每个位置取候选并搜出合规的最强5人；
+    // 先只用本位选手，凑不出合规的五人时才临时让人打非本位（AI 队随后会补签本位选手）
+    const bestOf = onRoleOnly => {
     const cands = ROLES.map(r=>{
       const onRole = roster.filter(p=>p.role===r).sort((a,b)=>effRating(b,r)-effRating(a,r));
       const others = roster.filter(p=>p.role!==r).sort((a,b)=>effRating(b,r)-effRating(a,r));
@@ -1373,8 +1376,7 @@ function autoLineup(key){
       const addTop = (arr, limit) => { for(const p of arr){ if(list.length>=limit) break; if(!list.includes(p)) list.push(p); } };
       addTop(onRole.filter(p=>!isForeign(p)), 2);
       addTop(onRole.filter(isForeign), 4);
-      addTop(others.filter(p=>!isForeign(p)), 6);
-      addTop(others, 7);
+      if(!onRoleOnly){ addTop(others.filter(p=>!isForeign(p)), 6); addTop(others, 7); }
       return list.length ? list : [null];
     });
     let best=null, bestScore=-1e9, minF=99;
@@ -1398,6 +1400,11 @@ function autoLineup(key){
       }
     }
     dfs(0,0,0);
+    return {best, valid: minF<=maxF};
+    };
+    let pick5 = bestOf(true);
+    if(!pick5.best || !pick5.valid || pick5.best.some(x=>!x)) pick5 = bestOf(false);
+    const best = pick5.best;
     t.lineup={};
     if(best) ROLES.forEach((r,i)=>{ if(best[i]) t.lineup[r]=best[i].pid; });
     return;
@@ -1438,12 +1445,33 @@ function lineupProblems(key){
   return probs;
 }
 function ensureRoster(key){
+  const r0=_ensureRosterCore(key);
+  ensureOnRoleLineup(key);
+  return r0;
+}
+// AI 队不打非本位：某位置的首发不是本位（外援名额限制所致）或缺人时，补签本赛区本土本位自由人，没有就生成新秀
+function ensureOnRoleLineup(key){
+  const t=T(key); if(!t || key===S.user || t.defunct || t.region==='DEFUNCT') return;
+  autoLineup(key);
+  for(const r of ROLES){
+    const cur=P(t.lineup[r]);
+    if(cur && cur.role===r) continue;
+    const maxF=maxForeignFor(t.region);
+    const ok=p=>p.role===r && !isUserHomeProtected(p) && (maxF>=5 || !isForeign(p))
+      && (!isFaRegionLocked(p) || sameRegionGroup(t.region, faHomeRegion(p))) && canMoveRegion(p, t.region);
+    let fa=freeAgents().filter(ok).sort((a,b)=>b.rating-a.rating)[0];
+    if(!fa) fa=genRookie(S.year, r, maxF<5 ? 'CN' : (t.region==='LCK' ? 'KR' : null));
+    signPlayer(fa.pid, key, fa.salary, S.year+1);
+    autoLineup(key);
+  }
+}
+function _ensureRosterCore(key){
   // AI球队缺位或外援无法凑齐合规阵容时签自由球员
   const t=T(key); if(!t) return;
   const maxF = maxForeignFor(t.region);
   const curForeignCount = () => t.roster.map(P).filter(isForeign).length;
   const needDomestic = () => maxF < 5 && (t.roster.map(P).filter(p=>p&&!isForeign(p)).length < 3 || curForeignCount() >= maxF);
-  const availFa = () => key === S.user ? freeAgents() : freeAgents().filter(p=>!isUserHomeProtected(p) && (!isFaRegionLocked(p) || sameRegionGroup(t.region, faHomeRegion(p))));
+  const availFa = () => key === S.user ? freeAgents() : freeAgents().filter(p=>!isUserHomeProtected(p) && (!isFaRegionLocked(p) || sameRegionGroup(t.region, faHomeRegion(p))) && canMoveRegion(p, t.region));
   for(const r of ROLES){
     if(t.roster.some(id=>P(id)&&P(id).role===r)) continue;
     let pool = availFa().filter(p=>p.role===r);
@@ -3699,7 +3727,86 @@ function releaseToRegionMarket(p, region){ if(!p) return; p.faRegion=regionGroup
 const STAR_KEEP_RATING = 90;
 const STAR_POACH_CHANCE = 0.2;
 function isStarKept(p){ return !!(p && p.team && p.team!==S.user && p.rating>STAR_KEEP_RATING); }
-function starPoachBlocked(p){ return isStarKept(p) && rnd()>=STAR_POACH_CHANCE; }
+// 上赛季的冠军队（联赛 / 国际赛）：首发被挖概率 30%，一档豪门（如 SKT、三星）只有 10%
+const CHAMP_POACH_CHANCE = 0.30;
+const CHAMP_BIG_POACH_CHANCE = 0.10;
+function isChampStarter(p){
+  if(!p || !p.team || p.team===S.user) return false;
+  const t=T(p.team); if(!t || !(S.champTeams||[]).includes(t.key)) return false;
+  return Object.values(t.lineup||{}).includes(p.pid);
+}
+function poachChance(p){
+  let c=1;
+  if(isStarKept(p)) c=Math.min(c, STAR_POACH_CHANCE);
+  if(isChampStarter(p)) c=Math.min(c, (T(p.team).tier||3)<=1 ? CHAMP_BIG_POACH_CHANCE : CHAMP_POACH_CHANCE);
+  return c;
+}
+function starPoachBlocked(p){ const c=poachChance(p); return c<1 && rnd()>=c; }
+// 赛季结束时记下冠军队：LPL 各赛段、MSI / 先锋赛 / 电竞世界杯 / 世界赛冠军，其他赛区排名第一
+function recordChampTeams(){
+  const set=new Set();
+  S.events.forEach(e=>{ if(e.done && e.res && e.res.champ && T(e.res.champ)) set.add(e.res.champ); });
+  REGIONS.filter(r=>r!=='LPL').forEach(r=>{ const k=regionRank(r,'s3')[0]; if(k) set.add(k); });
+  S.champTeams=[...set];
+  stampPlayerRegions();
+}
+// 跨赛区意愿：LCK / LPL 选手默认只在本赛区流动；能力 ≥85 的每个休赛期有一定概率愿意出国（LCK 15%、LPL 25%），
+// LCK 选手只考虑 LPL/LCS/LEC，LPL 选手只考虑 LCK/LCS/LEC；其他赛区选手维持原规则
+const ABROAD_MIN_RATING = 85;
+const ABROAD_CHANCE = { LCK:0.15, LPL:0.25 };
+const ABROAD_DEST = { LCK:['LPL','LCS','LEC'], LPL:['LCK','LCS','LEC'] };
+function wantsAbroad(p){
+  if(p.abroadRollYear!==S.year){ p.abroadRollYear=S.year; p.wantsAbroad = p.rating>=ABROAD_MIN_RATING && rnd()<(ABROAD_CHANCE[playerHomeRegion(p)] ?? 0.15); }
+  return !!p.wantsAbroad;
+}
+function playerHomeRegion(p){
+  const t=p && p.team && T(p.team);
+  const r = t && t.region!=='DEFUNCT' ? t.region : (faHomeRegion(p) || (p.nat==='KR' ? 'LCK' : p.nat==='CN' ? 'LPL' : null));
+  return r ? regionGroup(r) : null;
+}
+// 记下每名在队选手所在赛区（老存档与开档选手没有 lastRegion）
+function stampPlayerRegions(){ Object.values(S.players).forEach(p=>{ const t=p.team&&T(p.team); if(t && t.region!=='DEFUNCT') p.lastRegion=t.region; }); }
+function canMoveRegion(p, destRegion){
+  const home=playerHomeRegion(p), dest=regionGroup(destRegion);
+  if(!home || home===dest || !ABROAD_DEST[home]) return true;
+  return ABROAD_DEST[home].includes(dest) && wantsAbroad(p);
+}
+// 每年虚构新秀里的天才名额（LCK、LPL 各自计算）：每年 1 个潜力 92，约每 3 年 1 个 93–97，约每 5 年 1 个 98；其余不超过 91
+function assignRookieTalents(list){
+  for(const nat of ['CN','KR']){
+    const pool=list.filter(p=>p && !p.real && p.nat===nat);
+    if(!pool.length) pool.push(genRookie(S.year, null, nat));
+    const pots=[92];
+    if(rnd()<1/3) pots.push(93+Math.floor(rnd()*5));
+    if(rnd()<0.2) pots.push(98);
+    for(const pot of pots){
+      if(!pool.length) break;
+      const p=pool.splice(Math.floor(rnd()*pool.length),1)[0];
+      p.pot=pot;
+    }
+  }
+}
+// 随机生成的新秀：比某支 AI 队同位置首发强就签下并顶替首发，被顶掉的人进本赛区自由市场
+function aiSignGeneratedRookies(){
+  const log=[];
+  const rookies=freeAgents().filter(p=>p.rookie && !p.real && p.debutYear==null).sort((a,b)=>b.rating-a.rating);
+  for(const p of rookies){
+    if(p.team) continue;
+    const natReg = p.nat==='KR' ? 'LCK' : p.nat==='CN' ? 'LPL' : null;
+    const best=Object.values(S.teams).filter(t=>t.key!==S.user && !t.defunct && t.region!=='DEFUNCT' && canTeamFitForeign(t,p))
+      .map(t=>{ const cur=P(t.lineup[p.role]); return {t, cur, home:natReg && sameRegionGroup(t.region,natReg)?1:0, gain:p.rating-(cur?cur.rating:0)}; })
+      .filter(x=>x.cur && x.gain>0 && p.salary<=Math.max(200, x.t.budget*0.3))
+      .sort((a,b)=>b.home-a.home || b.gain-a.gain)[0];
+    if(!best) continue;
+    const t=best.t, cur=best.cur;
+    t.roster=t.roster.filter(x=>x!==cur.pid); for(const r of ROLES) if(t.lineup[r]===cur.pid) delete t.lineup[r];
+    cur.team=null; cur.sub=false; releaseToRegionMarket(cur, t.region);
+    signPlayer(p.pid, t.key, p.salary, S.year+2); autoLineup(t.key);
+    log.push(`${playerTag(p)} → ${teamName(t.key)}（顶替 ${playerTag(cur)}）`);
+  }
+  if(log.length) addNews(`🌱 新秀上位：${log.slice(0,6).join('；')}${log.length>6?` 等 ${log.length} 人`:''}。`);
+  return log;
+}
 // AI 自由球员市场：每个转会窗口（以及玩家解约时）检查自由球员，比自家首发强 2 分以上且薪资付得起就签
 function aiSignFreeAgents(){
   const signed=[];
@@ -3709,7 +3816,7 @@ function aiSignFreeAgents(){
     const sal=fairSalary(p);
     const home=faHomeRegion(p), locked=isFaRegionLocked(p);
     const best=Object.values(S.teams).filter(t=>t.key!==S.user && canTeamFitForeign(t,p) && sal<=Math.max(300, t.budget*0.3)
-        && (!locked || sameRegionGroup(t.region, home)))
+        && (!locked || sameRegionGroup(t.region, home)) && canMoveRegion(p, t.region))
       .map(t=>{ const cur=P(t.lineup[p.role]); return {t, home:home && sameRegionGroup(t.region, home) ? 1 : 0, gain:p.rating-(cur?cur.rating:0)}; })
       .filter(x=>x.gain>=2)
       .sort((a,b)=>b.home-a.home || b.gain-a.gain || b.t.budget-a.t.budget)[0];
@@ -3725,6 +3832,7 @@ function aiTransfers(n){
   const mid = isMidSeasonWindow();
   // 年中转会窗：AI 几乎不主动拆队（避免破坏化学反应），仅极少次数补强短板
   const attempts = mid ? (rnd() < 0.35 ? 1 : 0) : n;
+  stampPlayerRegions();
   aiSignFreeAgents();
   const ts=Object.values(S.teams).filter(t=>t.key!==S.user);
   for(let i=0;i<attempts;i++){
@@ -3740,7 +3848,7 @@ function aiTransfers(n){
       if(isUntouchable(p)) return false;
       if(starPoachBlocked(p)) return false;
       const cross = T(p.team).region !== buyer.region;
-      if(cross && !allowCross) return false;
+      if(cross && (!allowCross || !canMoveRegion(p, buyer.region))) return false;
       return p.rating > cur.rating + minGain && askPrice(p, buyer.key) < buyer.budget*0.55 && canTeamFitForeign(buyer, p);
     });
     if(!cands.length) continue;
@@ -3776,7 +3884,7 @@ function aiSuperteamChase(lplRanked){
           && !isUserHomeProtected(p)
           && p.classicTransferYear!==S.year && !(p.real && p.debutYear===S.year && p.team)
           && !moved.has(p.pid) && !(chasers.has(p.team) && Object.values(T(p.team).lineup).includes(p.pid))
-          && p.rating>=Math.max(84, curR+1.5) && canTeamFitForeign(buyer,p) && !starPoachBlocked(p)
+          && p.rating>=Math.max(84, curR+1.5) && canTeamFitForeign(buyer,p) && canMoveRegion(p, region) && !starPoachBlocked(p)
           && (p.team || !isFaRegionLocked(p) || sameRegionGroup(region, faHomeRegion(p))))
           .map(p=>({p, price:p.team?askPrice(p,key):0}))
           .filter(c=>c.price<=buyer.budget*0.9 && fairSalary(c.p)*1.1<=Math.max(400,buyer.budget*0.25))
@@ -3801,10 +3909,11 @@ function lastLplSplit(){ return [...S.events].reverse().find(e=>/^lpl_s[123]$/.t
 function finishOffseason(){
   const y=S.year;
   accrueMates();
+  recordChampTeams();
   const np = ensureNextPatch();
   Object.values(S.players).forEach(p=>{ if(!p.team || p.contract>y) return;
     if(p.team===S.user){ if(!p.renewed){ const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; addNews(`离队：${playerTag(p)} 合同到期离队，成为自由球员。`);} }
-    else if((p.rating>STAR_KEEP_RATING && T(p.team).budget>=fairSalary(p)) || rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
+    else if(((p.rating>STAR_KEEP_RATING || Object.values(T(p.team).lineup||{}).includes(p.pid)) && T(p.team).budget>=fairSalary(p)) || rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
     else { const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; }
     p.renewed=false; });
   // 经典模式改用“一整个赛年无人签约 → 退役池”（见 classic.js），不再随机退役
@@ -3823,7 +3932,7 @@ function finishOffseason(){
     if(p.team===S.user && trained.length) userTrainLogs.push(`${playerTag(p)} → ${trained.join('、')}`);
   });
   if(S.classic && typeof classicOffseasonHook==='function') classicOffseasonHook(y);
-  if(!S.classic || S.year>=2025) for(let i=0;i<20;i++) genRookie(S.year);
+  if(!S.classic || S.year>=2025){ const born=[]; for(let i=0;i<20;i++) born.push(genRookie(S.year)); assignRookieTalents(born); aiSignGeneratedRookies(); }
   Object.values(S.teams).forEach(t=>ensureRoster(t.key));
   {
     const s3f=lastLplSplit()?.res?.final||[];

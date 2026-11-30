@@ -706,13 +706,11 @@ function classicDebuts(y){
     const regs = reg==='LPL' ? ['LPL','LSPL'] : [reg];
     const t=d.team && (classicFindTeam(d.team, regs) || classicFindTeam(d.team));
     if(t && t.key===S.user){
-      if(t.roster.length<ROSTER_MAX){
-        signPlayer(pl.pid, t.key, pl.salary, y+2); joined.push(pl);
-        addNews(`🌱 青训新人 ${playerTag(pl)}（${ROLE_CN[pl.role]}，能力 ${pl.rating}）加入你的队伍！`);
-      } else {
-        pl.homeTeam = t.key; free.push(pl);
-        addNews(`🌱 青训新人 ${playerTag(pl)}（${ROLE_CN[pl.role]}，能力 ${pl.rating}）出道，但你的阵容已满，已进入自由市场，请优先签约（本赛季 AI 不会抢签）。`);
-      }
+      // 本队新秀：由玩家选择留下或放进自由市场（未决定前 AI 不会签他）
+      pl.homeTeam = t.key;
+      (S.classic.pendingRookies = S.classic.pendingRookies || []).push(pl.pid);
+      joined.push(pl);
+      addNews(`🌱 青训新人 ${playerTag(pl)}（${ROLE_CN[pl.role]}，能力 ${pl.rating}）出道，等待你决定留下还是放进自由市场。`);
     } else if(t){
       // 新秀照样进真实战队：比同位置首发强就顶替他（满员时把他挤到本赛区自由市场），
       // 否则当替补（满员时放走该队最弱的替补）。同一年同队多名新秀依次处理，本年新秀互不挤占。
@@ -755,6 +753,31 @@ function classicReleaseBench(t, role, y, rookie=false){
   if(!drop) return false;
   classicReleasePlayer(t, drop);
   return true;
+}
+// 本队新秀的去留（界面弹窗调用）
+function classicPendingRookies(){
+  if(!S || !S.classic || !Array.isArray(S.classic.pendingRookies)) return [];
+  S.classic.pendingRookies = S.classic.pendingRookies.filter(pid=>{ const p=P(pid); return p && !p.team && !p.retired && p.homeTeam===S.user; });
+  return S.classic.pendingRookies.map(P);
+}
+function classicRookieDecide(pid, keep, dropPid){
+  const p=P(pid), t=T(S.user); if(!p || !t) return {ok:false, msg:'找不到该新秀。'};
+  if(keep){
+    if(t.roster.length>=ROSTER_MAX){
+      const d=dropPid && P(dropPid);
+      if(!d || d.team!==S.user) return {ok:false, need:'drop', msg:`阵容已满（最多 ${ROSTER_MAX} 人），先选一名放走的选手。`};
+      classicReleasePlayer(t, d);
+      addNews(`👋 为了留下新秀，${playerTag(d)} 离开 ${teamName(S.user)}，进入本赛区自由市场。`);
+    }
+    signPlayer(p.pid, S.user, p.salary, S.year+2);
+    addNews(`🌱 青训新人 ${playerTag(p)}（${ROLE_CN[p.role]}，能力 ${p.rating}）留在了你的队伍！`);
+  } else {
+    delete p.homeTeam;
+    releaseToRegionMarket(p, t.region);
+    addNews(`🌱 你把青训新人 ${playerTag(p)} 放进了自由市场。`);
+  }
+  S.classic.pendingRookies = (S.classic.pendingRookies||[]).filter(x=>x!==pid);
+  return {ok:true};
 }
 // 被挤出队：进入本赛区自由市场（本休赛期只有本赛区的队能签）
 function classicReleasePlayer(t, p){

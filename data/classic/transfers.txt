@@ -2,10 +2,8 @@
 # 年份为新赛季年份（在上一年休赛期生效）。玩家执教的队伍不受影响。
 2015 LPL EDG|Deft PawN
 2015 LPL LGD|imp
-2015 LPL VG|Mata DanDy
 2015 LPL RNG|Looper Mlxg Xiaohu
 2015 LPL OMG|Uzi
-2015 LPL WE|Spirit
 2015 LCK GET|Smeb
 2015 LCS TIP|Impact
 2016 LPL RNG|Uzi Mata

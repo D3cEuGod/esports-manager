@@ -85,14 +85,20 @@ function integerAttrs(values, weights, target){
     }
   }
   // Each role has two 10% attributes, so nearby integer profiles can match every tenth.
-  for(let radius=0; !best; radius++) search(0,0,0,radius);
-  return best;
+  for(let radius=0; !best && radius<=60; radius++) search(0,0,0,radius);
+  return best || Object.fromEntries(ATTR_KEYS.map(k=>[k,clamp(Math.round(Number.isFinite(values[k])?values[k]:target),40,99)]));
 }
 function developmentAttrs(p){
   return Object.fromEntries(ATTR_KEYS.map(k=>[k,p.attrs[k]+(p.attrFrac?.[k]||0)]));
 }
 function setAttrProfile(p, values, target){
   const weights=attrWeights(p.role);
+  // 防御：任何非有限数（NaN/Infinity）都退回当前属性，避免 integerAttrs 找不到解而死循环
+  if(!ATTR_KEYS.every(k=>Number.isFinite(values[k]))){
+    const cur=validAttrs(p.attrs) ? developmentAttrs(p) : null;
+    values=Object.fromEntries(ATTR_KEYS.map(k=>[k,Number.isFinite(values[k]) ? values[k] : cur && Number.isFinite(cur[k]) ? cur[k] : (Number.isFinite(p.rating) ? p.rating : 70)]));
+  }
+  if(!Number.isFinite(target)) target=Number.isFinite(p.rating) ? p.rating : attrMean(values,weights);
   const goal=roundTenth(clamp(target,40,99));
   const profile=projectAttrs(values,weights,goal);
   p.attrs=integerAttrs(profile,weights,goal);
@@ -3369,7 +3375,9 @@ function settlePlayerDevelopment(p){
   if(next>p.rating) next=Math.min(next, Math.max(p.rating, ratingCeiling(p)));
   p.ratingDelta=roundTenth(next-p.rating);
   const ageBand=p.age<=21?0:p.age<=25?1:2;
-  const weights=attrWeights(p.role), grow=GROWTH_BY_AGE[ageBand], decline=AGING_BY_AGE[ageBand];
+  const weights=attrWeights(p.role), grow=GROWTH_BY_AGE[ageBand];
+  // 生涯耐久很低的选手衰退年龄可能 ≤21，而 21 岁及以下的衰退分布全为 0：改用 22–25 岁的分布，避免 aging/0 产生 NaN
+  const decline=attrMean(AGING_BY_AGE[ageBand],weights)>0 ? AGING_BY_AGE[ageBand] : AGING_BY_AGE[1];
   const gainRate=growth/attrMean(grow,weights);
   const lossRate=aging ? aging/attrMean(decline,weights) : 0;
   const before=developmentAttrs(p);

@@ -1,7 +1,7 @@
 {
-  "version": "2.2.9",
-  "date": "2026-11-29",
-  "notes": "分推看得见：观战比分栏显示 1-4 / 1-3-1 阵型，小地图标出带线选手，阵型变化高亮并写入关键事件；按英雄后期单带评级挑带线人，1-3-1 更常见",
+  "version": "2.2.10",
+  "date": "2026-11-30",
+  "notes": "三个存档位：存档页可新建、继续、导出、导入、删除最多 3 个存档，旧存档自动放在存档 1；设置（对局 / 账号与更新 / 规则）可在存档页直接打开",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

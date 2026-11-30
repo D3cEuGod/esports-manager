@@ -1,5 +1,5 @@
 // ================= 界面 =================
-const UI = { view:'home', modal:null, match:null, evSel:null, mk:{region:'ALL',role:'ALL',q:'',sort:'rating',fa:false,hideLock:true}, offTab:'patch', trainPid:null, toast:null, hasSave:false, savePreview:null, authBusy:false, entry:'gate', authTab:'login', pickTeam:false, verifyEmail:null, resendCd:0, setTab:'replays', db:{region:null, team:null}, newMode:'modern' };
+const UI = { view:'home', modal:null, match:null, evSel:null, mk:{region:'ALL',role:'ALL',q:'',sort:'rating',fa:false,hideLock:true}, offTab:'patch', trainPid:null, toast:null, hasSave:false, savePreview:null, slots:{}, lobbyTab:'saves', lobbySetTab:'game', authBusy:false, entry:'gate', authTab:'login', pickTeam:false, verifyEmail:null, resendCd:0, setTab:'replays', db:{region:null, team:null}, newMode:'modern' };
 let _resendTimer = null;
 function startResendCd(sec){
   if(_resendTimer){ clearInterval(_resendTimer); _resendTimer=null; }
@@ -20,18 +20,38 @@ function save(){
   try{
     S._sync = makeSyncStamp();
     const txt = JSON.stringify(S);
-    UI.hasSave = true;
-    UI.savePreview = makeSaveSummary(S);
-    StorageBridge.writeSaveText(txt);
+    setSlotSummary(SaveSlots.active, makeSaveSummary(S));
+    StorageBridge.writeSaveText(txt, SaveSlots.active);
     CloudSync.schedulePush(S);
   }catch(e){ console.warn(e); }
 }
-async function load(){
+// 载入某个存档位进入游戏（不传则用当前存档位）
+async function load(slot){
+  const n = SaveSlots.valid(slot) || SaveSlots.active;
   try{
-    const txt = await StorageBridge.readSaveText();
-    if(txt){ S = migrateSave(JSON.parse(txt)); UI.hasSave = true; UI.savePreview = makeSaveSummary(S); return true; }
+    const txt = await StorageBridge.readSaveText(n);
+    if(txt){ SaveSlots.active = n; S = migrateSave(JSON.parse(txt)); setSlotSummary(n, makeSaveSummary(S)); return true; }
   }catch(e){ console.warn(e); }
   return false;
+}
+// 存档页卡片用的摘要：每个存档位一份，null 表示空位
+function setSlotSummary(n, sum){
+  n = SaveSlots.valid(n); if(!n) return;
+  UI.slots[n] = sum || null;
+  if(n===SaveSlots.active){ UI.hasSave = !!sum; UI.savePreview = sum || null; }
+}
+async function refreshSlots(){
+  for(const n of SaveSlots.list()){
+    let sum = null;
+    try{ const raw = await StorageBridge.readSaveText(n); if(raw) sum = makeSaveSummary(migrateSave(JSON.parse(raw))); }catch(e){ console.warn('slot '+n+' unreadable', e); sum = {broken:true}; }
+    setSlotSummary(n, sum);
+  }
+}
+// 回到存档页：当前进度已自动保存，清掉内存里的对局状态
+function backToLobby(){
+  if(S) save();
+  S = null;
+  Object.assign(UI, {view:'home', modal:null, match:null, replay:null, evSel:null, db:{region:null, team:null}, entry:'lobby', pickTeam:false, lobbyTab:'saves'});
 }
 function toast(t){ UI.toast=t; render(); setTimeout(()=>{ if(UI.toast===t){UI.toast=null; render();} },3000); }
 const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; return `<span class="tt ${cls} ${k===S.user?'me':''}" title="${esc(t.name)}"><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
@@ -286,11 +306,19 @@ function updateBannerHtml(){
   </div>`;
 }
 
+function openExportModal(text, n){
+  let year = '';
+  try{ year = JSON.parse(text).year || ''; }catch(e){}
+  UI.exp = {text, file:`lol-manager-slot${n}${year?'-'+year:''}.json`};
+  UI.modal=()=>`<h3>导出存档 ${n}</h3><p>复制下面的文本保存到本地文件（.json），以后可在空存档位用“导入存档”恢复。</p><textarea id="expt" readonly style="width:100%;height:200px">${esc(UI.exp.text)}</textarea><div class="btns"><button class="btn" data-a="copyExp">复制</button><button class="btn ghost" data-a="dlExp">下载文件</button><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+  render();
+}
 function openConflictModal(){
   if(!CloudSync.conflict) return;
   const { localSummary: L, cloudSummary: C } = CloudSync.conflict;
-  UI.modal = () => `<h3>☁️ 检测到多端存档进度差异</h3>
-    <p class="muted">账号 <b>${esc(CloudSync.auth&&CloudSync.auth.user?CloudSync.auth.user.email:'')}</b> 的本地存档与云端存档不一致，请选择要保留的一份（不会自动误覆盖）：</p>
+  const slotNo = CloudSync.conflict.slot || 1;
+  UI.modal = () => `<h3>☁️ 存档 ${slotNo} 检测到多端进度差异</h3>
+    <p class="muted">账号 <b>${esc(CloudSync.auth&&CloudSync.auth.user?CloudSync.auth.user.email:'')}</b> 存档 ${slotNo} 的本地存档与云端存档不一致，请选择要保留的一份（不会自动误覆盖）：</p>
     <div class="conflict-grid">
       <div class="cf-card">
         <div class="cf-hd">💻 当前设备本地存档</div>
@@ -350,7 +378,6 @@ const toastHtml = () => UI.toast?`<div class="toast">${esc(UI.toast)}</div>`:'';
 
 // ---------- 第 1 屏：登录 / 游客独立门户；第 2 屏：继续存档 / 选择战队 ----------
 function startScreen(){
-  const has = UI.hasSave || !!UI.savePreview;
   if(UI.entry === 'gate'){
     const isReg = UI.authTab === 'register';
     const logged = CloudSync.isLoggedIn();
@@ -402,12 +429,11 @@ function startScreen(){
     </div>`;
   }
 
-  // 第 2 屏：存档入口 / 14 支 LPL 战队选择
+  // 第 2 屏：存档页（三个存档位 / 设置）→ 选择 LPL 战队开新档
   const classicMode = UI.newMode==='classic';
   const lpl = startLplTeams();
   const ovr = t => { const best={}; t.players.forEach(p=>{ if(!best[p.role]||best[p.role]<p.rating) best[p.role]=p.rating; }); return ROLES.reduce((s,r)=>s+(best[r]||45),0)/5; };
-  const pv = UI.savePreview;
-  const showTeamGrid = !has || UI.pickTeam;
+  const lobbyTab = UI.pickTeam ? 'saves' : (UI.lobbyTab==='settings' ? 'settings' : 'saves');
 
   return `<div class="start">
     <div class="start-top">
@@ -419,24 +445,14 @@ function startScreen(){
         <button class="btn ghost sm" data-a="backToGate">← 返回登录页</button>
       </div>
     </div>
-    ${has && !UI.pickTeam ? `
-      <section class="card resume-card">
-        <div class="resume-info">
-          <div class="resume-eyebrow">检测到已有进度</div>
-          <h2>${pv?`${esc(pv.team)} · ${pv.year} 赛季`:'已保存的经理档案'}</h2>
-          <p class="muted">${pv?`${esc(pv.event||'赛季进行中')} · 上次保存 ${esc(fmtTime(pv.updatedAt))}`:'点击下方按钮立即继续执教'}</p>
-        </div>
-        <div class="btns">
-          <button class="btn big" data-a="continue">继续当前存档 ▶</button>
-          <button class="btn ghost" data-a="showNewTeam">重新选择战队开新档</button>
-        </div>
-      </section>` : ''}
-    ${showTeamGrid ? `
+    ${UI.pickTeam ? '' : `<nav class="off-tabs lobby-tabs" data-testid="lobby-tabs"><a data-a="lobbyTab" data-t="saves" class="${lobbyTab==='saves'?'on':''}">存档</a><a data-a="lobbyTab" data-t="settings" class="${lobbyTab==='settings'?'on':''}">设置</a></nav>`}
+    ${UI.pickTeam ? `
       <div class="pick-hd">
-        <h3>选择你要执掌的 LPL 战队${classicMode?'（2013 赛季）':''}</h3>
+        <h3>存档 ${SaveSlots.active} · 选择你要执掌的 LPL 战队${classicMode?'（2013 赛季）':''}</h3>
         <div class="mode-tabs"><button class="btn sm ${classicMode?'ghost':''}" data-a="newMode" data-m="modern">当前赛季（2026）</button><button class="btn sm ${classicMode?'':'ghost'}" data-a="newMode" data-m="classic">经典模式（2013 起）</button></div>
-        ${has?`<button class="btn sm ghost" data-a="cancelNewTeam">返回继续旧存档</button>`:''}
+        <button class="btn sm ghost" data-a="cancelNewTeam">← 返回存档列表</button>
       </div>
+      ${UI.slots[SaveSlots.active]?`<p class="note slot-warn">选好战队后会覆盖存档 ${SaveSlots.active} 原来的进度。</p>`:''}
       <div class="tgrid">${lpl.map(t=>`<div class="tcard" data-a="newgame" data-k="${t.short}">
         <div class="tn">${esc(t.short)}</div><div class="tf">${esc(t.cn||t.name)}</div>
         <div class="tov">${Math.round(ovr(t))}<small>战力</small></div>
@@ -447,8 +463,45 @@ function startScreen(){
           <div class="tbud">转会预算 <b>${fmtMoney(CUSTOM_TEAM_BUDGET)}</b></div>
           <div class="tp">接替一个 LPL 席位，原队选手全部进入自由市场</div></div></div>
       ${classicMode?`<p class="note">经典模式：从 S3 赛季开始，每年按真实历史调整 LPL 队伍数、赛制与国际赛事（2015 起 MSI，2024 起 EWC，2025 起先锋赛），真实新人按出道年份登场，2025 年起改为随机新秀。2013 名单与能力值为估算，部分空缺位置由虚构选手补齐。</p>`:''}
-      <p class="note">选手名单整理自公开资料，部分队伍/能力值为估算，详见“赛制说明”。本游戏为粉丝向原创作品。</p>` : ''}
+      <p class="note">选手名单整理自公开资料，部分队伍/能力值为估算，详见“赛制说明”。本游戏为粉丝向原创作品。</p>`
+    : lobbyTab==='settings' ? lobbySettingsHtml() : saveSlotsHtml()}
   </div>`;
+}
+
+// 存档页：三个存档位卡片
+function saveSlotsHtml(){
+  const logged = CloudSync.isLoggedIn();
+  const card = n => {
+    const pv = UI.slots[n];
+    const cloudNote = !logged ? '仅保存在本设备' : (n!==1 && CloudSync.slotsTableMissing) ? '仅保存在本设备（云端暂未开通存档 2、3）' : '随账号云同步';
+    if(pv && pv.broken) return `<section class="card slot-card broken" data-testid="slot-${n}">
+      <div class="slot-no">存档 ${n}</div><h3>存档无法读取</h3><p class="muted">文件可能已损坏。可以删除后重新开档。</p>
+      <div class="btns"><button class="btn ghost" data-a="slotDelete" data-n="${n}">删除</button></div></section>`;
+    if(!pv) return `<section class="card slot-card empty" data-testid="slot-${n}">
+      <div class="slot-no">存档 ${n}</div><h3>空存档位</h3><p class="muted">${cloudNote}</p>
+      <div class="btns"><button class="btn big" data-a="slotNew" data-n="${n}">新建存档</button><label class="btn ghost">导入存档<input type="file" class="imp-slot" data-n="${n}" accept=".json,application/json" hidden></label></div></section>`;
+    return `<section class="card slot-card" data-testid="slot-${n}">
+      <div class="slot-no">存档 ${n} <span class="slot-mode ${pv.mode==='classic'?'classic':''}">${pv.mode==='classic'?'经典模式':'当前赛季'}</span></div>
+      <h3>${esc(pv.team)} · ${pv.year} 赛季</h3>
+      ${pv.teamName && pv.teamName!==pv.team?`<p class="slot-team muted">${esc(pv.teamName)}</p>`:''}
+      <p class="muted">${esc(pv.event||'赛季进行中')}<br><small>上次保存 ${esc(fmtTime(pv.updatedAt))} · ${cloudNote}</small></p>
+      <div class="btns">
+        <button class="btn big" data-a="slotContinue" data-n="${n}">继续 ▶</button>
+        <button class="btn ghost" data-a="slotExport" data-n="${n}">导出</button>
+        <button class="btn ghost" data-a="slotNew" data-n="${n}">覆盖开新档</button>
+        <button class="btn ghost" data-a="slotDelete" data-n="${n}">删除</button>
+      </div></section>`;
+  };
+  return `<div class="slot-grid" data-testid="save-slots">${SaveSlots.list().map(card).join('')}</div>
+    <p class="note">最多保存 ${SAVE_SLOT_COUNT} 个存档，游戏中会自动保存到当前存档位。旧版本的存档已放在存档 1。</p>`;
+}
+
+// 存档页 › 设置：对局 / 账号与更新 / 规则（回放要读进度，只在游戏内的设置里）
+const LOBBY_SET_TABS = [['game','对局'],['acct','账号与更新'],['rules','规则']];
+function lobbySettingsHtml(){
+  const tab = LOBBY_SET_TABS.some(([k])=>k===UI.lobbySetTab) ? UI.lobbySetTab : 'game';
+  const body = tab==='game' ? VIEWS.game() : tab==='rules' ? VIEWS.rules() : `<section class="card">${accountPanelHtml()}<hr class="sep">${updateSectionHtml()}<hr class="sep">${storageInfoHtml()}</section>`;
+  return `<div class="lobby-settings" data-testid="lobby-settings"><nav class="off-tabs set-tabs">${LOBBY_SET_TABS.map(([k,n])=>`<a data-a="lobbySetTab" data-t="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav>${body}</div>`;
 }
 
 // 自建战队：填写队名/简称，选择接替的 LPL 席位（默认最弱的队伍）
@@ -940,23 +993,28 @@ function accountPanelHtml(){
   </div>`;
 }
 
-VIEWS.sys = () => {
+function updateSectionHtml(){
   const upd = typeof AppUpdater !== 'undefined' ? AppUpdater : null;
-  return `<section class="card">
-  ${accountPanelHtml()}
-  <hr class="sep">
-  <h3>${ico('update')} 版本更新</h3>
+  return `<h3>${ico('update')} 版本更新</h3>
   <p>当前客户端版本：<b>v${esc(upd ? upd.currentVersion : '2.1.23')}</b> · 状态：<b>${esc(upd ? upd.statusText : '已是最新版本')}</b></p>
   <div class="btns">
     <button class="btn" data-a="checkAppUpdate">${ico('update')} 立即检查云端更新</button>
     ${upd && upd.available ? `<button class="btn big" data-a="runAppUpdate" ${upd.busy?'disabled':''}>${esc(upd.actionLabel())}</button>${upd.available.mode!=='reload' ? ` <a class="btn ghost" href="${esc(upd.available.url)}" target="_blank" rel="noopener">查看更新说明</a>` : ''}` : ''}
-  </div>
+  </div>`;
+}
+function storageInfoHtml(){
+  return `<h3>${ico('shield')} 本地存档</h3>
+  <p>存储方式：<b>${StorageBridge.mode==='tauri-file'?'独立软件本地文件存档（不随浏览器缓存清理丢失）':'浏览器本地存储'}</b>${StorageBridge.savePath?`<br><small>存档 1 路径：${esc(StorageBridge.savePath)}</small>`:''}</p>`;
+}
+VIEWS.sys = () => `<section class="card">
+  ${accountPanelHtml()}
   <hr class="sep">
-  <h3>${ico('shield')} 本地存档管理</h3>
-  <p>存储方式：<b>${StorageBridge.mode==='tauri-file'?'独立软件本地文件存档（不随浏览器缓存清理丢失）':'浏览器本地存储'}</b>${StorageBridge.savePath?`<br><small>路径：${esc(StorageBridge.savePath)}</small>`:''}</p>
-  <div class="btns"><button class="btn" data-a="export">导出存档 JSON</button><label class="btn ghost">导入存档<input type="file" id="imp" hidden></label><button class="btn ghost" data-a="reset">删除本地存档并重新开始</button></div>
+  ${updateSectionHtml()}
+  <hr class="sep">
+  ${storageInfoHtml()}
+  <p>当前存档位：<b>存档 ${SaveSlots.active}</b>（游戏中自动保存到这里）</p>
+  <div class="btns"><button class="btn" data-a="toLobby">返回存档页（切换存档）</button><button class="btn ghost" data-a="export">导出存档 JSON</button><label class="btn ghost">导入到存档 ${SaveSlots.active}<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-a="reset">删除存档 ${SaveSlots.active}</button></div>
 </section>`;
-};
 
 // ================= 赛前情报：状态 / 心态 / 历史特质 =================
 const TIER_CLS = t => t>=2?'t2':t===1?'t1':t===0?'t0':t===-1?'tn1':'tn2';
@@ -2193,7 +2251,43 @@ const ACT = {
   enterLobby:()=>{ UI.entry='lobby'; UI.pickTeam=false; render(); },
   backToGate:()=>{ UI.entry='gate'; UI.pickTeam=false; render(); },
   showNewTeam:()=>{ UI.pickTeam=true; render(); },
-  cancelNewTeam:()=>{ UI.pickTeam=false; render(); },
+  lobbyTab:d=>{ UI.lobbyTab = d.t==='settings' ? 'settings' : 'saves'; render(); },
+  lobbySetTab:d=>{ UI.lobbySetTab = d.t; render(); },
+  slotContinue:async d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    if(await load(n)){ UI.view='home'; render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); }
+    else { setSlotSummary(n,null); toast(`存档 ${n} 是空的`); }
+  },
+  slotNew:d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    const go = () => { SaveSlots.active = n; UI.modal = null; UI.pickTeam = true; render(); };
+    if(!UI.slots[n]) return go();
+    UI.modal=()=>`<h3>覆盖存档 ${n}？</h3><p>选好新战队后，存档 ${n}（${esc(UI.slots[n].team||'')} · ${UI.slots[n].year||''} 赛季）原来的进度会被新档替换${CloudSync.isLoggedIn()?'，云端那一份也会同步成新档':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotNew" data-n="${n}">继续，去选战队</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
+    render();
+  },
+  doSlotNew:d=>{ const n = SaveSlots.valid(d.n); if(!n) return; SaveSlots.active = n; UI.modal = null; UI.pickTeam = true; render(); },
+  slotDelete:d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    UI.modal=()=>`<h3>删除存档 ${n}？</h3><p>删除后无法恢复${CloudSync.isLoggedIn()?'，账号云端的这一份也会一起删除':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotDelete" data-n="${n}">确定删除</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
+    render();
+  },
+  doSlotDelete:async d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    UI.modal = null;
+    if(S && n===SaveSlots.active){ S = null; backToLobby(); }
+    await StorageBridge.deleteSave(n);
+    setSlotSummary(n, null);
+    const res = await CloudSync.deleteCloudSave(n);
+    render(); toast(res.ok ? `存档 ${n} 已删除` : res.msg);
+  },
+  slotExport:async d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    const txt = await StorageBridge.readSaveText(n);
+    if(!txt){ toast(`存档 ${n} 是空的`); return; }
+    openExportModal(txt, n);
+  },
+  toLobby:async()=>{ backToLobby(); render(); await refreshSlots(); render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); },
+  cancelNewTeam:()=>{ UI.pickTeam=false; UI.modal=null; render(); },
   newgame:d=>{ if(UI.newMode==='classic') newClassicGame(d.k); else newGame(d.k); save(); UI.view='home'; UI.pickTeam=false; render(); },
   newMode:d=>{ UI.newMode=d.m; render(); },
   comeback:d=>{ const r=classicComeback(d.p, S.user); toast(r.msg); if(r.ok){ save(); } render(); },
@@ -2210,14 +2304,13 @@ const ACT = {
     save();
     UI.modal=null; UI.view='roster'; UI.pickTeam=false; render(); toast(`${short} 成立！先去转会市场签下 5 名首发吧`);
   },
-  continue:async()=>{ if(await load()){ render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); } else toast('未找到本地存档'); },
-  openAccount:()=>{ if(S){ UI.view='settings'; UI.setTab='sys'; UI.modal=null; render(); } else { UI.entry='gate'; render(); } },
+  continue:d=>ACT.slotContinue({n:(d&&d.n)||SaveSlots.active}),
+  openAccount:()=>{ if(S){ UI.view='settings'; UI.setTab='sys'; UI.modal=null; } else { UI.entry='lobby'; UI.pickTeam=false; UI.lobbyTab='settings'; UI.lobbySetTab='acct'; UI.modal=null; } render(); },
   cloudSignIn:async()=>{
     const email = (document.getElementById('auth-email')||{}).value || '';
     const pass = (document.getElementById('auth-pass')||{}).value || '';
     const prevS = S;
     UI.authBusy = true; render();
-    if(!S && UI.hasSave) await load();
     const res = await CloudSync.signIn(email, pass);
     UI.authBusy = false;
     if(!res.ok){
@@ -2240,7 +2333,6 @@ const ACT = {
     if(pass !== pass2){ toast('两次输入的密码不一致，请重新核对'); return; }
     const prevS = S;
     UI.authBusy = true; render();
-    if(!S && UI.hasSave) await load();
     const res = await CloudSync.signUp(email, pass);
     UI.authBusy = false;
     if(!res.ok){
@@ -2261,7 +2353,6 @@ const ACT = {
     const email = UI.verifyEmail;
     const prevS = S;
     UI.authBusy = true; render();
-    if(!S && UI.hasSave) await load();
     const res = await CloudSync.verifySignupOtp(email, token);
     UI.authBusy = false;
     if(!res.ok){
@@ -2407,11 +2498,10 @@ const ACT = {
   startEv:()=>{ startEvent(); save(); render(); },
   offer:d=>{ clearTimeout(UI._t); UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; UI.modal=offerModal(d.p); render(); },
   doOffer:d=>{ const p=P(d.p); const cash=p.team?offerCashNow(p):0; const r=makeOffer(d.p,cash,UI.offerGive||null); if(r.ok){ UI.modal=null; UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; save(); } toast(r.msg); render(); },
-  export:()=>{ UI.modal=()=>`<h3>导出存档</h3><p>复制下面的文本保存到本地文件（.json），以后可用“导入存档”恢复。</p><textarea id="expt" readonly style="width:100%;height:200px">${esc(JSON.stringify(S))}</textarea><div class="btns"><button class="btn" data-a="copyExp">复制</button><button class="btn ghost" data-a="dlExp">下载文件</button><button class="btn ghost" data-a="closeModal">关闭</button></div>`; render(); },
+  export:()=>{ if(S) openExportModal(JSON.stringify(S), SaveSlots.active); },
   copyExp:()=>{ const t=document.getElementById('expt'); navigator.clipboard.writeText(t.value).then(()=>toast('已复制'),()=>{ t.select(); toast('请手动复制选中的文本'); }); },
-  dlExp:()=>{ try{ const b=new Blob([JSON.stringify(S)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`lol-manager-${S.year}.json`; a.click(); }catch(e){ toast('当前环境不支持下载，请用复制'); } },
-  reset:()=>{ UI.modal=()=>`<h3>确定删除存档并重新开始？</h3><div class="btns"><button class="btn" data-a="doReset">确定删除</button><button class="btn ghost" data-a="closeModal">取消</button></div>`; render(); },
-  doReset:async()=>{ await StorageBridge.deleteSave(); UI.hasSave=false; UI.savePreview=null; S=null; UI.modal=null; UI.entry='lobby'; UI.pickTeam=true; render(); },
+  dlExp:()=>{ const ex=UI.exp||{}; try{ const b=new Blob([ex.text||''],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=ex.file||'lol-manager.json'; a.click(); }catch(e){ toast('当前环境不支持下载，请用复制'); } },
+  reset:()=>ACT.slotDelete({n:SaveSlots.active}),
   // ---- 比赛 / 1v1 / BP 交互 ----
   toggleLocked:()=>{ if(UI.match){ UI.match.showLocked=!UI.match.showLocked; render(); } },
   soloRole:d=>{
@@ -2568,6 +2658,20 @@ document.addEventListener('change', e=>{
   if(el.name==='bp-turn-sec'){ UI.bpTurnSaved = setBpTurnSeconds(el.value); render(); }
   if(el.name==='ai-bp-level'){ UI.aiBpSaved = setAiBpLevel(el.value); render(); }
   if(el.dataset.o==='give'){ UI.offerGive=el.value; refreshOfferEval(el.dataset.p); }
+  if(el.classList && el.classList.contains('imp-slot') && el.files[0]){
+    const n = SaveSlots.valid(el.dataset.n);
+    el.files[0].text().then(async t=>{
+      try{
+        const data = migrateSave(JSON.parse(t));
+        if(!data || !data.teams || !data.user) throw new Error('bad save');
+        data._sync = makeSyncStamp();
+        await StorageBridge.writeSaveText(JSON.stringify(data), n);
+        setSlotSummary(n, makeSaveSummary(data));
+        render(); toast(`已导入到存档 ${n}`);
+        if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false,{slot:n});
+      }catch(x){ toast('存档格式错误'); }
+    });
+  }
   if(el.id==='imp' && el.files[0]){ el.files[0].text().then(t=>{ try{ S=migrateSave(JSON.parse(t)); save(); render(); toast('导入成功'); }catch(x){ toast('存档格式错误'); } }); }
 });
 document.addEventListener('input', e=>{
@@ -2857,14 +2961,9 @@ const Celebrate = (()=>{
 
 async function bootApp(){
   await StorageBridge.init();
-  const raw = await StorageBridge.readSaveText();
-  if(raw){
-    try{
-      const parsed = migrateSave(JSON.parse(raw));
-      UI.hasSave = true;
-      UI.savePreview = makeSaveSummary(parsed);
-    }catch(e){ UI.hasSave = false; }
-  }
+  // 先标记为存档页，开机同步只更新各存档位的文件，不会直接跳进某个存档
+  UI.entry = 'lobby';
+  await refreshSlots();
   await CloudSync.init();
   if(typeof CloudSync.startAutoSync === 'function') CloudSync.startAutoSync();
   if(CloudSync.isLoggedIn()){

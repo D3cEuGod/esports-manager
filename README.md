@@ -26,6 +26,7 @@ npm run build:desktop   # 自动构建 dist/index.html 并编译独立客户端
 3. 在 Authentication → Providers → Email 中关闭 Confirm email（实现注册即登录），并将 Project URL 与 publishable/anon key 写入 `src/cloud.js` 的 `CLOUD_DEFAULT_CFG` 后重新构建。
 
 已有 user_saves 表的项目只需在 SQL Editor 运行 [权限迁移](supabase/migrations/20261128_user_saves_grants.sql)。
+存档位 2、3 的云同步需要再运行 [存档位迁移](supabase/migrations/20261129_user_save_slots.sql)（新建 `user_save_slots` 表；未运行时存档 2、3 只保存在本地）。
 
 ## 核心特性
 

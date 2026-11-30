@@ -1483,3 +1483,20 @@ body.cb-lock{overflow:hidden}
 .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .warn-card{border-color:#c8aa6e;background:linear-gradient(180deg,rgba(200,170,110,.12),rgba(200,170,110,.03))}
 .warn-card .btns{flex-wrap:wrap;gap:6px}
+
+/* 存档页：三个存档位 + 设置标签 */
+.lobby-tabs{margin:4px 0 16px}
+.lobby-tabs a{font-size:15px;padding:8px 18px}
+.slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.slot-card{display:flex;flex-direction:column;margin:0;border-top:4px solid var(--ac)}
+.slot-card.empty{border-top-color:var(--ln2);background:transparent;border-style:dashed}
+.slot-card.broken{border-top-color:var(--yl)}
+.slot-card h3{border-top:none;padding-top:0;margin:6px 0 4px;font-size:22px}
+.slot-card p{margin:4px 0}
+.slot-card .btns{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.slot-no{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.slot-mode{font-size:11px;letter-spacing:0;font-weight:700;padding:1px 7px;border:1px solid var(--ln2);color:var(--ink)}
+.slot-mode.classic{border-color:var(--yl);color:var(--yl)}
+.slot-warn{color:var(--ac)}
+.lobby-settings .card{margin-bottom:0}
+@media(max-width:900px){.slot-grid{grid-template-columns:1fr}}

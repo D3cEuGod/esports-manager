@@ -1495,6 +1495,23 @@ body.cb-lock{overflow:hidden}
 .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .warn-card{border-color:#c8aa6e;background:linear-gradient(180deg,rgba(200,170,110,.12),rgba(200,170,110,.03))}
 .warn-card .btns{flex-wrap:wrap;gap:6px}
+
+/* 存档页：三个存档位 + 设置标签 */
+.lobby-tabs{margin:4px 0 16px}
+.lobby-tabs a{font-size:15px;padding:8px 18px}
+.slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.slot-card{display:flex;flex-direction:column;margin:0;border-top:4px solid var(--ac)}
+.slot-card.empty{border-top-color:var(--ln2);background:transparent;border-style:dashed}
+.slot-card.broken{border-top-color:var(--yl)}
+.slot-card h3{border-top:none;padding-top:0;margin:6px 0 4px;font-size:22px}
+.slot-card p{margin:4px 0}
+.slot-card .btns{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.slot-no{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.slot-mode{font-size:11px;letter-spacing:0;font-weight:700;padding:1px 7px;border:1px solid var(--ln2);color:var(--ink)}
+.slot-mode.classic{border-color:var(--yl);color:var(--yl)}
+.slot-warn{color:var(--ac)}
+.lobby-settings .card{margin-bottom:0}
+@media(max-width:900px){.slot-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div id="app"></div>
 <script>window.ROSTER={"CBLOL": {"teams": [{"name": "FURIA", "short": "FUR", "cn": "FUR", "tier": 2, "players": [{"id": "guigo", "name": "Guilherme Ruiz", "role": "TOP", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Tatu", "name": "Tatu", "role": "JUG", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Tutsz", "name": "Tutsz", "role": "MID", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Ayu", "name": "Ayu", "role": "ADC", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Jojo", "name": "Jojo", "role": "SUP", "nat": "BR", "age": null, "rating": 64, "sub": false}]}, {"name": "Los Grandes", "short": "LOS", "cn": "LOS", "tier": 1, "players": [{"id": "Zest", "name": "Zest", "role": "TOP", "nat": "KR", "age": null, "rating": 70, "sub": false}, {"id": "Curse", "name": "Curse", "role": "JUG", "nat": "BR", "age": null, "rating": 69, "sub": false}, {"id": "Feisty", "name": "Feisty", "role": "MID", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Duduhh", "name": "Duduhh", "role": "ADC", "nat": "BR", "age": null, "rating": 68, "sub": false}, {"id": "Ackerman", "name": "Ackerman", "role": "SUP", "nat": "BR", "age": null, "rating": 66, "sub": false}]}, {"name": "LOUD", "short": "LLL", "cn": "LOUD", "tier": 3, "players": [{"id": "xyno", "name": "xyno", "role": "TOP", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "uZent", "name": "uZent", "role": "JUG", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "Envy", "name": "Envy", "role": "MID", "nat": "BR", "age": null, "rating": 66, "sub": false}, {"id": "Bull", "name": "Bull", "role": "ADC", "nat": "BR", "age": null, "rating": 66, "sub": false}, {"id": "YoungJae", "name": "YoungJae", "role": "SUP", "nat": "KR", "age": null, "rating": 66, "sub": false}]}, {"name": "paiN Gaming", "short": "PNG", "cn": "PNG", "tier": 5, "players": [{"id": "Robo", "name": "Robo", "role": "TOP", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "Cariok", "name": "Cariok", "role": "JUG", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "keine", "name": "keine", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Trigger", "name": "Trigger", "role": "ADC", "nat": "BR", "age": null, "rating": 63, "sub": false}, {"id": "Kuri", "name": "Kuri", "role": "SUP", "nat": "BR", "age": null, "rating": 62, "sub": false}]}, {"name": "Fluxo W7M", "short": "FX", "cn": "FLX", "tier": 6, "players": [{"id": "curty", "name": "curty", "role": "TOP", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Peach", "name": "Peach", "role": "JUG", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Momochi", "name": "Momochi", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "BAO", "name": "BAO", "role": "ADC", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "cody", "name": "cody", "role": "SUP", "nat": "BR", "age": null, "rating": 58, "sub": false}]}, {"name": "Leviatan", "short": "LEV", "cn": "LEV", "tier": 7, "players": [{"id": "Devost", "name": "Devost", "role": "TOP", "nat": "CL", "age": null, "rating": 60, "sub": false}, {"id": "Booki", "name": "Booki", "role": "JUG", "nat": "AR", "age": null, "rating": 60, "sub": false}, {"id": "Enga", "name": "Enga", "role": "MID", "nat": "CL", "age": null, "rating": 62, "sub": false}, {"id": "Snaker", "name": "Snaker", "role": "ADC", "nat": "CL", "age": null, "rating": 60, "sub": false}, {"id": "TopLop", "name": "TopLop", "role": "SUP", "nat": "CL", "age": null, "rating": 58, "sub": false}]}, {"name": "RED Canids Kalunga", "short": "RED", "cn": "RED", "tier": 4, "players": [{"id": "STEPZ", "name": "STEPZ", "role": "TOP", "nat": "BR", "age": null, "rating": 63, "sub": false}, {"id": "zvnts", "name": "zvnts", "role": "JUG", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Kaze", "name": "Kaze", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Morttheus", "name": "Morttheus", "role": "ADC", "nat": "BR", "age": null, "rating": 64, "sub": false}, {"id": "frostyy", "name": "frostyy", "role": "SUP", "nat": "BR", "age": null, "rating": 60, "sub": false}]}, {"name": "Vivo Keyd Stars", "short": "VKS", "cn": "VKS", "tier": 8, "players": [{"id": "ZekaS", "name": "ZekaS", "role": "TOP", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Disamis", "name": "Disamis", "role": "JUG", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Mireu", "name": "Mireu", "role": "MID", "nat": "BR", "age": null, "rating": 62, "sub": false}, {"id": "Ceo", "name": "Ceo", "role": "ADC", "nat": "BR", "age": null, "rating": 60, "sub": false}, {"id": "Scamber", "name": "Scamber", "role": "SUP", "nat": "BR", "age": null, "rating": 58, "sub": false}]}]}, "LCK": {"teams": [{"name": "Gen.G Esports", "short": "GEN", "cn": "Gen.G", "tier": 1, "players": [{"id": "Kiin", "name": "Kim Gi-in", "role": "TOP", "nat": "KR", "age": 27, "rating": 88, "sub": false}, {"id": "Canyon", "name": "Kim Geon-bu", "role": "JUG", "nat": "KR", "age": 25, "rating": 90, "sub": false}, {"id": "Chovy", "name": "Jeong Ji-hoon", "role": "MID", "nat": "KR", "age": 25, "rating": 91, "sub": false}, {"id": "Ruler", "name": "Park Jae-hyuk", "role": "ADC", "nat": "KR", "age": 28, "rating": 89, "sub": false}, {"id": "Duro", "name": "Joo Min-kyu", "role": "SUP", "nat": "KR", "age": 24, "rating": 84, "sub": false}]}, {"name": "T1", "short": "T1", "cn": "T1", "tier": 1, "players": [{"id": "Doran", "name": "Choi Hyeon-joon", "role": "TOP", "nat": "KR", "age": 25, "rating": 85, "sub": false}, {"id": "Oner", "name": "Mun Hyeon-jun", "role": "JUG", "nat": "KR", "age": 24, "rating": 89, "sub": false}, {"id": "Faker", "name": "Lee Sang-hyeok", "role": "MID", "nat": "KR", "age": 30, "rating": 91, "sub": false}, {"id": "Peyz", "name": "Kim Su-hwan", "role": "ADC", "nat": "KR", "age": 20, "rating": 88, "sub": false}, {"id": "Keria", "name": "Ryu Min-seok", "role": "SUP", "nat": "KR", "age": 24, "rating": 91, "sub": false}]}, {"name": "Hanwha Life Esports", "short": "HLE", "cn": "韩华", "tier": 1, "players": [{"id": "Zeus", "name": "Choi Woo-je", "role": "TOP", "nat": "KR", "age": 22, "rating": 90, "sub": false}, {"id": "Kanavi", "name": "Seo Jin-hyeok", "role": "JUG", "nat": "KR", "age": 26, "rating": 87, "sub": false}, {"id": "Zeka", "name": "Kim Geon-woo", "role": "MID", "nat": "KR", "age": 23, "rating": 88, "sub": false}, {"id": "Gumayusi", "name": "Lee Min-hyeong", "role": "ADC", "nat": "KR", "age": 24, "rating": 89, "sub": false}, {"id": "Delight", "name": "Yoo Hwan-joong", "role": "SUP", "nat": "KR", "age": 23, "rating": 87, "sub": false}]}, {"name": "Dplus KIA", "short": "DK", "cn": "DK", "tier": 2, "players": [{"id": "Siwoo", "name": "Jeon Si-woo", "role": "TOP", "nat": "KR", "age": 21, "rating": 81, "sub": false}, {"id": "Lucid", "name": "Choi Yong-hyeok", "role": "JUG", "nat": "KR", "age": 22, "rating": 84, "sub": false}, {"id": "ShowMaker", "name": "Heo Su", "role": "MID", "nat": "KR", "age": 26, "rating": 88, "sub": false}, {"id": "Smash", "name": "Shin Geum-jae", "role": "ADC", "nat": "KR", "age": 21, "rating": 81, "sub": false}, {"id": "Career", "name": "Oh Hyeong-seok", "role": "SUP", "nat": "KR", "age": 22, "rating": 77, "sub": false}]}, {"name": "KT Rolster", "short": "KT", "cn": "KT", "tier": 3, "players": [{"id": "PerfecT", "name": "Lee Seung-min", "role": "TOP", "nat": "KR", "age": 21, "rating": 79, "sub": false}, {"id": "Cuzz", "name": "Mun U-chan", "role": "JUG", "nat": "KR", "age": 26, "rating": 84, "sub": false}, {"id": "Bdd", "name": "Gwak Bo-sung", "role": "MID", "nat": "KR", "age": 29, "rating": 89, "sub": false}, {"id": "Aiming", "name": "Kim Ha-ram", "role": "ADC", "nat": "KR", "age": 27, "rating": 85, "sub": false}, {"id": "Pollu", "name": "Oh Dong-gyu", "role": "SUP", "nat": "KR", "age": 21, "rating": 76, "sub": false}, {"id": "Ghost", "name": "Jang Yong-jun", "role": "SUP", "nat": "KR", "age": 26, "rating": 76, "sub": true}]}, {"name": "BNK FEARX", "short": "BFX", "cn": "FearX", "tier": 3, "players": [{"id": "Clear", "name": "Song Hyeon-min", "role": "TOP", "nat": "KR", "age": 21, "rating": 76, "sub": false}, {"id": "Raptor", "name": "Jeon Eo-jin", "role": "JUG", "nat": "KR", "age": 22, "rating": 79, "sub": false}, {"id": "VicLa", "name": "Lee Dae-kwang", "role": "MID", "nat": "KR", "age": 25, "rating": 79, "sub": false}, {"id": "Diable", "name": "Nam Dae-geun", "role": "ADC", "nat": "KR", "age": 21, "rating": 80, "sub": false}, {"id": "Kellin", "name": "Kim Hyeong-gyu", "role": "SUP", "nat": "KR", "age": 26, "rating": 79, "sub": false}, {"id": "Daystar", "name": "Yoo Ji-myeong", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "Nongshim RedForce", "short": "NS", "cn": "农心", "tier": 3, "players": [{"id": "Kingen", "name": "Hwang Seong-hoon", "role": "TOP", "nat": "KR", "age": 26, "rating": 80, "sub": false}, {"id": "Sponge", "name": "Bae Young-jun", "role": "JUG", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Scout", "name": "Lee Ye-chan", "role": "MID", "nat": "KR", "age": 28, "rating": 83, "sub": false}, {"id": "Taeyoon", "name": "Kim Tae-yoon", "role": "ADC", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Lehends", "name": "Son Si-woo", "role": "SUP", "nat": "KR", "age": 27, "rating": 83, "sub": false}, {"id": "Calix", "name": "Seon Hyeon-bin", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "DN SOOPers", "short": "DNS", "cn": "DN SOOPers", "tier": 4, "players": [{"id": "DuDu", "name": "Lee Dong-ju", "role": "TOP", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Pyosik", "name": "Hong Chang-hyeon", "role": "JUG", "nat": "KR", "age": 25, "rating": 80, "sub": false}, {"id": "Clozer", "name": "Lee Ju-hyun", "role": "MID", "nat": "KR", "age": 21, "rating": 82, "sub": false}, {"id": "deokdam", "name": "Seo Dae-gil", "role": "ADC", "nat": "KR", "age": 25, "rating": 80, "sub": false}, {"id": "Peter", "name": "Jeong Yoon-su", "role": "SUP", "nat": "KR", "age": 25, "rating": 76, "sub": false}, {"id": "Life", "name": "Kim Jeong-min", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": true}]}, {"name": "HANJIN BRION", "short": "BRO", "cn": "BRO", "tier": 4, "players": [{"id": "Casting", "name": "Shin Min-jae", "role": "TOP", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "GIDEON", "name": "Kim Min-seong", "role": "JUG", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Fisher", "name": "Lee Jeong-tae", "role": "MID", "nat": "KR", "age": null, "rating": 77, "sub": false}, {"id": "Teddy", "name": "Park Jin-seong", "role": "ADC", "nat": "KR", "age": 27, "rating": 81, "sub": false}, {"id": "Namgung", "name": "Namgung Seong-hoon", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": false}, {"id": "Roamer", "name": "Cho Woo-jin", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "DRX", "short": "DRX", "cn": "DRX", "tier": 5, "players": [{"id": "Rich", "name": "Lee Jae-won", "role": "TOP", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Vincenzo", "name": "Ha Seung-min", "role": "JUG", "nat": "KR", "age": null, "rating": 73, "sub": false}, {"id": "ucal", "name": "Son Woo-hyeon", "role": "MID", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Jiwoo", "name": "Jung Ji-woo", "role": "ADC", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Andil", "name": "Mun Gwan-bin", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": false}]}]}, "LCP": {"teams": [{"name": "CTBC Flying Oyster", "short": "CFO", "cn": "CFO", "tier": 1, "players": [{"id": "Rest", "name": "Rest", "role": "TOP", "nat": "TW", "age": null, "rating": 76, "sub": false}, {"id": "Shad0w", "name": "Shad0w", "role": "JUG", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Pout", "name": "Pout", "role": "MID", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Doggo", "name": "Doggo", "role": "ADC", "nat": "TW", "age": null, "rating": 79, "sub": false}, {"id": "Kino", "name": "Kino", "role": "SUP", "nat": "TW", "age": null, "rating": 73, "sub": false}, {"id": "Pungyeon", "name": "Pungyeon", "role": "MID", "nat": "KR", "age": null, "rating": 66, "sub": true}, {"id": "Orca", "name": "Orca", "role": "SUP", "nat": "TW", "age": null, "rating": 64, "sub": true}]}, {"name": "Secret Whales", "short": "SW", "cn": "SW", "tier": 2, "players": [{"id": "Pun", "name": "Pun", "role": "TOP", "nat": "VN", "age": null, "rating": 66, "sub": false}, {"id": "Hizto", "name": "Hizto", "role": "JUG", "nat": "VN", "age": null, "rating": 67, "sub": false}, {"id": "Dire", "name": "Dire", "role": "MID", "nat": "VN", "age": null, "rating": 68, "sub": false}, {"id": "Eddie", "name": "Eddie", "role": "ADC", "nat": "VN", "age": null, "rating": 66, "sub": false}, {"id": "Bie", "name": "Bie", "role": "SUP", "nat": "VN", "age": null, "rating": 65, "sub": false}, {"id": "Hiro02", "name": "Hiro02", "role": "TOP", "nat": "VN", "age": null, "rating": 62, "sub": true}]}, {"name": "GAM Esports", "short": "GAM", "cn": "GAM", "tier": 3, "players": [{"id": "Kiaya", "name": "Kiaya", "role": "TOP", "nat": "VN", "age": null, "rating": 67, "sub": false}, {"id": "Draktharr", "name": "Draktharr", "role": "JUG", "nat": "VN", "age": null, "rating": 66, "sub": false}, {"id": "Aress", "name": "Aress", "role": "MID", "nat": "VN", "age": null, "rating": 65, "sub": false}, {"id": "Artemis", "name": "Artemis", "role": "ADC", "nat": "VN", "age": null, "rating": 67, "sub": false}, {"id": "Taki", "name": "Taki", "role": "SUP", "nat": "VN", "age": null, "rating": 65, "sub": false}]}, {"name": "Fukuoka SoftBank HAWKS", "short": "SHG", "cn": "HAWKS", "tier": 4, "players": [{"id": "Evi", "name": "Shunsuke Murase", "role": "TOP", "nat": "JP", "age": null, "rating": 68, "sub": false}, {"id": "Van", "name": "Van", "role": "JUG", "nat": "JP", "age": null, "rating": 64, "sub": false}, {"id": "Aria", "name": "Aria", "role": "MID", "nat": "JP", "age": null, "rating": 64, "sub": false}, {"id": "Marble", "name": "Marble", "role": "ADC", "nat": "JP", "age": null, "rating": 64, "sub": false}, {"id": "Vsta", "name": "Vsta", "role": "SUP", "nat": "JP", "age": null, "rating": 62, "sub": false}]}, {"name": "MVK Esports", "short": "MVK", "cn": "MVK", "tier": 5, "players": [{"id": "Kratos", "name": "Kratos", "role": "TOP", "nat": "VN", "age": null, "rating": 64, "sub": false}, {"id": "Gury", "name": "Gury", "role": "JUG", "nat": "VN", "age": null, "rating": 65, "sub": false}, {"id": "Chika", "name": "Chika", "role": "MID", "nat": "VN", "age": null, "rating": 64, "sub": false}, {"id": "Harky", "name": "Harky", "role": "ADC", "nat": "VN", "age": null, "rating": 64, "sub": false}, {"id": "SiuLoong", "name": "SiuLoong", "role": "SUP", "nat": "VN", "age": null, "rating": 63, "sub": false}, {"id": "Kati", "name": "Kati", "role": "MID", "nat": "VN", "age": null, "rating": 62, "sub": true}, {"id": "Puddin", "name": "Puddin", "role": "ADC", "nat": "VN", "age": null, "rating": 62, "sub": true}, {"id": "Seany", "name": "Seany", "role": "MID", "nat": "VN", "age": null, "rating": 60, "sub": true}]}, {"name": "Relove Deep Cross Gaming", "short": "DCG", "cn": "DCG", "tier": 6, "players": [{"id": "Flauren", "name": "Flauren", "role": "TOP", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "665", "name": "665", "role": "JUG", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "HongSuo", "name": "HongSuo", "role": "MID", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "Feng", "name": "Feng", "role": "ADC", "nat": "TW", "age": null, "rating": 62, "sub": false}, {"id": "ShiauC", "name": "ShiauC", "role": "SUP", "nat": "TW", "age": null, "rating": 60, "sub": false}]}, {"name": "Ground Zero Gaming", "short": "GZG", "cn": "GZG", "tier": 7, "players": [{"id": "1Jiang", "name": "1Jiang", "role": "TOP", "nat": "TW", "age": null, "rating": 60, "sub": false}, {"id": "Karsa", "name": "Hsiao Ming-Hsin", "role": "JUG", "nat": "TW", "age": null, "rating": 64, "sub": false}, {"id": "Maple", "name": "Maple", "role": "MID", "nat": "TW", "age": null, "rating": 60, "sub": false}, {"id": "Betty", "name": "Betty", "role": "ADC", "nat": "TW", "age": null, "rating": 60, "sub": false}, {"id": "Woody", "name": "Woody", "role": "SUP", "nat": "TW", "age": null, "rating": 58, "sub": false}, {"id": "Azhi", "name": "Azhi", "role": "TOP", "nat": "TW", "age": null, "rating": 56, "sub": true}]}, {"name": "DetonatioN FocusMe", "short": "DFM", "cn": "DFM", "tier": 8, "players": [{"id": "RayFarky", "name": "RayFarky", "role": "TOP", "nat": "JP", "age": null, "rating": 60, "sub": false}, {"id": "Citrus", "name": "Citrus", "role": "JUG", "nat": "JP", "age": null, "rating": 60, "sub": false}, {"id": "DFM Mid (unverified)", "name": "Unknown", "role": "MID", "nat": "JP", "age": null, "rating": 58, "sub": false}, {"id": "Kakkun", "name": "Kakkun", "role": "ADC", "nat": "JP", "age": null, "rating": 60, "sub": false}, {"id": "Harp", "name": "Harp", "role": "SUP", "nat": "JP", "age": null, "rating": 58, "sub": false}]}]}, "LCS": {"teams": [{"name": "LYON", "short": "LYON", "cn": "LYON", "tier": 1, "players": [{"id": "Zamudo", "name": "Zamudo", "role": "TOP", "nat": "US", "age": null, "rating": 74, "sub": false}, {"id": "Inspired", "name": "Kacper Sl:oma", "role": "JUG", "nat": "PL", "age": 25, "rating": 83, "sub": false}, {"id": "Saint", "name": "Saint", "role": "MID", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Berserker", "name": "Kim Min-cheol", "role": "ADC", "nat": "KR", "age": 24, "rating": 82, "sub": false}, {"id": "Isles", "name": "Isles", "role": "SUP", "nat": "US", "age": null, "rating": 74, "sub": false}]}, {"name": "Team Liquid", "short": "TL", "cn": "TL", "tier": 2, "players": [{"id": "Morgan", "name": "Morgan", "role": "TOP", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Josedeodo", "name": "Brandon Joel Villegas", "role": "JUG", "nat": "US", "age": null, "rating": 76, "sub": false}, {"id": "Quid", "name": "Quid", "role": "MID", "nat": "KR", "age": null, "rating": 80, "sub": false}, {"id": "Yeon", "name": "Yeon", "role": "ADC", "nat": "US", "age": null, "rating": 81, "sub": false}, {"id": "CoreJJ", "name": "Jo Yong-in", "role": "SUP", "nat": "KR", "age": 29, "rating": 78, "sub": false}]}, {"name": "Cloud9", "short": "C9", "cn": "C9", "tier": 3, "players": [{"id": "Thanatos", "name": "Thanatos", "role": "TOP", "nat": "KR", "age": null, "rating": 76, "sub": false}, {"id": "Blaber", "name": "Robert Huang", "role": "JUG", "nat": "US", "age": 27, "rating": 78, "sub": false}, {"id": "APA", "name": "Eain Stearns", "role": "MID", "nat": "US", "age": null, "rating": 75, "sub": false}, {"id": "Zven", "name": "Jesper Svenningsen", "role": "ADC", "nat": "DK", "age": 29, "rating": 75, "sub": false}, {"id": "Vulcan", "name": "Philippe Laflamme", "role": "SUP", "nat": "CA", "age": null, "rating": 75, "sub": false}, {"id": "Tactical", "name": "Edward Ra", "role": "ADC", "nat": "US", "age": null, "rating": 64, "sub": true}]}, {"name": "FlyQuest", "short": "FLY", "cn": "FLY", "tier": 4, "players": [{"id": "Gakgos", "name": "Ibrahim Samet Bulut", "role": "TOP", "nat": "TR", "age": null, "rating": 74, "sub": false}, {"id": "Gryffinn", "name": "Johnson Le", "role": "JUG", "nat": "US", "age": null, "rating": 75, "sub": false}, {"id": "Quad", "name": "Song Su-hyeong", "role": "MID", "nat": "KR", "age": null, "rating": 78, "sub": false}, {"id": "Massu", "name": "Fahad Abdulmalek", "role": "ADC", "nat": "US", "age": null, "rating": 80, "sub": false}, {"id": "Cryogen", "name": "Cryogen", "role": "SUP", "nat": "US", "age": null, "rating": 73, "sub": false}]}, {"name": "Sentinels", "short": "SEN", "cn": "SEN", "tier": 5, "players": [{"id": "Impact", "name": "Jeong Eon-young", "role": "TOP", "nat": "US", "age": 28, "rating": 76, "sub": false}, {"id": "HamBak", "name": "HamBak", "role": "JUG", "nat": "KR", "age": null, "rating": 66, "sub": false}, {"id": "DARKWINGS", "name": "DARKWINGS", "role": "MID", "nat": "KR", "age": null, "rating": 68, "sub": false}, {"id": "Rahel", "name": "Rahel", "role": "ADC", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Huhi", "name": "Huhi", "role": "SUP", "nat": "US", "age": null, "rating": 74, "sub": false}]}, {"name": "Shopify Rebellion", "short": "SR", "cn": "SR", "tier": 6, "players": [{"id": "Fudge", "name": "Ibrahim Allami", "role": "TOP", "nat": "AU", "age": null, "rating": 74, "sub": false}, {"id": "Contractz", "name": "Juan Garcia", "role": "JUG", "nat": "US", "age": null, "rating": 74, "sub": false}, {"id": "Zinie", "name": "Yoo Baek-jin", "role": "MID", "nat": "KR", "age": null, "rating": 68, "sub": false}, {"id": "Bvoy", "name": "Bvoy", "role": "ADC", "nat": "KR", "age": null, "rating": 74, "sub": false}, {"id": "Zeyzal", "name": "Tristan Stidam", "role": "SUP", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Ceos", "name": "Denilson Oliveira Goncalves", "role": "SUP", "nat": "BR", "age": null, "rating": 64, "sub": true}]}, {"name": "Disguised", "short": "DSG", "cn": "DSG", "tier": 7, "players": [{"id": "Srtty", "name": "Srtty", "role": "TOP", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "KryRa", "name": "KryRa", "role": "JUG", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Calime", "name": "Calime", "role": "MID", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Sajed", "name": "Sajed", "role": "ADC", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Lyonz", "name": "Lyonz", "role": "SUP", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Castle", "name": "Castle", "role": "TOP", "nat": "US", "age": null, "rating": 60, "sub": true}]}, {"name": "Dignitas", "short": "DIG", "cn": "DIG", "tier": 8, "players": [{"id": "Denathor", "name": "Noah Erikson", "role": "TOP", "nat": "US", "age": null, "rating": 60, "sub": false}, {"id": "eXyu", "name": "eXyu", "role": "JUG", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "Palafox", "name": "Palafox", "role": "MID", "nat": "US", "age": null, "rating": 62, "sub": false}, {"id": "FBI", "name": "Victor Huang", "role": "ADC", "nat": "US", "age": null, "rating": 64, "sub": false}, {"id": "IgNar", "name": "IgNar", "role": "SUP", "nat": "KR", "age": null, "rating": 60, "sub": false}, {"id": "Photon", "name": "Photon", "role": "TOP", "nat": "KR", "age": null, "rating": 62, "sub": true}]}]}, "LEC": {"teams": [{"name": "G2 Esports", "short": "G2", "cn": "G2", "tier": 1, "players": [{"id": "BrokenBlade", "name": "Sergen Celik", "role": "TOP", "nat": "TR", "age": 25, "rating": 83, "sub": false}, {"id": "SkewMond", "name": "Kim Dong-hyeon", "role": "JUG", "nat": "KR", "age": null, "rating": 80, "sub": false}, {"id": "Caps", "name": "Rasmus Winther", "role": "MID", "nat": "DK", "age": 27, "rating": 87, "sub": false}, {"id": "Hans Sama", "name": "Steven Liv", "role": "ADC", "nat": "FR", "age": 26, "rating": 84, "sub": false}, {"id": "Labrov", "name": "Labros Papoutsakis", "role": "SUP", "nat": "GR", "age": null, "rating": 80, "sub": false}]}, {"name": "Karmine Corp", "short": "KC", "cn": "KC", "tier": 2, "players": [{"id": "Canna", "name": "Kim Chang-dong", "role": "TOP", "nat": "KR", "age": 25, "rating": 82, "sub": false}, {"id": "Yike", "name": "Martin Sundelin", "role": "JUG", "nat": "SE", "age": null, "rating": 81, "sub": false}, {"id": "Kyeahoo", "name": "Kyeahoo", "role": "MID", "nat": "KR", "age": null, "rating": 79, "sub": false}, {"id": "Caliste", "name": "Caliste Henry-Hennebert", "role": "ADC", "nat": "FR", "age": null, "rating": 81, "sub": false}, {"id": "Busio", "name": "Alan Cwalina", "role": "SUP", "nat": "US", "age": null, "rating": 78, "sub": false}]}, {"name": "Movistar KOI", "short": "MKOI", "cn": "KOI", "tier": 3, "players": [{"id": "Myrwn", "name": "Alex Pastor", "role": "TOP", "nat": "ES", "age": null, "rating": 76, "sub": false}, {"id": "Elyoya", "name": "Javier Prades", "role": "JUG", "nat": "ES", "age": 27, "rating": 82, "sub": false}, {"id": "Jojopyun", "name": "Joseph Joon Pyun", "role": "MID", "nat": "CA", "age": 21, "rating": 79, "sub": false}, {"id": "Supa", "name": "Supa", "role": "ADC", "nat": "ES", "age": null, "rating": 77, "sub": false}, {"id": "Alvaro", "name": "Alvaro Fernandez", "role": "SUP", "nat": "ES", "age": null, "rating": 77, "sub": false}]}, {"name": "GIANTX", "short": "GX", "cn": "GX", "tier": 6, "players": [{"id": "Oscarinin", "name": "Oscar Munoz", "role": "TOP", "nat": "ES", "age": null, "rating": 68, "sub": false}, {"id": "ISMA", "name": "Ismael Fernandez", "role": "JUG", "nat": "ES", "age": null, "rating": 71, "sub": false}, {"id": "Jackies", "name": "Jakub Binek", "role": "MID", "nat": "CZ", "age": null, "rating": 72, "sub": false}, {"id": "Flakked", "name": "Victor Lirola", "role": "ADC", "nat": "ES", "age": null, "rating": 71, "sub": false}, {"id": "Jun", "name": "Jun", "role": "SUP", "nat": "KR", "age": null, "rating": 72, "sub": false}, {"id": "Lot", "name": "Lot", "role": "TOP", "nat": "ES", "age": null, "rating": 66, "sub": true}, {"id": "Noah", "name": "Noah Kim", "role": "ADC", "nat": "KR", "age": null, "rating": 69, "sub": true}]}, {"name": "Team Vitality", "short": "VIT", "cn": "VIT", "tier": 4, "players": [{"id": "Naak Nako", "name": "Naak Nako", "role": "TOP", "nat": "FR", "age": null, "rating": 73, "sub": false}, {"id": "Lyncas", "name": "Lyncas", "role": "JUG", "nat": "LT", "age": null, "rating": 72, "sub": false}, {"id": "FIESTA", "name": "FIESTA", "role": "MID", "nat": "KR", "age": null, "rating": 75, "sub": false}, {"id": "Carzzy", "name": "Matyas Orsag", "role": "ADC", "nat": "CZ", "age": null, "rating": 79, "sub": false}, {"id": "Fleshy", "name": "Fleshy", "role": "SUP", "nat": "NL", "age": null, "rating": 73, "sub": false}, {"id": "Humanoid", "name": "Marek Brazda", "role": "MID", "nat": "CZ", "age": null, "rating": 78, "sub": true}]}, {"name": "Natus Vincere", "short": "NAVI", "cn": "NAVI", "tier": 8, "players": [{"id": "Maynter", "name": "Maynter", "role": "TOP", "nat": "FR", "age": null, "rating": 68, "sub": false}, {"id": "Rhilech", "name": "Rhilech", "role": "JUG", "nat": "ES", "age": null, "rating": 68, "sub": false}, {"id": "Poby", "name": "Poby", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": false}, {"id": "Hans SamD", "name": "Hans SamD", "role": "ADC", "nat": "FR", "age": null, "rating": 68, "sub": false}, {"id": "Parus", "name": "Parus", "role": "SUP", "nat": "KR", "age": null, "rating": 68, "sub": false}]}, {"name": "Fnatic", "short": "FNC", "cn": "FNC", "tier": 5, "players": [{"id": "Soboro", "name": "Soboro", "role": "TOP", "nat": "KR", "age": null, "rating": 72, "sub": false}, {"id": "Razork", "name": "Iván Martín Díaz", "role": "JUG", "nat": "ES", "age": null, "rating": 80, "sub": false}, {"id": "Vladi", "name": "Vladimiros Kourtidis", "role": "MID", "nat": "GR", "age": null, "rating": 78, "sub": false}, {"id": "Upset", "name": "Elias Lipp", "role": "ADC", "nat": "DE", "age": 26, "rating": 80, "sub": false}, {"id": "Lospa", "name": "Lospa", "role": "SUP", "nat": "DE", "age": null, "rating": 70, "sub": false}, {"id": "Empyros", "name": "Empyros", "role": "TOP", "nat": "NL", "age": null, "rating": 68, "sub": true}]}, {"name": "SK Gaming", "short": "SK", "cn": "SK", "tier": 7, "players": [{"id": "Wunder", "name": "Martin Hansen", "role": "TOP", "nat": "DK", "age": 27, "rating": 74, "sub": false}, {"id": "Skeanz", "name": "Skeanz", "role": "JUG", "nat": "FR", "age": null, "rating": 73, "sub": false}, {"id": "SlowQ", "name": "SlowQ", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": false}, {"id": "Jopa", "name": "Jopa", "role": "ADC", "nat": "SE", "age": null, "rating": 70, "sub": false}, {"id": "Mikyx", "name": "Mihael Mehle", "role": "SUP", "nat": "SI", "age": null, "rating": 80, "sub": false}, {"id": "LIDER", "name": "LIDER", "role": "MID", "nat": "KR", "age": null, "rating": 70, "sub": true}]}, {"name": "Shifters", "short": "SHFT", "cn": "SHF", "tier": 9, "players": [{"id": "Rooster", "name": "Rooster", "role": "TOP", "nat": "FR", "age": null, "rating": 68, "sub": false}, {"id": "Sheo", "name": "Sheo", "role": "JUG", "nat": "FR", "age": null, "rating": 70, "sub": false}, {"id": "nuc", "name": "nuc", "role": "MID", "nat": "ES", "age": null, "rating": 68, "sub": false}, {"id": "Paduck", "name": "Paduck", "role": "ADC", "nat": "FR", "age": null, "rating": 67, "sub": false}, {"id": "Stend", "name": "Stend", "role": "SUP", "nat": "ES", "age": null, "rating": 66, "sub": false}, {"id": "Boukada", "name": "Boukada", "role": "JUG", "nat": "FR", "age": null, "rating": 66, "sub": true}, {"id": "Trymbi", "name": "Adam Trymbi", "role": "SUP", "nat": "PL", "age": null, "rating": 66, "sub": true}]}, {"name": "Team Heretics", "short": "TH", "cn": "TH", "tier": 10, "players": [{"id": "Tracyn", "name": "Tracyn", "role": "TOP", "nat": "EE", "age": null, "rating": 66, "sub": false}, {"id": "Daglas", "name": "Daglas", "role": "JUG", "nat": "ES", "age": null, "rating": 64, "sub": false}, {"id": "Serin", "name": "Serin", "role": "MID", "nat": "KR", "age": null, "rating": 68, "sub": false}, {"id": "Hype", "name": "Hype", "role": "ADC", "nat": "ES", "age": null, "rating": 64, "sub": false}, {"id": "Way", "name": "Way", "role": "SUP", "nat": "ES", "age": null, "rating": 66, "sub": false}, {"id": "Ice", "name": "Ice", "role": "ADC", "nat": "ES", "age": null, "rating": 64, "sub": true}]}]}, "LPL": {"teams": [{"name": "Bilibili Gaming", "short": "BLG", "cn": "哔哩哔哩电竞", "tier": 1, "players": [{"id": "Bin", "name": "Chen Zebin", "role": "TOP", "nat": "CN", "age": null, "rating": 90, "sub": false}, {"id": "XUN", "name": "Peng Lixun", "role": "JUG", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "knight", "name": "Zhuo Ding", "role": "MID", "nat": "CN", "age": null, "rating": 89, "sub": false}, {"id": "Viper", "name": "Park Do-hyeon", "role": "ADC", "nat": "KR", "age": null, "rating": 89, "sub": false}, {"id": "ON", "name": "Luo Wenjun", "role": "SUP", "nat": "CN", "age": null, "rating": 90, "sub": false}]}, {"name": "Anyone's Legend", "short": "AL", "cn": "AL电子竞技俱乐部", "tier": 1, "players": [{"id": "Flandre", "name": "Li Xuanjun", "role": "TOP", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "Tarzan", "name": "Lee Seung-yong", "role": "JUG", "nat": "KR", "age": null, "rating": 88, "sub": false}, {"id": "Shanks", "name": "Cui Xiaojun", "role": "MID", "nat": "CN", "age": null, "rating": 86, "sub": false}, {"id": "Hope", "name": "Wang Jie", "role": "ADC", "nat": "CN", "age": null, "rating": 81, "sub": false}, {"id": "Kael", "name": "Kim Jin-hong", "role": "SUP", "nat": "KR", "age": null, "rating": 87, "sub": false}, {"id": "Breathe", "name": "Chen Chen", "role": "TOP", "nat": "CN", "age": null, "rating": 81, "sub": true}]}, {"name": "Top Esports", "short": "TES", "cn": "TOP电竞", "tier": 2, "players": [{"id": "369", "name": "Bai Jiahao", "role": "TOP", "nat": "CN", "age": null, "rating": 88, "sub": false}, {"id": "Tian", "name": "Gao Tianliang", "role": "JUG", "nat": "CN", "age": null, "rating": 86, "sub": false}, {"id": "Creme", "name": "Lin Jian", "role": "MID", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "JackeyLove", "name": "Yu Wenbo", "role": "ADC", "nat": "CN", "age": null, "rating": 88, "sub": false}, {"id": "fengyue", "name": "Wang Runlai", "role": "SUP", "nat": "CN", "age": null, "rating": 79, "sub": false}, {"id": "ZUIAN", "name": "Cheng Zihao", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": true}]}, {"name": "Invictus Gaming", "short": "IG", "cn": "Invictus Gaming", "tier": 2, "players": [{"id": "TheShy", "name": "Kang Seung-lok", "role": "TOP", "nat": "KR", "age": null, "rating": 85, "sub": false}, {"id": "Wei", "name": "Yan Yangwei", "role": "JUG", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "Rookie", "name": "Song Eui-jin", "role": "MID", "nat": "KR", "age": null, "rating": 85, "sub": false}, {"id": "JiaQi", "name": "Zi Jiaqi", "role": "ADC", "nat": "CN", "age": null, "rating": 80, "sub": false}, {"id": "Meiko", "name": "Tian Ye", "role": "SUP", "nat": "CN", "age": null, "rating": 84, "sub": false}, {"id": "Soboro", "name": "Soboro", "role": "TOP", "nat": "KR", "age": null, "rating": 78, "sub": true}]}, {"name": "JD Gaming", "short": "JDG", "cn": "京东电竞", "tier": 2, "players": [{"id": "Xiaoxu", "name": "Xu Xingzu", "role": "TOP", "nat": "CN", "age": null, "rating": 80, "sub": false}, {"id": "JunJia", "name": "Yu Chun-chia", "role": "JUG", "nat": "TW", "age": null, "rating": 83, "sub": false}, {"id": "HongQ", "name": "Tsai Ming-hong", "role": "MID", "nat": "TW", "age": null, "rating": 81, "sub": false}, {"id": "GALA", "name": "Chen Wei", "role": "ADC", "nat": "CN", "age": null, "rating": 88, "sub": false}, {"id": "Vampire", "name": "Zhao Zhecan", "role": "SUP", "nat": "CN", "age": null, "rating": 80, "sub": false}]}, {"name": "Weibo Gaming", "short": "WBG", "cn": "微博电竞", "tier": 3, "players": [{"id": "Zika", "name": "Chen Chen", "role": "TOP", "nat": "CN", "age": null, "rating": 81, "sub": false}, {"id": "Jiejie", "name": "Zhao Lijie", "role": "JUG", "nat": "CN", "age": null, "rating": 83, "sub": false}, {"id": "Xiaohu", "name": "Li Yuanhao", "role": "MID", "nat": "CN", "age": null, "rating": 85, "sub": false}, {"id": "Elk", "name": "Zhao Jiahao", "role": "ADC", "nat": "CN", "age": null, "rating": 89, "sub": false}, {"id": "Erha", "name": "Liu Qingsong", "role": "SUP", "nat": "CN", "age": null, "rating": 76, "sub": false}]}, {"name": "LNG Esports", "short": "LNG", "cn": "LNG电子竞技俱乐部", "tier": 3, "players": [{"id": "sheer", "name": "Xu Wenjie", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Croco", "name": "Kim Dong-beom", "role": "JUG", "nat": "KR", "age": null, "rating": 80, "sub": false}, {"id": "BuLLDoG", "name": "Lee Tae-young", "role": "MID", "nat": "KR", "age": null, "rating": 77, "sub": false}, {"id": "1xn", "name": "Li Sau Nam", "role": "ADC", "nat": "HK", "age": null, "rating": 79, "sub": false}, {"id": "Missing", "name": "Lou Yunfeng", "role": "SUP", "nat": "CN", "age": null, "rating": 79, "sub": false}, {"id": "5t5", "name": "Zeng Jun", "role": "JUG", "nat": "CN", "age": null, "rating": 74, "sub": true}, {"id": "fishone", "name": "Yu Yi", "role": "ADC", "nat": "CN", "age": null, "rating": 74, "sub": true}, {"id": "OvO", "name": "Zhang Jiahao", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": true}]}, {"name": "EDward Gaming", "short": "EDG", "cn": "EDward Gaming", "tier": 3, "players": [{"id": "Zdz", "name": "Zdz", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Xiaohao", "name": "Xiaohao", "role": "JUG", "nat": "CN", "age": null, "rating": 80, "sub": false}, {"id": "Angel", "name": "Angel", "role": "MID", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Leave", "name": "Leave", "role": "ADC", "nat": "CN", "age": null, "rating": 78, "sub": false}, {"id": "Parukia", "name": "Parukia", "role": "SUP", "nat": "CN", "age": null, "rating": 74, "sub": false}]}, {"name": "Ninjas in Pyjamas", "short": "NIP", "cn": "Ninjas in Pyjamas", "tier": 3, "players": [{"id": "HOYA", "name": "HOYA", "role": "TOP", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Guwon", "name": "Guwon", "role": "JUG", "nat": "KR", "age": null, "rating": 78, "sub": false}, {"id": "Care", "name": "Care", "role": "MID", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Assum", "name": "Assum", "role": "ADC", "nat": "CN", "age": null, "rating": 77, "sub": false}, {"id": "Zhuo", "name": "Zhuo", "role": "SUP", "nat": "CN", "age": null, "rating": 75, "sub": false}]}, {"name": "Team WE", "short": "WE", "cn": "Team WE", "tier": 4, "players": [{"id": "Cube", "name": "Cube", "role": "TOP", "nat": "CN", "age": null, "rating": 76, "sub": false}, {"id": "Monki", "name": "Monki", "role": "JUG", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Karis", "name": "Karis", "role": "MID", "nat": "CN", "age": null, "rating": 75, "sub": false}, {"id": "About", "name": "About", "role": "ADC", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "yaoyao", "name": "yaoyao", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": false}]}, {"name": "Ultra Prime", "short": "UP", "cn": "Ultra Prime", "tier": 4, "players": [{"id": "Liangchen", "name": "Liangchen", "role": "TOP", "nat": "CN", "age": null, "rating": 75, "sub": false}, {"id": "Grizzly", "name": "Grizzly", "role": "JUG", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Saber", "name": "Saber", "role": "MID", "nat": "CN", "age": null, "rating": 75, "sub": false}, {"id": "Hena", "name": "Hena", "role": "ADC", "nat": "KR", "age": null, "rating": 77, "sub": false}, {"id": "Xiaoxia", "name": "Xiaoxia", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": false}]}, {"name": "ThunderTalk Gaming", "short": "TT", "cn": "ThunderTalk Gaming", "tier": 4, "players": [{"id": "Keshi", "name": "Keshi", "role": "TOP", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Junhao", "name": "Junhao", "role": "JUG", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Heru", "name": "Heru", "role": "MID", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Ryan3", "name": "Ryan3", "role": "ADC", "nat": "CN", "age": null, "rating": 74, "sub": false}, {"id": "Feather", "name": "Feather", "role": "SUP", "nat": "CN", "age": null, "rating": 72, "sub": false}]}, {"name": "Oh My God", "short": "OMG", "cn": "OMG电子竞技俱乐部", "tier": 4, "players": [{"id": "Hery", "name": "Hery", "role": "TOP", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Juhan", "name": "Juhan", "role": "JUG", "nat": "CN", "age": null, "rating": 72, "sub": false}, {"id": "haichao", "name": "haichao", "role": "MID", "nat": "CN", "age": null, "rating": 76, "sub": false}, {"id": "Starry", "name": "Starry", "role": "ADC", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Moham", "name": "Moham", "role": "SUP", "nat": "CN", "age": null, "rating": 71, "sub": false}]}, {"name": "LGD Gaming", "short": "LGD", "cn": "LGD大鹅", "tier": 5, "players": [{"id": "sasi", "name": "sasi", "role": "TOP", "nat": "CN", "age": null, "rating": 70, "sub": false}, {"id": "Heng", "name": "Heng", "role": "JUG", "nat": "CN", "age": null, "rating": 73, "sub": false}, {"id": "Tangyuan", "name": "Tangyuan", "role": "MID", "nat": "CN", "age": null, "rating": 72, "sub": false}, {"id": "Shaoye", "name": "Shaoye", "role": "ADC", "nat": "CN", "age": null, "rating": 71, "sub": false}, {"id": "ycx", "name": "ycx", "role": "SUP", "nat": "CN", "age": null, "rating": 68, "sub": false}]}]}};
@@ -10213,6 +10230,23 @@ function detectPlatformLabel(){
   return prefix;
 }
 
+// 三个存档位：存档 1 沿用旧 key / save.json（老版本客户端仍能读），存档 2、3 用新文件
+const SAVE_SLOT_COUNT = 3;
+const SaveSlots = {
+  active: 1,
+  list(){ return Array.from({length:SAVE_SLOT_COUNT},(_,i)=>i+1); },
+  valid(n){ n = Number(n); return Number.isInteger(n) && n>=1 && n<=SAVE_SLOT_COUNT ? n : null; },
+  norm(n){ return this.valid(n) || this.active; },
+  localKey(n){ n = this.norm(n); return n===1 ? SAVE_KEY : SAVE_KEY + '_s' + n; },
+  fileName(n){ return 'save_slot_' + n; },
+  // 当前存档位的进度已载入内存（S）时，同步要改 S；其余存档位只读写存储
+  isLive(n){
+    if(this.norm(n)!==this.active) return false;
+    if(typeof S!=='undefined' && S) return true;
+    return !(typeof UI!=='undefined' && UI && UI.entry);
+  }
+};
+
 const StorageBridge = {
   mode: isTauriApp() ? 'tauri-file' : 'browser-local',
   savePath: '',
@@ -10224,29 +10258,38 @@ const StorageBridge = {
       }catch(e){ console.warn('get_save_path failed:', e); }
     }
   },
-  async readSaveText(){
+  async readSaveText(slot){
+    const n = SaveSlots.norm(slot);
     if(isTauriApp()){
       try{
-        const txt = await tauriInvoke('load_local_save');
+        const txt = n===1 ? await tauriInvoke('load_local_save') : await tauriInvoke('load_meta_file', { name: SaveSlots.fileName(n) });
         if(txt) return txt;
-      }catch(e){ console.warn('load_local_save failed:', e); }
+      }catch(e){ console.warn('load save failed:', e); }
     }
-    try{ return localStorage.getItem(SAVE_KEY); }catch(e){ return null; }
+    try{ return localStorage.getItem(SaveSlots.localKey(n)); }catch(e){ return null; }
   },
-  async writeSaveText(text){
-    try{ localStorage.setItem(SAVE_KEY, text); }catch(e){}
+  async writeSaveText(text, slot){
+    const n = SaveSlots.norm(slot);
+    try{ localStorage.setItem(SaveSlots.localKey(n), text); }catch(e){ if(!isTauriApp()) console.warn('localStorage save failed:', e); }
     if(isTauriApp()){
       this._saveWrite = this._saveWrite.then(async ()=>{
-        try{ await tauriInvoke('write_local_save', { content: text }); }catch(e){ console.warn('write_local_save failed:', e); }
+        try{
+          if(n===1) await tauriInvoke('write_local_save', { content: text });
+          else await tauriInvoke('write_meta_file', { name: SaveSlots.fileName(n), content: text });
+        }catch(e){ console.warn('write save failed:', e); }
       });
       await this._saveWrite;
     }
   },
-  async deleteSave(){
-    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  async deleteSave(slot){
+    const n = SaveSlots.norm(slot);
+    try{ localStorage.removeItem(SaveSlots.localKey(n)); }catch(e){}
     if(isTauriApp()){
       await this._saveWrite;
-      try{ await tauriInvoke('delete_local_save'); }catch(e){}
+      try{
+        if(n===1) await tauriInvoke('delete_local_save');
+        else await tauriInvoke('write_meta_file', { name: SaveSlots.fileName(n), content: '' });
+      }catch(e){}
     }
   },
   async readMeta(key){
@@ -10277,6 +10320,8 @@ function makeSaveSummary(saveObj){
   const team = saveObj.teams && saveObj.teams[saveObj.user] ? saveObj.teams[saveObj.user].short : (saveObj.user || '—');
   return {
     team,
+    teamName: saveObj.teams && saveObj.teams[saveObj.user] ? (saveObj.teams[saveObj.user].cn || saveObj.teams[saveObj.user].name || '') : '',
+    mode: saveObj.classic ? 'classic' : 'modern',
     year: saveObj.year || 2026,
     event: evName,
     updatedAt: (saveObj._sync && saveObj._sync.updatedAt) || Date.now(),
@@ -10579,22 +10624,37 @@ const CloudSync = {
     return r.json();
   },
 
-  async fetchCloudSave(uid, metadataOnly=false){
+  // 存档 1 = user_saves（每账号一行，旧版客户端也读写这张表）；存档 2、3 = user_save_slots（按 slot 区分）
+  slotTable(slot){ return slot===1 ? 'user_saves' : 'user_save_slots'; },
+  slotFilter(uid, slot){
+    return 'user_id=eq.' + encodeURIComponent(uid) + (slot===1 ? '' : '&slot=eq.' + slot);
+  },
+  baseKey(uid, slot){ return 'rift-sync-v2-' + uid + (slot===1 ? '' : '-s' + slot); },
+  slotsTableMissing: false,
+  _slotsCheckedAt: 0,
+  extraSlotsEnabled(){
+    // 后台还没建 user_save_slots 表时，存档 2、3 只存本地；每 5 分钟再探测一次
+    return !this.slotsTableMissing || Date.now() - this._slotsCheckedAt > 300000;
+  },
+
+  async fetchCloudSave(uid, metadataOnly=false, slot=1){
     const fields = metadataOnly ? 'updated_at' : 'save_data,summary,updated_at';
-    const rows = await this.requestSaveRows(uid,'/rest/v1/user_saves?user_id=eq.' + encodeURIComponent(uid) + '&select=' + fields,{
+    const rows = await this.requestSaveRows(uid,'/rest/v1/' + this.slotTable(slot) + '?' + this.slotFilter(uid,slot) + '&select=' + fields,{
       method:'GET'
     });
     return Array.isArray(rows) && rows.length ? rows[0] : null;
   },
 
-  async writeCloudSave(uid, save, observed){
+  async writeCloudSave(uid, save, observed, slot=1){
     const updated = Date.parse(observed?.updated_at) || 0;
     const updatedAt = new Date(Math.max(Date.now(),updated+1)).toISOString();
-    const body = JSON.stringify({user_id:uid, save_data:save, summary:makeSaveSummary(save), updated_at:updatedAt});
-    const path = '/rest/v1/user_saves?select=updated_at&';
+    const row = {user_id:uid, save_data:save, summary:makeSaveSummary(save), updated_at:updatedAt};
+    if(slot!==1) row.slot = slot;
+    const body = JSON.stringify(row);
+    const path = '/rest/v1/' + this.slotTable(slot) + '?select=updated_at&';
     const where = observed
-      ? 'user_id=eq.' + encodeURIComponent(uid) + '&updated_at=eq.' + encodeURIComponent(observed.updated_at)
-      : 'on_conflict=user_id';
+      ? this.slotFilter(uid,slot) + '&updated_at=eq.' + encodeURIComponent(observed.updated_at)
+      : (slot===1 ? 'on_conflict=user_id' : 'on_conflict=user_id,slot');
     const prefer = observed ? 'return=representation' : 'resolution=ignore-duplicates,return=representation';
     const rows = await this.requestSaveRows(uid,path+where,{
       method:observed?'PATCH':'POST',
@@ -10602,6 +10662,28 @@ const CloudSync = {
       body
     });
     return rows[0]?.updated_at || null;
+  },
+
+  // 删除某个存档位：同时删掉云端那一份，并清掉同步基线
+  async deleteCloudSave(slot){
+    slot = SaveSlots.norm(slot);
+    if(!this.isConfigured() || !this.isLoggedIn()) return {ok:true, local:true};
+    const uid = this.auth.user.id;
+    if(this._syncJob) await this._syncJob.promise.catch(()=>{});
+    if(this.conflict && this.conflict.slot===slot) this.conflict = null;
+    try{
+      await this.requestSaveRows(uid,'/rest/v1/' + this.slotTable(slot) + '?' + this.slotFilter(uid,slot),{
+        method:'DELETE', headers:{Prefer:'return=representation'}
+      });
+      await StorageBridge.writeMeta(this.baseKey(uid,slot),null);
+      return {ok:true};
+    }catch(e){
+      if(slot!==1 && ['PGRST205','42P01'].includes(e.code)){
+        await StorageBridge.writeMeta(this.baseKey(uid,slot),null);
+        return {ok:true, local:true};
+      }
+      return {ok:false, msg:'云端那一份暂时没删掉（网络或权限问题），本地已删除'};
+    }
   },
 
   schedulePush(saveObj){
@@ -10613,19 +10695,19 @@ const CloudSync = {
     }, 1400);
   },
 
-  async localCloudSave(){
-    if(S) return S;
-    const raw = await StorageBridge.readSaveText();
-    if(S) return S;
+  async localCloudSave(slot=1){
+    if(SaveSlots.isLive(slot) && S) return S;
+    const raw = await StorageBridge.readSaveText(slot);
+    if(SaveSlots.isLive(slot) && S) return S;
     try{ return raw ? JSON.parse(raw) : null; }
     catch(e){ return null; }
   },
 
-  async markCloudBase(uid, localVersion, cloudTime, label){
+  async markCloudBase(uid, localVersion, cloudTime, label, slot=1){
     if(this.auth?.user?.id!==uid) return;
-    await StorageBridge.writeMeta('rift-sync-v2-'+uid,{localVersion,cloudTime});
+    await StorageBridge.writeMeta(this.baseKey(uid,slot),{localVersion,cloudTime});
     if(this.auth?.user?.id!==uid) return;
-    this.conflict = null;
+    if(!this.conflict || (this.conflict.slot||1)===slot) this.conflict = null;
     this.markCloudSynced(label);
   },
 
@@ -10636,32 +10718,34 @@ const CloudSync = {
     if(typeof notifyCloudStatus==='function') notifyCloudStatus('云端已同步');
   },
 
-  async applyCloudSave(uid, row){
+  async applyCloudSave(uid, row, slot=1){
     if(this.auth?.user?.id!==uid) return {ok:false};
-    S = migrateSave(row.save_data);
-    const version = saveSyncVersion(S);
-    const stored = StorageBridge.writeSaveText(JSON.stringify(S));
-    this.conflict = null;
-    this.markCloudSynced('已同步云端最新进度');
-    if(typeof UI!=='undefined'){
-      UI.hasSave = true;
-      UI.savePreview = makeSaveSummary(S);
-    }
+    const live = SaveSlots.isLive(slot);
+    const data = migrateSave(row.save_data);
+    if(live) S = data;
+    const version = saveSyncVersion(data);
+    const stored = StorageBridge.writeSaveText(JSON.stringify(data), slot);
+    if(!this.conflict || (this.conflict.slot||1)===slot) this.conflict = null;
+    const label = slot===1 ? '已同步云端最新进度' : `已同步存档 ${slot} 的云端进度`;
+    this.markCloudSynced(label);
+    if(typeof UI!=='undefined' && typeof setSlotSummary==='function') setSlotSummary(slot, makeSaveSummary(data));
     if(typeof render==='function') render();
     await stored;
-    await this.markCloudBase(uid,version,row.updated_at,'已同步云端最新进度');
-    return {ok:true, msg:'已同步云端最新进度'};
+    await this.markCloudBase(uid,version,row.updated_at,label,slot);
+    return {ok:true, msg:label};
   },
 
-  async reconcileCloud(uid, interactive, preferLocal, retry=true){
-    const base = await StorageBridge.readMeta('rift-sync-v2-'+uid);
-    let row = await this.fetchCloudSave(uid,!!base);
+  async reconcileCloud(uid, interactive, preferLocal, retry=true, slot=1){
+    const live = SaveSlots.isLive(slot);
+    const canApply = () => !live || canApplyCloudSave();
+    const base = await StorageBridge.readMeta(this.baseKey(uid,slot));
+    let row = await this.fetchCloudSave(uid,!!base,slot);
     const remoteUnchanged = !!(base && row && row.updated_at===base.cloudTime);
-    let local = await this.localCloudSave();
+    let local = await this.localCloudSave(slot);
     if(row && base && (!remoteUnchanged || !local)){
-      if(!interactive && !canApplyCloudSave()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
-      row = await this.fetchCloudSave(uid);
-      local = await this.localCloudSave();
+      if(!interactive && !canApply()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
+      row = await this.fetchCloudSave(uid,false,slot);
+      local = await this.localCloudSave(slot);
     }
     if(this.auth?.user?.id!==uid) return {ok:false};
     const version = saveSyncVersion(local);
@@ -10671,29 +10755,32 @@ const CloudSync = {
       return {ok:true, msg:'云端已连接'};
     }
     if(row && row.save_data && version===saveSyncVersion(row.save_data)){
-      await this.markCloudBase(uid,version,row.updated_at,'云端已同步');
+      await this.markCloudBase(uid,version,row.updated_at,'云端已同步',slot);
       return {ok:true, msg:'本地与云端进度一致'};
     }
     if(local && remoteUnchanged && row?.updated_at===base.cloudTime && version===base.localVersion){
-      this.markCloudSynced('云端已同步');
+      this.markCloudSynced('云端已同步',slot);
       return {ok:true, msg:'本地与云端进度一致'};
     }
     if(local && (!row || (remoteUnchanged && row.updated_at===base.cloudTime))){
-      const time = await this.writeCloudSave(uid,local,row);
+      const time = await this.writeCloudSave(uid,local,row,slot);
       if(!time){
-        return retry ? this.reconcileCloud(uid,interactive,preferLocal,false) : {ok:false,msg:'云端刚有更新，将自动重试'};
+        return retry ? this.reconcileCloud(uid,interactive,preferLocal,false,slot) : {ok:false,msg:'云端刚有更新，将自动重试'};
       }
-      await this.markCloudBase(uid,version,time,'云端已同步');
+      await this.markCloudBase(uid,version,time,'云端已同步',slot);
       return {ok:true, msg:'已自动上传本地进度'};
     }
 
-    if(!interactive && !canApplyCloudSave()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
+    if(!interactive && !canApply()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
     if(!local || (!preferLocal && base && version===base.localVersion)){
-      return this.applyCloudSave(uid,row);
+      return this.applyCloudSave(uid,row,slot);
     }
 
+    // 一次只处理一个存档位的差异；别的存档位先保持原样，下次同步再提示
+    if(this.conflict && (this.conflict.slot||1)!==slot) return {ok:true,deferred:true,msg:'另一个存档位有待处理的差异'};
     const alreadyReported = this.conflict?.cloudTime===row.updated_at;
     this.conflict = {
+      slot,
       localSave:local, localSummary:makeSaveSummary(local),
       cloudSave:row.save_data, cloudTime:row.updated_at,
       cloudSummary:{...makeSaveSummary(row.save_data), ...(row.summary||{})}
@@ -10704,20 +10791,49 @@ const CloudSync = {
     return {ok:true,msg:'检测到多端进度差异，请选择要保留的存档'};
   },
 
-  async syncOnLaunch(interactive, {preferLocal=false}={}){
+  // 在游戏里只同步当前存档位；在存档页（还没载入进度）时三个存档位都同步
+  slotsToSync(slot){
+    if(slot) return [SaveSlots.norm(slot)];
+    if(typeof S!=='undefined' && S) return [SaveSlots.active];
+    return SaveSlots.list();
+  },
+  async reconcileSlots(uid, interactive, preferLocal, slot){
+    const slots = this.slotsToSync(slot);
+    let main = null, conflict = null;
+    for(const n of slots){
+      if(n!==1 && !this.extraSlotsEnabled()) continue;
+      let res;
+      try{
+        res = await this.reconcileCloud(uid,interactive,preferLocal,true,n);
+        if(n!==1 && this.slotsTableMissing){ this.slotsTableMissing = false; }
+      }catch(e){
+        if(n!==1 && ['PGRST205','42P01'].includes(e.code)){
+          this.slotsTableMissing = true; this._slotsCheckedAt = Date.now();
+          continue;
+        }
+        throw e;
+      }
+      if(this.auth?.user?.id!==uid) return {ok:false};
+      if(this.conflict && this.conflict.slot===n) conflict = res;
+      if(n===SaveSlots.active || !main) main = res;
+    }
+    return conflict || main || {ok:true, msg:'云端已连接'};
+  },
+
+  async syncOnLaunch(interactive, {preferLocal=false, slot=null}={}){
     if(!this.isConfigured() || !this.isLoggedIn()) return {ok:false,msg:this.status==='reauth' ? this.statusText : '请先登录云存档账号'};
     if(this._resolving) return {ok:false,msg:'正在处理存档差异'};
     const uid = this.auth.user.id;
     if(this._syncJob){
       const job = this._syncJob;
       const result = await job.promise;
-      if(job.uid!==uid || preferLocal || (interactive && result.deferred)) return this.syncOnLaunch(interactive,{preferLocal});
+      if(job.uid!==uid || preferLocal || slot || (interactive && result.deferred)) return this.syncOnLaunch(interactive,{preferLocal,slot});
       if(interactive && this.conflict && typeof openConflictModal==='function') openConflictModal();
       return result;
     }
     const job = {uid};
     this._syncJob = job;
-    job.promise = this.reconcileCloud(uid,interactive,preferLocal).catch(e=>{
+    job.promise = this.reconcileSlots(uid,interactive,preferLocal,slot).catch(e=>{
       if(this.status==='reauth' && !this.isLoggedIn()) return {ok:false,msg:this.statusText};
       const msg = ['42501','PGRST205','42P01'].includes(e.code)
         ? '云端存档接口不可用，进度已存本地'
@@ -10745,18 +10861,19 @@ const CloudSync = {
       if(this.auth?.user?.id!==uid) return {ok:false,msg:'账号状态已变化'};
       const pending = this.conflict;
       if(!pending) return {ok:true,msg:'本地与云端已同步'};
-      const remote = await this.fetchCloudSave(uid,true);
+      const slot = pending.slot || 1;
+      const remote = await this.fetchCloudSave(uid,true,slot);
       if(remote?.updated_at!==pending.cloudTime){
         advanced = true;
       } else if(choice==='cloud'){
         if(typeof UI!=='undefined') UI.modal = null;
-        return await this.applyCloudSave(uid,{save_data:pending.cloudSave,updated_at:pending.cloudTime});
+        return await this.applyCloudSave(uid,{save_data:pending.cloudSave,updated_at:pending.cloudTime},slot);
       } else if(choice==='local'){
-        const save = await this.localCloudSave();
+        const save = await this.localCloudSave(slot);
         const version = saveSyncVersion(save);
-        const time = await this.writeCloudSave(uid,save,remote);
+        const time = await this.writeCloudSave(uid,save,remote,slot);
         if(time){
-          await this.markCloudBase(uid,version,time,'已用本地进度更新云端');
+          await this.markCloudBase(uid,version,time,'已用本地进度更新云端',slot);
           if(typeof UI!=='undefined') UI.modal = null;
           if(typeof render==='function') render();
           return {ok:true,msg:'已用本地进度更新云端'};
@@ -10843,7 +10960,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.9',
+  currentVersion: '2.2.10',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }
@@ -11803,7 +11920,7 @@ const Watch = (()=>{
 })();
 </script>
 <script>// ================= 界面 =================
-const UI = { view:'home', modal:null, match:null, evSel:null, mk:{region:'ALL',role:'ALL',q:'',sort:'rating',fa:false,hideLock:true}, offTab:'patch', trainPid:null, toast:null, hasSave:false, savePreview:null, authBusy:false, entry:'gate', authTab:'login', pickTeam:false, verifyEmail:null, resendCd:0, setTab:'replays', db:{region:null, team:null}, newMode:'modern' };
+const UI = { view:'home', modal:null, match:null, evSel:null, mk:{region:'ALL',role:'ALL',q:'',sort:'rating',fa:false,hideLock:true}, offTab:'patch', trainPid:null, toast:null, hasSave:false, savePreview:null, slots:{}, lobbyTab:'saves', lobbySetTab:'game', authBusy:false, entry:'gate', authTab:'login', pickTeam:false, verifyEmail:null, resendCd:0, setTab:'replays', db:{region:null, team:null}, newMode:'modern' };
 let _resendTimer = null;
 function startResendCd(sec){
   if(_resendTimer){ clearInterval(_resendTimer); _resendTimer=null; }
@@ -11824,18 +11941,38 @@ function save(){
   try{
     S._sync = makeSyncStamp();
     const txt = JSON.stringify(S);
-    UI.hasSave = true;
-    UI.savePreview = makeSaveSummary(S);
-    StorageBridge.writeSaveText(txt);
+    setSlotSummary(SaveSlots.active, makeSaveSummary(S));
+    StorageBridge.writeSaveText(txt, SaveSlots.active);
     CloudSync.schedulePush(S);
   }catch(e){ console.warn(e); }
 }
-async function load(){
+// 载入某个存档位进入游戏（不传则用当前存档位）
+async function load(slot){
+  const n = SaveSlots.valid(slot) || SaveSlots.active;
   try{
-    const txt = await StorageBridge.readSaveText();
-    if(txt){ S = migrateSave(JSON.parse(txt)); UI.hasSave = true; UI.savePreview = makeSaveSummary(S); return true; }
+    const txt = await StorageBridge.readSaveText(n);
+    if(txt){ SaveSlots.active = n; S = migrateSave(JSON.parse(txt)); setSlotSummary(n, makeSaveSummary(S)); return true; }
   }catch(e){ console.warn(e); }
   return false;
+}
+// 存档页卡片用的摘要：每个存档位一份，null 表示空位
+function setSlotSummary(n, sum){
+  n = SaveSlots.valid(n); if(!n) return;
+  UI.slots[n] = sum || null;
+  if(n===SaveSlots.active){ UI.hasSave = !!sum; UI.savePreview = sum || null; }
+}
+async function refreshSlots(){
+  for(const n of SaveSlots.list()){
+    let sum = null;
+    try{ const raw = await StorageBridge.readSaveText(n); if(raw) sum = makeSaveSummary(migrateSave(JSON.parse(raw))); }catch(e){ console.warn('slot '+n+' unreadable', e); sum = {broken:true}; }
+    setSlotSummary(n, sum);
+  }
+}
+// 回到存档页：当前进度已自动保存，清掉内存里的对局状态
+function backToLobby(){
+  if(S) save();
+  S = null;
+  Object.assign(UI, {view:'home', modal:null, match:null, replay:null, evSel:null, db:{region:null, team:null}, entry:'lobby', pickTeam:false, lobbyTab:'saves'});
 }
 function toast(t){ UI.toast=t; render(); setTimeout(()=>{ if(UI.toast===t){UI.toast=null; render();} },3000); }
 const teamTag = (k,cls='') => { const t=T(k); if(!t) return '—'; return `<span class="tt ${cls} ${k===S.user?'me':''}" title="${esc(t.name)}"><b>${esc(t.short)}</b><i>${t.region}</i></span>`; };
@@ -12090,11 +12227,19 @@ function updateBannerHtml(){
   </div>`;
 }
 
+function openExportModal(text, n){
+  let year = '';
+  try{ year = JSON.parse(text).year || ''; }catch(e){}
+  UI.exp = {text, file:`lol-manager-slot${n}${year?'-'+year:''}.json`};
+  UI.modal=()=>`<h3>导出存档 ${n}</h3><p>复制下面的文本保存到本地文件（.json），以后可在空存档位用“导入存档”恢复。</p><textarea id="expt" readonly style="width:100%;height:200px">${esc(UI.exp.text)}</textarea><div class="btns"><button class="btn" data-a="copyExp">复制</button><button class="btn ghost" data-a="dlExp">下载文件</button><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+  render();
+}
 function openConflictModal(){
   if(!CloudSync.conflict) return;
   const { localSummary: L, cloudSummary: C } = CloudSync.conflict;
-  UI.modal = () => `<h3>☁️ 检测到多端存档进度差异</h3>
-    <p class="muted">账号 <b>${esc(CloudSync.auth&&CloudSync.auth.user?CloudSync.auth.user.email:'')}</b> 的本地存档与云端存档不一致，请选择要保留的一份（不会自动误覆盖）：</p>
+  const slotNo = CloudSync.conflict.slot || 1;
+  UI.modal = () => `<h3>☁️ 存档 ${slotNo} 检测到多端进度差异</h3>
+    <p class="muted">账号 <b>${esc(CloudSync.auth&&CloudSync.auth.user?CloudSync.auth.user.email:'')}</b> 存档 ${slotNo} 的本地存档与云端存档不一致，请选择要保留的一份（不会自动误覆盖）：</p>
     <div class="conflict-grid">
       <div class="cf-card">
         <div class="cf-hd">💻 当前设备本地存档</div>
@@ -12154,7 +12299,6 @@ const toastHtml = () => UI.toast?`<div class="toast">${esc(UI.toast)}</div>`:'';
 
 // ---------- 第 1 屏：登录 / 游客独立门户；第 2 屏：继续存档 / 选择战队 ----------
 function startScreen(){
-  const has = UI.hasSave || !!UI.savePreview;
   if(UI.entry === 'gate'){
     const isReg = UI.authTab === 'register';
     const logged = CloudSync.isLoggedIn();
@@ -12206,12 +12350,11 @@ function startScreen(){
     </div>`;
   }
 
-  // 第 2 屏：存档入口 / 14 支 LPL 战队选择
+  // 第 2 屏：存档页（三个存档位 / 设置）→ 选择 LPL 战队开新档
   const classicMode = UI.newMode==='classic';
   const lpl = startLplTeams();
   const ovr = t => { const best={}; t.players.forEach(p=>{ if(!best[p.role]||best[p.role]<p.rating) best[p.role]=p.rating; }); return ROLES.reduce((s,r)=>s+(best[r]||45),0)/5; };
-  const pv = UI.savePreview;
-  const showTeamGrid = !has || UI.pickTeam;
+  const lobbyTab = UI.pickTeam ? 'saves' : (UI.lobbyTab==='settings' ? 'settings' : 'saves');
 
   return `<div class="start">
     <div class="start-top">
@@ -12223,24 +12366,14 @@ function startScreen(){
         <button class="btn ghost sm" data-a="backToGate">← 返回登录页</button>
       </div>
     </div>
-    ${has && !UI.pickTeam ? `
-      <section class="card resume-card">
-        <div class="resume-info">
-          <div class="resume-eyebrow">检测到已有进度</div>
-          <h2>${pv?`${esc(pv.team)} · ${pv.year} 赛季`:'已保存的经理档案'}</h2>
-          <p class="muted">${pv?`${esc(pv.event||'赛季进行中')} · 上次保存 ${esc(fmtTime(pv.updatedAt))}`:'点击下方按钮立即继续执教'}</p>
-        </div>
-        <div class="btns">
-          <button class="btn big" data-a="continue">继续当前存档 ▶</button>
-          <button class="btn ghost" data-a="showNewTeam">重新选择战队开新档</button>
-        </div>
-      </section>` : ''}
-    ${showTeamGrid ? `
+    ${UI.pickTeam ? '' : `<nav class="off-tabs lobby-tabs" data-testid="lobby-tabs"><a data-a="lobbyTab" data-t="saves" class="${lobbyTab==='saves'?'on':''}">存档</a><a data-a="lobbyTab" data-t="settings" class="${lobbyTab==='settings'?'on':''}">设置</a></nav>`}
+    ${UI.pickTeam ? `
       <div class="pick-hd">
-        <h3>选择你要执掌的 LPL 战队${classicMode?'（2013 赛季）':''}</h3>
+        <h3>存档 ${SaveSlots.active} · 选择你要执掌的 LPL 战队${classicMode?'（2013 赛季）':''}</h3>
         <div class="mode-tabs"><button class="btn sm ${classicMode?'ghost':''}" data-a="newMode" data-m="modern">当前赛季（2026）</button><button class="btn sm ${classicMode?'':'ghost'}" data-a="newMode" data-m="classic">经典模式（2013 起）</button></div>
-        ${has?`<button class="btn sm ghost" data-a="cancelNewTeam">返回继续旧存档</button>`:''}
+        <button class="btn sm ghost" data-a="cancelNewTeam">← 返回存档列表</button>
       </div>
+      ${UI.slots[SaveSlots.active]?`<p class="note slot-warn">选好战队后会覆盖存档 ${SaveSlots.active} 原来的进度。</p>`:''}
       <div class="tgrid">${lpl.map(t=>`<div class="tcard" data-a="newgame" data-k="${t.short}">
         <div class="tn">${esc(t.short)}</div><div class="tf">${esc(t.cn||t.name)}</div>
         <div class="tov">${Math.round(ovr(t))}<small>战力</small></div>
@@ -12251,8 +12384,45 @@ function startScreen(){
           <div class="tbud">转会预算 <b>${fmtMoney(CUSTOM_TEAM_BUDGET)}</b></div>
           <div class="tp">接替一个 LPL 席位，原队选手全部进入自由市场</div></div></div>
       ${classicMode?`<p class="note">经典模式：从 S3 赛季开始，每年按真实历史调整 LPL 队伍数、赛制与国际赛事（2015 起 MSI，2024 起 EWC，2025 起先锋赛），真实新人按出道年份登场，2025 年起改为随机新秀。2013 名单与能力值为估算，部分空缺位置由虚构选手补齐。</p>`:''}
-      <p class="note">选手名单整理自公开资料，部分队伍/能力值为估算，详见“赛制说明”。本游戏为粉丝向原创作品。</p>` : ''}
+      <p class="note">选手名单整理自公开资料，部分队伍/能力值为估算，详见“赛制说明”。本游戏为粉丝向原创作品。</p>`
+    : lobbyTab==='settings' ? lobbySettingsHtml() : saveSlotsHtml()}
   </div>`;
+}
+
+// 存档页：三个存档位卡片
+function saveSlotsHtml(){
+  const logged = CloudSync.isLoggedIn();
+  const card = n => {
+    const pv = UI.slots[n];
+    const cloudNote = !logged ? '仅保存在本设备' : (n!==1 && CloudSync.slotsTableMissing) ? '仅保存在本设备（云端暂未开通存档 2、3）' : '随账号云同步';
+    if(pv && pv.broken) return `<section class="card slot-card broken" data-testid="slot-${n}">
+      <div class="slot-no">存档 ${n}</div><h3>存档无法读取</h3><p class="muted">文件可能已损坏。可以删除后重新开档。</p>
+      <div class="btns"><button class="btn ghost" data-a="slotDelete" data-n="${n}">删除</button></div></section>`;
+    if(!pv) return `<section class="card slot-card empty" data-testid="slot-${n}">
+      <div class="slot-no">存档 ${n}</div><h3>空存档位</h3><p class="muted">${cloudNote}</p>
+      <div class="btns"><button class="btn big" data-a="slotNew" data-n="${n}">新建存档</button><label class="btn ghost">导入存档<input type="file" class="imp-slot" data-n="${n}" accept=".json,application/json" hidden></label></div></section>`;
+    return `<section class="card slot-card" data-testid="slot-${n}">
+      <div class="slot-no">存档 ${n} <span class="slot-mode ${pv.mode==='classic'?'classic':''}">${pv.mode==='classic'?'经典模式':'当前赛季'}</span></div>
+      <h3>${esc(pv.team)} · ${pv.year} 赛季</h3>
+      ${pv.teamName && pv.teamName!==pv.team?`<p class="slot-team muted">${esc(pv.teamName)}</p>`:''}
+      <p class="muted">${esc(pv.event||'赛季进行中')}<br><small>上次保存 ${esc(fmtTime(pv.updatedAt))} · ${cloudNote}</small></p>
+      <div class="btns">
+        <button class="btn big" data-a="slotContinue" data-n="${n}">继续 ▶</button>
+        <button class="btn ghost" data-a="slotExport" data-n="${n}">导出</button>
+        <button class="btn ghost" data-a="slotNew" data-n="${n}">覆盖开新档</button>
+        <button class="btn ghost" data-a="slotDelete" data-n="${n}">删除</button>
+      </div></section>`;
+  };
+  return `<div class="slot-grid" data-testid="save-slots">${SaveSlots.list().map(card).join('')}</div>
+    <p class="note">最多保存 ${SAVE_SLOT_COUNT} 个存档，游戏中会自动保存到当前存档位。旧版本的存档已放在存档 1。</p>`;
+}
+
+// 存档页 › 设置：对局 / 账号与更新 / 规则（回放要读进度，只在游戏内的设置里）
+const LOBBY_SET_TABS = [['game','对局'],['acct','账号与更新'],['rules','规则']];
+function lobbySettingsHtml(){
+  const tab = LOBBY_SET_TABS.some(([k])=>k===UI.lobbySetTab) ? UI.lobbySetTab : 'game';
+  const body = tab==='game' ? VIEWS.game() : tab==='rules' ? VIEWS.rules() : `<section class="card">${accountPanelHtml()}<hr class="sep">${updateSectionHtml()}<hr class="sep">${storageInfoHtml()}</section>`;
+  return `<div class="lobby-settings" data-testid="lobby-settings"><nav class="off-tabs set-tabs">${LOBBY_SET_TABS.map(([k,n])=>`<a data-a="lobbySetTab" data-t="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav>${body}</div>`;
 }
 
 // 自建战队：填写队名/简称，选择接替的 LPL 席位（默认最弱的队伍）
@@ -12744,23 +12914,28 @@ function accountPanelHtml(){
   </div>`;
 }
 
-VIEWS.sys = () => {
+function updateSectionHtml(){
   const upd = typeof AppUpdater !== 'undefined' ? AppUpdater : null;
-  return `<section class="card">
-  ${accountPanelHtml()}
-  <hr class="sep">
-  <h3>${ico('update')} 版本更新</h3>
+  return `<h3>${ico('update')} 版本更新</h3>
   <p>当前客户端版本：<b>v${esc(upd ? upd.currentVersion : '2.1.23')}</b> · 状态：<b>${esc(upd ? upd.statusText : '已是最新版本')}</b></p>
   <div class="btns">
     <button class="btn" data-a="checkAppUpdate">${ico('update')} 立即检查云端更新</button>
     ${upd && upd.available ? `<button class="btn big" data-a="runAppUpdate" ${upd.busy?'disabled':''}>${esc(upd.actionLabel())}</button>${upd.available.mode!=='reload' ? ` <a class="btn ghost" href="${esc(upd.available.url)}" target="_blank" rel="noopener">查看更新说明</a>` : ''}` : ''}
-  </div>
+  </div>`;
+}
+function storageInfoHtml(){
+  return `<h3>${ico('shield')} 本地存档</h3>
+  <p>存储方式：<b>${StorageBridge.mode==='tauri-file'?'独立软件本地文件存档（不随浏览器缓存清理丢失）':'浏览器本地存储'}</b>${StorageBridge.savePath?`<br><small>存档 1 路径：${esc(StorageBridge.savePath)}</small>`:''}</p>`;
+}
+VIEWS.sys = () => `<section class="card">
+  ${accountPanelHtml()}
   <hr class="sep">
-  <h3>${ico('shield')} 本地存档管理</h3>
-  <p>存储方式：<b>${StorageBridge.mode==='tauri-file'?'独立软件本地文件存档（不随浏览器缓存清理丢失）':'浏览器本地存储'}</b>${StorageBridge.savePath?`<br><small>路径：${esc(StorageBridge.savePath)}</small>`:''}</p>
-  <div class="btns"><button class="btn" data-a="export">导出存档 JSON</button><label class="btn ghost">导入存档<input type="file" id="imp" hidden></label><button class="btn ghost" data-a="reset">删除本地存档并重新开始</button></div>
+  ${updateSectionHtml()}
+  <hr class="sep">
+  ${storageInfoHtml()}
+  <p>当前存档位：<b>存档 ${SaveSlots.active}</b>（游戏中自动保存到这里）</p>
+  <div class="btns"><button class="btn" data-a="toLobby">返回存档页（切换存档）</button><button class="btn ghost" data-a="export">导出存档 JSON</button><label class="btn ghost">导入到存档 ${SaveSlots.active}<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-a="reset">删除存档 ${SaveSlots.active}</button></div>
 </section>`;
-};
 
 // ================= 赛前情报：状态 / 心态 / 历史特质 =================
 const TIER_CLS = t => t>=2?'t2':t===1?'t1':t===0?'t0':t===-1?'tn1':'tn2';
@@ -13997,7 +14172,43 @@ const ACT = {
   enterLobby:()=>{ UI.entry='lobby'; UI.pickTeam=false; render(); },
   backToGate:()=>{ UI.entry='gate'; UI.pickTeam=false; render(); },
   showNewTeam:()=>{ UI.pickTeam=true; render(); },
-  cancelNewTeam:()=>{ UI.pickTeam=false; render(); },
+  lobbyTab:d=>{ UI.lobbyTab = d.t==='settings' ? 'settings' : 'saves'; render(); },
+  lobbySetTab:d=>{ UI.lobbySetTab = d.t; render(); },
+  slotContinue:async d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    if(await load(n)){ UI.view='home'; render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); }
+    else { setSlotSummary(n,null); toast(`存档 ${n} 是空的`); }
+  },
+  slotNew:d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    const go = () => { SaveSlots.active = n; UI.modal = null; UI.pickTeam = true; render(); };
+    if(!UI.slots[n]) return go();
+    UI.modal=()=>`<h3>覆盖存档 ${n}？</h3><p>选好新战队后，存档 ${n}（${esc(UI.slots[n].team||'')} · ${UI.slots[n].year||''} 赛季）原来的进度会被新档替换${CloudSync.isLoggedIn()?'，云端那一份也会同步成新档':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotNew" data-n="${n}">继续，去选战队</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
+    render();
+  },
+  doSlotNew:d=>{ const n = SaveSlots.valid(d.n); if(!n) return; SaveSlots.active = n; UI.modal = null; UI.pickTeam = true; render(); },
+  slotDelete:d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    UI.modal=()=>`<h3>删除存档 ${n}？</h3><p>删除后无法恢复${CloudSync.isLoggedIn()?'，账号云端的这一份也会一起删除':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotDelete" data-n="${n}">确定删除</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
+    render();
+  },
+  doSlotDelete:async d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    UI.modal = null;
+    if(S && n===SaveSlots.active){ S = null; backToLobby(); }
+    await StorageBridge.deleteSave(n);
+    setSlotSummary(n, null);
+    const res = await CloudSync.deleteCloudSave(n);
+    render(); toast(res.ok ? `存档 ${n} 已删除` : res.msg);
+  },
+  slotExport:async d=>{
+    const n = SaveSlots.valid(d.n); if(!n) return;
+    const txt = await StorageBridge.readSaveText(n);
+    if(!txt){ toast(`存档 ${n} 是空的`); return; }
+    openExportModal(txt, n);
+  },
+  toLobby:async()=>{ backToLobby(); render(); await refreshSlots(); render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); },
+  cancelNewTeam:()=>{ UI.pickTeam=false; UI.modal=null; render(); },
   newgame:d=>{ if(UI.newMode==='classic') newClassicGame(d.k); else newGame(d.k); save(); UI.view='home'; UI.pickTeam=false; render(); },
   newMode:d=>{ UI.newMode=d.m; render(); },
   comeback:d=>{ const r=classicComeback(d.p, S.user); toast(r.msg); if(r.ok){ save(); } render(); },
@@ -14014,14 +14225,13 @@ const ACT = {
     save();
     UI.modal=null; UI.view='roster'; UI.pickTeam=false; render(); toast(`${short} 成立！先去转会市场签下 5 名首发吧`);
   },
-  continue:async()=>{ if(await load()){ render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); } else toast('未找到本地存档'); },
-  openAccount:()=>{ if(S){ UI.view='settings'; UI.setTab='sys'; UI.modal=null; render(); } else { UI.entry='gate'; render(); } },
+  continue:d=>ACT.slotContinue({n:(d&&d.n)||SaveSlots.active}),
+  openAccount:()=>{ if(S){ UI.view='settings'; UI.setTab='sys'; UI.modal=null; } else { UI.entry='lobby'; UI.pickTeam=false; UI.lobbyTab='settings'; UI.lobbySetTab='acct'; UI.modal=null; } render(); },
   cloudSignIn:async()=>{
     const email = (document.getElementById('auth-email')||{}).value || '';
     const pass = (document.getElementById('auth-pass')||{}).value || '';
     const prevS = S;
     UI.authBusy = true; render();
-    if(!S && UI.hasSave) await load();
     const res = await CloudSync.signIn(email, pass);
     UI.authBusy = false;
     if(!res.ok){
@@ -14044,7 +14254,6 @@ const ACT = {
     if(pass !== pass2){ toast('两次输入的密码不一致，请重新核对'); return; }
     const prevS = S;
     UI.authBusy = true; render();
-    if(!S && UI.hasSave) await load();
     const res = await CloudSync.signUp(email, pass);
     UI.authBusy = false;
     if(!res.ok){
@@ -14065,7 +14274,6 @@ const ACT = {
     const email = UI.verifyEmail;
     const prevS = S;
     UI.authBusy = true; render();
-    if(!S && UI.hasSave) await load();
     const res = await CloudSync.verifySignupOtp(email, token);
     UI.authBusy = false;
     if(!res.ok){
@@ -14211,11 +14419,10 @@ const ACT = {
   startEv:()=>{ startEvent(); save(); render(); },
   offer:d=>{ clearTimeout(UI._t); UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; UI.modal=offerModal(d.p); render(); },
   doOffer:d=>{ const p=P(d.p); const cash=p.team?offerCashNow(p):0; const r=makeOffer(d.p,cash,UI.offerGive||null); if(r.ok){ UI.modal=null; UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; save(); } toast(r.msg); render(); },
-  export:()=>{ UI.modal=()=>`<h3>导出存档</h3><p>复制下面的文本保存到本地文件（.json），以后可用“导入存档”恢复。</p><textarea id="expt" readonly style="width:100%;height:200px">${esc(JSON.stringify(S))}</textarea><div class="btns"><button class="btn" data-a="copyExp">复制</button><button class="btn ghost" data-a="dlExp">下载文件</button><button class="btn ghost" data-a="closeModal">关闭</button></div>`; render(); },
+  export:()=>{ if(S) openExportModal(JSON.stringify(S), SaveSlots.active); },
   copyExp:()=>{ const t=document.getElementById('expt'); navigator.clipboard.writeText(t.value).then(()=>toast('已复制'),()=>{ t.select(); toast('请手动复制选中的文本'); }); },
-  dlExp:()=>{ try{ const b=new Blob([JSON.stringify(S)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`lol-manager-${S.year}.json`; a.click(); }catch(e){ toast('当前环境不支持下载，请用复制'); } },
-  reset:()=>{ UI.modal=()=>`<h3>确定删除存档并重新开始？</h3><div class="btns"><button class="btn" data-a="doReset">确定删除</button><button class="btn ghost" data-a="closeModal">取消</button></div>`; render(); },
-  doReset:async()=>{ await StorageBridge.deleteSave(); UI.hasSave=false; UI.savePreview=null; S=null; UI.modal=null; UI.entry='lobby'; UI.pickTeam=true; render(); },
+  dlExp:()=>{ const ex=UI.exp||{}; try{ const b=new Blob([ex.text||''],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=ex.file||'lol-manager.json'; a.click(); }catch(e){ toast('当前环境不支持下载，请用复制'); } },
+  reset:()=>ACT.slotDelete({n:SaveSlots.active}),
   // ---- 比赛 / 1v1 / BP 交互 ----
   toggleLocked:()=>{ if(UI.match){ UI.match.showLocked=!UI.match.showLocked; render(); } },
   soloRole:d=>{
@@ -14372,6 +14579,20 @@ document.addEventListener('change', e=>{
   if(el.name==='bp-turn-sec'){ UI.bpTurnSaved = setBpTurnSeconds(el.value); render(); }
   if(el.name==='ai-bp-level'){ UI.aiBpSaved = setAiBpLevel(el.value); render(); }
   if(el.dataset.o==='give'){ UI.offerGive=el.value; refreshOfferEval(el.dataset.p); }
+  if(el.classList && el.classList.contains('imp-slot') && el.files[0]){
+    const n = SaveSlots.valid(el.dataset.n);
+    el.files[0].text().then(async t=>{
+      try{
+        const data = migrateSave(JSON.parse(t));
+        if(!data || !data.teams || !data.user) throw new Error('bad save');
+        data._sync = makeSyncStamp();
+        await StorageBridge.writeSaveText(JSON.stringify(data), n);
+        setSlotSummary(n, makeSaveSummary(data));
+        render(); toast(`已导入到存档 ${n}`);
+        if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false,{slot:n});
+      }catch(x){ toast('存档格式错误'); }
+    });
+  }
   if(el.id==='imp' && el.files[0]){ el.files[0].text().then(t=>{ try{ S=migrateSave(JSON.parse(t)); save(); render(); toast('导入成功'); }catch(x){ toast('存档格式错误'); } }); }
 });
 document.addEventListener('input', e=>{
@@ -14661,14 +14882,9 @@ const Celebrate = (()=>{
 
 async function bootApp(){
   await StorageBridge.init();
-  const raw = await StorageBridge.readSaveText();
-  if(raw){
-    try{
-      const parsed = migrateSave(JSON.parse(raw));
-      UI.hasSave = true;
-      UI.savePreview = makeSaveSummary(parsed);
-    }catch(e){ UI.hasSave = false; }
-  }
+  // 先标记为存档页，开机同步只更新各存档位的文件，不会直接跳进某个存档
+  UI.entry = 'lobby';
+  await refreshSlots();
   await CloudSync.init();
   if(typeof CloudSync.startAutoSync === 'function') CloudSync.startAutoSync();
   if(CloudSync.isLoggedIn()){

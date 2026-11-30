@@ -20,11 +20,13 @@ function mockCloud(initial){
       this.requests.push([method,searchParams.get('select')]);
       if(!this.online) return {ok:false,status:503,json:async()=>({})};
       if(pathname.endsWith('/token')) return this.refresh;
+      if(pathname.includes('/user_save_slots') && !this.slotTable) return this.slots ? this.slots.fetch(url,options) : {ok:false,status:404,json:async()=>({code:'PGRST205'})};
       if(this.staleAccess && options.headers.Authorization==='Bearer test') return {ok:false,status:401,json:async()=>({code:'PGRST303'})};
       if(method==='GET'){
         const row = searchParams.get('select')==='updated_at' && this.row ? {updated_at:this.row.updated_at} : this.row;
         return {ok:true,json:async()=>row?[clone(row)]:[]};
       }
+      if(method==='DELETE'){ this.row = null; return {ok:true,json:async()=>[]}; }
       if(this.race){ this.row = this.race; this.race = null; }
       const visibleRevision = searchParams.get('updated_at');
       if(method==='PATCH' && visibleRevision!=='eq.'+this.row?.updated_at || method==='POST' && this.row){
@@ -240,6 +242,55 @@ async function main(){
   assert.equal(nativeFiles.has('save'),false);
   assert.equal(app.disk.has('save'),false);
   console.log('✓ 测试账号：注册、验证码、登录、退出、本地保留及桌面存储桥接');
+
+  // 三个存档位：存档 1 仍在 user_saves，存档 2、3 在 user_save_slots，各自独立同步
+  const slotRows = {2:Object.assign(mockCloud(null),{slotTable:true}), 3:Object.assign(mockCloud(null),{slotTable:true})};
+  const slotRouter = {fetch:async(url,options)=>{
+    const {searchParams} = new URL(url);
+    const n = Number((searchParams.get('slot')||'').replace('eq.','')) || JSON.parse(options.body||'{}').slot;
+    return slotRows[n].fetch(url,options);
+  }};
+  const slotServer = mockCloud(null);
+  slotServer.slots = slotRouter;
+  const lobbyA = device(slotServer,new Map([['save',JSON.stringify(save('slot1-a',21))],['save_s2',JSON.stringify(save('slot2-a',22))]]));
+  lobbyA.context.UI.entry = 'lobby';
+  await lobbyA.sync();
+  assert.equal(slotServer.row.save_data.match,21);
+  assert.equal(slotRows[2].row.save_data.match,22);
+  assert.equal(slotRows[2].row.slot,2);
+  assert.equal(slotRows[3].row,null);
+  assert.equal(lobbyA.context.S,null);
+  const lobbyB = device(slotServer);
+  lobbyB.context.UI.entry = 'lobby';
+  await lobbyB.sync();
+  assert.equal(lobbyB.context.S,null);
+  assert.equal(JSON.parse(lobbyB.disk.get('save')).match,21);
+  assert.equal(JSON.parse(lobbyB.disk.get('save_s2')).match,22);
+  lobbyB.run('SaveSlots.active=2');
+  lobbyB.context.S = save('slot2-b',23);
+  lobbyB.disk.set('save_s2',JSON.stringify(lobbyB.context.S));
+  const slot1Before = slotServer.row.updated_at;
+  await lobbyB.sync();
+  assert.equal(slotRows[2].row.save_data.match,23);
+  assert.equal(slotServer.row.updated_at,slot1Before);
+  await lobbyA.sync();
+  assert.equal(JSON.parse(lobbyA.disk.get('save_s2')).match,23);
+  assert.equal(lobbyA.context.S,null);
+  assert.equal((await lobbyA.run('CloudSync.deleteCloudSave(2)')).ok,true);
+  assert.equal(slotRows[2].row,null);
+  assert.equal(slotServer.row.save_data.match,21);
+  const tauriSlots = device(mockCloud(null)), metaFiles = new Map();
+  tauriSlots.context.__TAURI__={core:{invoke:async(name,args)=>{
+    if(name==='write_meta_file'){ if(args.content) metaFiles.set(args.name,args.content); else metaFiles.delete(args.name); return; }
+    if(name==='load_meta_file') return metaFiles.get(args.name);
+    throw Error(name);
+  }}};
+  await tauriSlots.run("StorageBridge.writeSaveText('{\"b\":2}',2)");
+  assert.equal(metaFiles.get('save_slot_2'),'{"b":2}');
+  assert.equal(await tauriSlots.run('StorageBridge.readSaveText(2)'),'{"b":2}');
+  await tauriSlots.run('StorageBridge.deleteSave(2)');
+  assert.equal(metaFiles.has('save_slot_2'),false);
+  console.log('✓ 三个存档位：存档页同步全部、游戏内只同步当前位、删除连同云端、桌面端独立文件');
 }
 
 main().catch(err=>{

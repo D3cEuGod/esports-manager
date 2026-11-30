@@ -34,6 +34,23 @@ function detectPlatformLabel(){
   return prefix;
 }
 
+// 三个存档位：存档 1 沿用旧 key / save.json（老版本客户端仍能读），存档 2、3 用新文件
+const SAVE_SLOT_COUNT = 3;
+const SaveSlots = {
+  active: 1,
+  list(){ return Array.from({length:SAVE_SLOT_COUNT},(_,i)=>i+1); },
+  valid(n){ n = Number(n); return Number.isInteger(n) && n>=1 && n<=SAVE_SLOT_COUNT ? n : null; },
+  norm(n){ return this.valid(n) || this.active; },
+  localKey(n){ n = this.norm(n); return n===1 ? SAVE_KEY : SAVE_KEY + '_s' + n; },
+  fileName(n){ return 'save_slot_' + n; },
+  // 当前存档位的进度已载入内存（S）时，同步要改 S；其余存档位只读写存储
+  isLive(n){
+    if(this.norm(n)!==this.active) return false;
+    if(typeof S!=='undefined' && S) return true;
+    return !(typeof UI!=='undefined' && UI && UI.entry);
+  }
+};
+
 const StorageBridge = {
   mode: isTauriApp() ? 'tauri-file' : 'browser-local',
   savePath: '',
@@ -45,29 +62,38 @@ const StorageBridge = {
       }catch(e){ console.warn('get_save_path failed:', e); }
     }
   },
-  async readSaveText(){
+  async readSaveText(slot){
+    const n = SaveSlots.norm(slot);
     if(isTauriApp()){
       try{
-        const txt = await tauriInvoke('load_local_save');
+        const txt = n===1 ? await tauriInvoke('load_local_save') : await tauriInvoke('load_meta_file', { name: SaveSlots.fileName(n) });
         if(txt) return txt;
-      }catch(e){ console.warn('load_local_save failed:', e); }
+      }catch(e){ console.warn('load save failed:', e); }
     }
-    try{ return localStorage.getItem(SAVE_KEY); }catch(e){ return null; }
+    try{ return localStorage.getItem(SaveSlots.localKey(n)); }catch(e){ return null; }
   },
-  async writeSaveText(text){
-    try{ localStorage.setItem(SAVE_KEY, text); }catch(e){}
+  async writeSaveText(text, slot){
+    const n = SaveSlots.norm(slot);
+    try{ localStorage.setItem(SaveSlots.localKey(n), text); }catch(e){ if(!isTauriApp()) console.warn('localStorage save failed:', e); }
     if(isTauriApp()){
       this._saveWrite = this._saveWrite.then(async ()=>{
-        try{ await tauriInvoke('write_local_save', { content: text }); }catch(e){ console.warn('write_local_save failed:', e); }
+        try{
+          if(n===1) await tauriInvoke('write_local_save', { content: text });
+          else await tauriInvoke('write_meta_file', { name: SaveSlots.fileName(n), content: text });
+        }catch(e){ console.warn('write save failed:', e); }
       });
       await this._saveWrite;
     }
   },
-  async deleteSave(){
-    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  async deleteSave(slot){
+    const n = SaveSlots.norm(slot);
+    try{ localStorage.removeItem(SaveSlots.localKey(n)); }catch(e){}
     if(isTauriApp()){
       await this._saveWrite;
-      try{ await tauriInvoke('delete_local_save'); }catch(e){}
+      try{
+        if(n===1) await tauriInvoke('delete_local_save');
+        else await tauriInvoke('write_meta_file', { name: SaveSlots.fileName(n), content: '' });
+      }catch(e){}
     }
   },
   async readMeta(key){
@@ -98,6 +124,8 @@ function makeSaveSummary(saveObj){
   const team = saveObj.teams && saveObj.teams[saveObj.user] ? saveObj.teams[saveObj.user].short : (saveObj.user || '—');
   return {
     team,
+    teamName: saveObj.teams && saveObj.teams[saveObj.user] ? (saveObj.teams[saveObj.user].cn || saveObj.teams[saveObj.user].name || '') : '',
+    mode: saveObj.classic ? 'classic' : 'modern',
     year: saveObj.year || 2026,
     event: evName,
     updatedAt: (saveObj._sync && saveObj._sync.updatedAt) || Date.now(),
@@ -400,22 +428,37 @@ const CloudSync = {
     return r.json();
   },
 
-  async fetchCloudSave(uid, metadataOnly=false){
+  // 存档 1 = user_saves（每账号一行，旧版客户端也读写这张表）；存档 2、3 = user_save_slots（按 slot 区分）
+  slotTable(slot){ return slot===1 ? 'user_saves' : 'user_save_slots'; },
+  slotFilter(uid, slot){
+    return 'user_id=eq.' + encodeURIComponent(uid) + (slot===1 ? '' : '&slot=eq.' + slot);
+  },
+  baseKey(uid, slot){ return 'rift-sync-v2-' + uid + (slot===1 ? '' : '-s' + slot); },
+  slotsTableMissing: false,
+  _slotsCheckedAt: 0,
+  extraSlotsEnabled(){
+    // 后台还没建 user_save_slots 表时，存档 2、3 只存本地；每 5 分钟再探测一次
+    return !this.slotsTableMissing || Date.now() - this._slotsCheckedAt > 300000;
+  },
+
+  async fetchCloudSave(uid, metadataOnly=false, slot=1){
     const fields = metadataOnly ? 'updated_at' : 'save_data,summary,updated_at';
-    const rows = await this.requestSaveRows(uid,'/rest/v1/user_saves?user_id=eq.' + encodeURIComponent(uid) + '&select=' + fields,{
+    const rows = await this.requestSaveRows(uid,'/rest/v1/' + this.slotTable(slot) + '?' + this.slotFilter(uid,slot) + '&select=' + fields,{
       method:'GET'
     });
     return Array.isArray(rows) && rows.length ? rows[0] : null;
   },
 
-  async writeCloudSave(uid, save, observed){
+  async writeCloudSave(uid, save, observed, slot=1){
     const updated = Date.parse(observed?.updated_at) || 0;
     const updatedAt = new Date(Math.max(Date.now(),updated+1)).toISOString();
-    const body = JSON.stringify({user_id:uid, save_data:save, summary:makeSaveSummary(save), updated_at:updatedAt});
-    const path = '/rest/v1/user_saves?select=updated_at&';
+    const row = {user_id:uid, save_data:save, summary:makeSaveSummary(save), updated_at:updatedAt};
+    if(slot!==1) row.slot = slot;
+    const body = JSON.stringify(row);
+    const path = '/rest/v1/' + this.slotTable(slot) + '?select=updated_at&';
     const where = observed
-      ? 'user_id=eq.' + encodeURIComponent(uid) + '&updated_at=eq.' + encodeURIComponent(observed.updated_at)
-      : 'on_conflict=user_id';
+      ? this.slotFilter(uid,slot) + '&updated_at=eq.' + encodeURIComponent(observed.updated_at)
+      : (slot===1 ? 'on_conflict=user_id' : 'on_conflict=user_id,slot');
     const prefer = observed ? 'return=representation' : 'resolution=ignore-duplicates,return=representation';
     const rows = await this.requestSaveRows(uid,path+where,{
       method:observed?'PATCH':'POST',
@@ -423,6 +466,28 @@ const CloudSync = {
       body
     });
     return rows[0]?.updated_at || null;
+  },
+
+  // 删除某个存档位：同时删掉云端那一份，并清掉同步基线
+  async deleteCloudSave(slot){
+    slot = SaveSlots.norm(slot);
+    if(!this.isConfigured() || !this.isLoggedIn()) return {ok:true, local:true};
+    const uid = this.auth.user.id;
+    if(this._syncJob) await this._syncJob.promise.catch(()=>{});
+    if(this.conflict && this.conflict.slot===slot) this.conflict = null;
+    try{
+      await this.requestSaveRows(uid,'/rest/v1/' + this.slotTable(slot) + '?' + this.slotFilter(uid,slot),{
+        method:'DELETE', headers:{Prefer:'return=representation'}
+      });
+      await StorageBridge.writeMeta(this.baseKey(uid,slot),null);
+      return {ok:true};
+    }catch(e){
+      if(slot!==1 && ['PGRST205','42P01'].includes(e.code)){
+        await StorageBridge.writeMeta(this.baseKey(uid,slot),null);
+        return {ok:true, local:true};
+      }
+      return {ok:false, msg:'云端那一份暂时没删掉（网络或权限问题），本地已删除'};
+    }
   },
 
   schedulePush(saveObj){
@@ -434,19 +499,19 @@ const CloudSync = {
     }, 1400);
   },
 
-  async localCloudSave(){
-    if(S) return S;
-    const raw = await StorageBridge.readSaveText();
-    if(S) return S;
+  async localCloudSave(slot=1){
+    if(SaveSlots.isLive(slot) && S) return S;
+    const raw = await StorageBridge.readSaveText(slot);
+    if(SaveSlots.isLive(slot) && S) return S;
     try{ return raw ? JSON.parse(raw) : null; }
     catch(e){ return null; }
   },
 
-  async markCloudBase(uid, localVersion, cloudTime, label){
+  async markCloudBase(uid, localVersion, cloudTime, label, slot=1){
     if(this.auth?.user?.id!==uid) return;
-    await StorageBridge.writeMeta('rift-sync-v2-'+uid,{localVersion,cloudTime});
+    await StorageBridge.writeMeta(this.baseKey(uid,slot),{localVersion,cloudTime});
     if(this.auth?.user?.id!==uid) return;
-    this.conflict = null;
+    if(!this.conflict || (this.conflict.slot||1)===slot) this.conflict = null;
     this.markCloudSynced(label);
   },
 
@@ -457,32 +522,34 @@ const CloudSync = {
     if(typeof notifyCloudStatus==='function') notifyCloudStatus('云端已同步');
   },
 
-  async applyCloudSave(uid, row){
+  async applyCloudSave(uid, row, slot=1){
     if(this.auth?.user?.id!==uid) return {ok:false};
-    S = migrateSave(row.save_data);
-    const version = saveSyncVersion(S);
-    const stored = StorageBridge.writeSaveText(JSON.stringify(S));
-    this.conflict = null;
-    this.markCloudSynced('已同步云端最新进度');
-    if(typeof UI!=='undefined'){
-      UI.hasSave = true;
-      UI.savePreview = makeSaveSummary(S);
-    }
+    const live = SaveSlots.isLive(slot);
+    const data = migrateSave(row.save_data);
+    if(live) S = data;
+    const version = saveSyncVersion(data);
+    const stored = StorageBridge.writeSaveText(JSON.stringify(data), slot);
+    if(!this.conflict || (this.conflict.slot||1)===slot) this.conflict = null;
+    const label = slot===1 ? '已同步云端最新进度' : `已同步存档 ${slot} 的云端进度`;
+    this.markCloudSynced(label);
+    if(typeof UI!=='undefined' && typeof setSlotSummary==='function') setSlotSummary(slot, makeSaveSummary(data));
     if(typeof render==='function') render();
     await stored;
-    await this.markCloudBase(uid,version,row.updated_at,'已同步云端最新进度');
-    return {ok:true, msg:'已同步云端最新进度'};
+    await this.markCloudBase(uid,version,row.updated_at,label,slot);
+    return {ok:true, msg:label};
   },
 
-  async reconcileCloud(uid, interactive, preferLocal, retry=true){
-    const base = await StorageBridge.readMeta('rift-sync-v2-'+uid);
-    let row = await this.fetchCloudSave(uid,!!base);
+  async reconcileCloud(uid, interactive, preferLocal, retry=true, slot=1){
+    const live = SaveSlots.isLive(slot);
+    const canApply = () => !live || canApplyCloudSave();
+    const base = await StorageBridge.readMeta(this.baseKey(uid,slot));
+    let row = await this.fetchCloudSave(uid,!!base,slot);
     const remoteUnchanged = !!(base && row && row.updated_at===base.cloudTime);
-    let local = await this.localCloudSave();
+    let local = await this.localCloudSave(slot);
     if(row && base && (!remoteUnchanged || !local)){
-      if(!interactive && !canApplyCloudSave()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
-      row = await this.fetchCloudSave(uid);
-      local = await this.localCloudSave();
+      if(!interactive && !canApply()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
+      row = await this.fetchCloudSave(uid,false,slot);
+      local = await this.localCloudSave(slot);
     }
     if(this.auth?.user?.id!==uid) return {ok:false};
     const version = saveSyncVersion(local);
@@ -492,29 +559,32 @@ const CloudSync = {
       return {ok:true, msg:'云端已连接'};
     }
     if(row && row.save_data && version===saveSyncVersion(row.save_data)){
-      await this.markCloudBase(uid,version,row.updated_at,'云端已同步');
+      await this.markCloudBase(uid,version,row.updated_at,'云端已同步',slot);
       return {ok:true, msg:'本地与云端进度一致'};
     }
     if(local && remoteUnchanged && row?.updated_at===base.cloudTime && version===base.localVersion){
-      this.markCloudSynced('云端已同步');
+      this.markCloudSynced('云端已同步',slot);
       return {ok:true, msg:'本地与云端进度一致'};
     }
     if(local && (!row || (remoteUnchanged && row.updated_at===base.cloudTime))){
-      const time = await this.writeCloudSave(uid,local,row);
+      const time = await this.writeCloudSave(uid,local,row,slot);
       if(!time){
-        return retry ? this.reconcileCloud(uid,interactive,preferLocal,false) : {ok:false,msg:'云端刚有更新，将自动重试'};
+        return retry ? this.reconcileCloud(uid,interactive,preferLocal,false,slot) : {ok:false,msg:'云端刚有更新，将自动重试'};
       }
-      await this.markCloudBase(uid,version,time,'云端已同步');
+      await this.markCloudBase(uid,version,time,'云端已同步',slot);
       return {ok:true, msg:'已自动上传本地进度'};
     }
 
-    if(!interactive && !canApplyCloudSave()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
+    if(!interactive && !canApply()) return {ok:true,deferred:true,msg:'将在当前操作结束后同步'};
     if(!local || (!preferLocal && base && version===base.localVersion)){
-      return this.applyCloudSave(uid,row);
+      return this.applyCloudSave(uid,row,slot);
     }
 
+    // 一次只处理一个存档位的差异；别的存档位先保持原样，下次同步再提示
+    if(this.conflict && (this.conflict.slot||1)!==slot) return {ok:true,deferred:true,msg:'另一个存档位有待处理的差异'};
     const alreadyReported = this.conflict?.cloudTime===row.updated_at;
     this.conflict = {
+      slot,
       localSave:local, localSummary:makeSaveSummary(local),
       cloudSave:row.save_data, cloudTime:row.updated_at,
       cloudSummary:{...makeSaveSummary(row.save_data), ...(row.summary||{})}
@@ -525,20 +595,49 @@ const CloudSync = {
     return {ok:true,msg:'检测到多端进度差异，请选择要保留的存档'};
   },
 
-  async syncOnLaunch(interactive, {preferLocal=false}={}){
+  // 在游戏里只同步当前存档位；在存档页（还没载入进度）时三个存档位都同步
+  slotsToSync(slot){
+    if(slot) return [SaveSlots.norm(slot)];
+    if(typeof S!=='undefined' && S) return [SaveSlots.active];
+    return SaveSlots.list();
+  },
+  async reconcileSlots(uid, interactive, preferLocal, slot){
+    const slots = this.slotsToSync(slot);
+    let main = null, conflict = null;
+    for(const n of slots){
+      if(n!==1 && !this.extraSlotsEnabled()) continue;
+      let res;
+      try{
+        res = await this.reconcileCloud(uid,interactive,preferLocal,true,n);
+        if(n!==1 && this.slotsTableMissing){ this.slotsTableMissing = false; }
+      }catch(e){
+        if(n!==1 && ['PGRST205','42P01'].includes(e.code)){
+          this.slotsTableMissing = true; this._slotsCheckedAt = Date.now();
+          continue;
+        }
+        throw e;
+      }
+      if(this.auth?.user?.id!==uid) return {ok:false};
+      if(this.conflict && this.conflict.slot===n) conflict = res;
+      if(n===SaveSlots.active || !main) main = res;
+    }
+    return conflict || main || {ok:true, msg:'云端已连接'};
+  },
+
+  async syncOnLaunch(interactive, {preferLocal=false, slot=null}={}){
     if(!this.isConfigured() || !this.isLoggedIn()) return {ok:false,msg:this.status==='reauth' ? this.statusText : '请先登录云存档账号'};
     if(this._resolving) return {ok:false,msg:'正在处理存档差异'};
     const uid = this.auth.user.id;
     if(this._syncJob){
       const job = this._syncJob;
       const result = await job.promise;
-      if(job.uid!==uid || preferLocal || (interactive && result.deferred)) return this.syncOnLaunch(interactive,{preferLocal});
+      if(job.uid!==uid || preferLocal || slot || (interactive && result.deferred)) return this.syncOnLaunch(interactive,{preferLocal,slot});
       if(interactive && this.conflict && typeof openConflictModal==='function') openConflictModal();
       return result;
     }
     const job = {uid};
     this._syncJob = job;
-    job.promise = this.reconcileCloud(uid,interactive,preferLocal).catch(e=>{
+    job.promise = this.reconcileSlots(uid,interactive,preferLocal,slot).catch(e=>{
       if(this.status==='reauth' && !this.isLoggedIn()) return {ok:false,msg:this.statusText};
       const msg = ['42501','PGRST205','42P01'].includes(e.code)
         ? '云端存档接口不可用，进度已存本地'
@@ -566,18 +665,19 @@ const CloudSync = {
       if(this.auth?.user?.id!==uid) return {ok:false,msg:'账号状态已变化'};
       const pending = this.conflict;
       if(!pending) return {ok:true,msg:'本地与云端已同步'};
-      const remote = await this.fetchCloudSave(uid,true);
+      const slot = pending.slot || 1;
+      const remote = await this.fetchCloudSave(uid,true,slot);
       if(remote?.updated_at!==pending.cloudTime){
         advanced = true;
       } else if(choice==='cloud'){
         if(typeof UI!=='undefined') UI.modal = null;
-        return await this.applyCloudSave(uid,{save_data:pending.cloudSave,updated_at:pending.cloudTime});
+        return await this.applyCloudSave(uid,{save_data:pending.cloudSave,updated_at:pending.cloudTime},slot);
       } else if(choice==='local'){
-        const save = await this.localCloudSave();
+        const save = await this.localCloudSave(slot);
         const version = saveSyncVersion(save);
-        const time = await this.writeCloudSave(uid,save,remote);
+        const time = await this.writeCloudSave(uid,save,remote,slot);
         if(time){
-          await this.markCloudBase(uid,version,time,'已用本地进度更新云端');
+          await this.markCloudBase(uid,version,time,'已用本地进度更新云端',slot);
           if(typeof UI!=='undefined') UI.modal = null;
           if(typeof render==='function') render();
           return {ok:true,msg:'已用本地进度更新云端'};
@@ -664,7 +764,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.9',
+  currentVersion: '2.2.10',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }

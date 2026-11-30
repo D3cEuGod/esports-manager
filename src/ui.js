@@ -1418,7 +1418,7 @@ function teamCardModal(key){
     const pl = p => `<a class="tc-p" data-a="dbPlayer" data-p="${esc(p.pid)}">${esc(playerTag(p))}</a>`;
     const starterRows = slots.map(({r,p})=>`<tr><td><span class="tagon">${ROLE_CN[r]}</span></td><td>${p?pl(p):'<em class="muted">空缺</em>'}</td><td>${p?ovrBadge(p.rating||0):''}</td><td>${p?esc(p.nat||''):''}</td><td>${p&&p.age!=null?p.age+' 岁':''}</td></tr>`).join('');
     const coach = key===S.user ? '<span class="tagon">我的战队</span>' : '';
-    return `<div class="tcard">
+    return `<div class="team-card">
       <h3>${esc(t.name||t.short||key)} ${t.cn?`<small>${esc(t.cn)}</small>`:''} ${coach}</h3>
       <p>${esc(t.region||'')} · 战力 ${ovrBadge(teamOvr(key))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span>${t.budget!=null?` · 预算 ${fmtMoney(t.budget)}`:''}</p>
       <h4>羁绊词条</h4>

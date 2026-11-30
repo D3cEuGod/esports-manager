@@ -1525,7 +1525,7 @@ body.cb-lock{overflow:hidden}
 .bt-tag.bt-four,.bt-tag.bt-five{border-color:#96d8cb;background:#eef9f6;color:#0b6156}.bt-tag.bt-four small,.bt-tag.bt-five small{color:#2f7f73}
 .bt-tag.bt-dynasty{border-color:#d9a400;background:linear-gradient(90deg,#fff4c9,#ffe79a);color:#5a3f00;font-weight:700}
 .bt-desc{margin:4px 0 8px;padding-left:18px;font-size:12px;color:var(--mu)}
-.tcard h4{margin:14px 0 6px}.tc-tbl td{padding:4px 8px}.tc-p,.wh-pl,.pm-list a{cursor:pointer;color:var(--ac);text-decoration:none}.tc-p:hover,.wh-pl:hover,.pm-list a:hover{text-decoration:underline}
+.team-card h4{margin:14px 0 6px}.tc-tbl td{padding:4px 8px}.tc-p,.wh-pl,.pm-list a{cursor:pointer;color:var(--ac);text-decoration:none}.tc-p:hover,.wh-pl:hover,.pm-list a:hover{text-decoration:underline}
 .tc-subs{line-height:1.9}
 .pm-list{margin:0 0 4px;padding-left:16px}.pm-list li.pm-split{opacity:.75}
 .wh-tbl td{vertical-align:middle}.wh-y{font-family:var(--num);font-weight:700;font-size:16px}
@@ -11241,7 +11241,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.19',
+  currentVersion: '2.2.20',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }
@@ -13620,7 +13620,7 @@ function teamCardModal(key){
     const pl = p => `<a class="tc-p" data-a="dbPlayer" data-p="${esc(p.pid)}">${esc(playerTag(p))}</a>`;
     const starterRows = slots.map(({r,p})=>`<tr><td><span class="tagon">${ROLE_CN[r]}</span></td><td>${p?pl(p):'<em class="muted">空缺</em>'}</td><td>${p?ovrBadge(p.rating||0):''}</td><td>${p?esc(p.nat||''):''}</td><td>${p&&p.age!=null?p.age+' 岁':''}</td></tr>`).join('');
     const coach = key===S.user ? '<span class="tagon">我的战队</span>' : '';
-    return `<div class="tcard">
+    return `<div class="team-card">
       <h3>${esc(t.name||t.short||key)} ${t.cn?`<small>${esc(t.cn)}</small>`:''} ${coach}</h3>
       <p>${esc(t.region||'')} · 战力 ${ovrBadge(teamOvr(key))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span>${t.budget!=null?` · 预算 ${fmtMoney(t.budget)}`:''}</p>
       <h4>羁绊词条</h4>

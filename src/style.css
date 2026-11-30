@@ -1513,7 +1513,7 @@ body.cb-lock{overflow:hidden}
 .bt-tag.bt-four,.bt-tag.bt-five{border-color:#96d8cb;background:#eef9f6;color:#0b6156}.bt-tag.bt-four small,.bt-tag.bt-five small{color:#2f7f73}
 .bt-tag.bt-dynasty{border-color:#d9a400;background:linear-gradient(90deg,#fff4c9,#ffe79a);color:#5a3f00;font-weight:700}
 .bt-desc{margin:4px 0 8px;padding-left:18px;font-size:12px;color:var(--mu)}
-.tcard h4{margin:14px 0 6px}.tc-tbl td{padding:4px 8px}.tc-p,.wh-pl,.pm-list a{cursor:pointer;color:var(--ac);text-decoration:none}.tc-p:hover,.wh-pl:hover,.pm-list a:hover{text-decoration:underline}
+.team-card h4{margin:14px 0 6px}.tc-tbl td{padding:4px 8px}.tc-p,.wh-pl,.pm-list a{cursor:pointer;color:var(--ac);text-decoration:none}.tc-p:hover,.wh-pl:hover,.pm-list a:hover{text-decoration:underline}
 .tc-subs{line-height:1.9}
 .pm-list{margin:0 0 4px;padding-left:16px}.pm-list li.pm-split{opacity:.75}
 .wh-tbl td{vertical-align:middle}.wh-y{font-family:var(--num);font-weight:700;font-size:16px}

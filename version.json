@@ -1,7 +1,7 @@
 {
-  "version": "2.2.19",
+  "version": "2.2.20",
   "date": "2026-11-30",
-  "notes": "修复赛段结算时的死循环（经典模式等，快进/推进卡死在「正在模拟」）",
+  "notes": "修复鼠标移到战队资料卡上整张卡片变黑的问题",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

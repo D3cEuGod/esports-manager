@@ -964,7 +964,7 @@ section('能力上限与生涯耐久（v2.2.12）');
     const over=mk(94,94,22); settlePlayerDevelopment(over);
     const pot99=Object.values(S.players).filter(p=>p.pot===99).map(p=>playerTag(p)).sort();
     const faker=Object.values(S.players).find(p=>p.tag==='Faker'), uzi=P('Uzi2018');
-    const lon=careerLongevity(faker)===20 && declineAge(faker)===33 && careerLongevity(uzi)<=5 && longevityLabel(faker)==='长青' && longevityLabel(uzi)==='早衰';
+    const lon=careerLongevity(faker)===20 && declineAge(faker)===33 && careerLongevity(uzi)===20 && longevityLabel(faker)==='长青' && careerLongevity(Object.values(S.players).find(p=>p.tag==='PDD')||{rookie:true})<careerLongevity(uzi);
     const rookie=careerLongevity({rookie:true,tag:'Faker'})===10;
     return {caps, grown:g.rating, overKept:over.rating<=94 && over.rating>=93, pot99, lon, rookie};
   })()`);
@@ -972,7 +972,7 @@ section('能力上限与生涯耐久（v2.2.12）');
   ok(r.grown<=92, '潜力 94 的选手长不过 92（实际 ' + r.grown + '）');
   ok(r.overKept, '已超过上限的选手不被往下砍');
   ok(JSON.stringify(r.pot99)===JSON.stringify(['Faker','Uzi (2018)']), '潜力 99 只给 Faker 和 Uzi：' + JSON.stringify(r.pot99));
-  ok(r.lon && r.rookie, 'Faker 生涯耐久 20、33 岁才开始衰退；Uzi 早衰；虚构新秀默认 10');
+  ok(r.lon && r.rookie, 'Faker 生涯耐久 20、33 岁才开始衰退；Uzi 20 且长于 PDD；虚构新秀默认 10');
 }
 
 section('真实化验收');

@@ -1,7 +1,7 @@
 {
-  "version": "2.2.12",
+  "version": "2.2.13",
   "date": "2026-11-30",
-  "notes": "能力上限按潜力分档（潜力 99 只给 Faker 和 Uzi，最高 96）；新增生涯耐久：按真实生涯决定衰退早晚和速度，选手卡显示“长青 / 稳定 / 早衰”",
+  "notes": "生涯耐久修正：Uzi 调为 20，微笑、PDD、Impact 调低，2013–2014 出道的早期选手整体缩短（真正长寿的 Faker、Clearlove、Deft 等不变）",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

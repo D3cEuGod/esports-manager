@@ -1061,9 +1061,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "Impact": {
-   "lon": 16,
-   "conf": "mid",
-   "why": "b.1995, NA top since 2013, starter to ~29"
+   "lon": 12,
+   "conf": "user",
+   "why": "用户指定：调低"
   },
   "HamBak": {
    "lon": 10,
@@ -1166,9 +1166,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "IgNar": {
-   "lon": 11,
+   "lon": 8,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Photon": {
    "lon": 10,
@@ -1221,9 +1221,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "Ackerman": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "xyno": {
    "lon": 11,
@@ -1606,9 +1606,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "Uzi (2018)": {
-   "lon": 5,
-   "conf": "high",
-   "why": "b.1997, wrist injuries ended top level at ~23"
+   "lon": 20,
+   "conf": "user",
+   "why": "用户指定：Uzi 生涯 20"
   },
   "Clearlove7 (2017)": {
    "lon": 17,
@@ -1616,9 +1616,9 @@
    "why": "b.1993, top LPL jungler until ~2021 (28)"
   },
   "CaoMei": {
-   "lon": 6,
+   "lon": 3,
    "conf": "mid",
-   "why": "b.1990, early LPL top, short top-level run"
+   "why": "b.1990, early LPL top, short top-level run；早期选手整体 −3"
   },
   "Clearlove": {
    "lon": 17,
@@ -1626,339 +1626,339 @@
    "why": "b.1993, top LPL jungler until 2021 (28)"
   },
   "Misaya": {
-   "lon": 10,
+   "lon": 7,
    "conf": "mid",
-   "why": "b.1991, LPL mid peak ~2015-2018 (to 27)"
+   "why": "b.1991, LPL mid peak ~2015-2018 (to 27)；早期选手整体 −3"
   },
   "WeiXiao": {
-   "lon": 9,
-   "conf": "mid",
-   "why": "b.1992, LPL ADC peak 2015-2017 (to ~25)"
+   "lon": 5,
+   "conf": "user",
+   "why": "用户指定：微笑早期选手，生涯偏短"
   },
   "Fzzf": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Gogoing": {
-   "lon": 6,
+   "lon": 3,
    "conf": "mid",
-   "why": "b.1995, short LPL top career"
+   "why": "b.1995, short LPL top career；早期选手整体 −3"
   },
   "LoveLin": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Cool": {
-   "lon": 6,
+   "lon": 3,
    "conf": "mid",
-   "why": "b.1993, early LPL mid, short"
+   "why": "b.1993, early LPL mid, short；早期选手整体 −3"
   },
   "San": {
-   "lon": 6,
+   "lon": 3,
    "conf": "low",
-   "why": "b.1993, short career"
+   "why": "b.1993, short career；早期选手整体 −3"
   },
   "Bigpomelo": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "GoDlike": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Lucky": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Wh1t3zZ": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.1994 HK/GPL-era mid, faded by ~23; not RNG/EDG"
+   "why": "b.1994 HK/GPL-era mid, faded by ~23; not RNG/EDG；早期选手整体 −3"
   },
   "Uzi": {
-   "lon": 5,
-   "conf": "high",
-   "why": "b.1997, retired 2019 at 22 due to chronic hand injuries"
+   "lon": 20,
+   "conf": "user",
+   "why": "用户指定：Uzi 生涯 20"
   },
   "Tabe": {
-   "lon": 8,
+   "lon": 5,
    "conf": "mid",
-   "why": "b.1992 HK support, retired after Worlds ~2016 at 24"
+   "why": "b.1992 HK support, retired after Worlds ~2016 at 24；早期选手整体 −3"
   },
   "PDD": {
-   "lon": 8,
-   "conf": "low",
-   "why": "b.1991, IG-era top, retired ~2015 aged ~24"
+   "lon": 4,
+   "conf": "user",
+   "why": "用户指定：PDD 生涯明显短于 Uzi"
   },
   "illuSioN": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Zz1tai": {
-   "lon": 6,
+   "lon": 3,
    "conf": "mid",
-   "why": "b.1997, EDG mid peak 2018-2019, retired by 23"
+   "why": "b.1997, EDG mid peak 2018-2019, retired by 23；早期选手整体 −3"
   },
   "Kid": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "XiaoXiao": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Aluka": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Ella": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Mor": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "XiaoWeiXiao": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1995, LPL mid 2015-2018, faded ~24"
+   "why": "b.1995, LPL mid 2015-2018, faded ~24；早期选手整体 −3"
   },
   "Vasilii": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "ClouD": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Aaron": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "U": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "NaMei": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1994, LPL ADC 2015-2018, faded ~24"
+   "why": "b.1994, LPL ADC 2015-2018, faded ~24；早期选手整体 −3"
   },
   "bengi": {
-   "lon": 9,
+   "lon": 6,
    "conf": "mid",
-   "why": "b.1993, SKT starter 2013-2016, faded by ~24"
+   "why": "b.1993, SKT starter 2013-2016, faded by ~24；早期选手整体 −3"
   },
   "Piglet": {
-   "lon": 12,
+   "lon": 9,
    "conf": "low",
-   "why": "b.1995, LCK/LCS starter until mid-20s"
+   "why": "b.1995, LCK/LCS starter until mid-20s；早期选手整体 −3"
   },
   "PoohManDu": {
-   "lon": 9,
+   "lon": 6,
    "conf": "mid",
-   "why": "b.1991, peak 2014 Samsung, declined by ~25"
+   "why": "b.1991, peak 2014 Samsung, declined by ~25；早期选手整体 −3"
   },
   "MaRin": {
-   "lon": 14,
+   "lon": 11,
    "conf": "mid",
-   "why": "b.1993, top-level into LPL until ~27"
+   "why": "b.1993, top-level into LPL until ~27；早期选手整体 −3"
   },
   "H0R0": {
-   "lon": 8,
+   "lon": 5,
    "conf": "mid",
-   "why": "b.1993, Samsung jungler peak 2014-2015, faded ~24"
+   "why": "b.1993, Samsung jungler peak 2014-2015, faded ~24；早期选手整体 −3"
   },
   "easyhoon": {
-   "lon": 10,
+   "lon": 7,
    "conf": "mid",
-   "why": "b.1993, LCK/LCS mid to ~25"
+   "why": "b.1993, LCK/LCS mid to ~25；早期选手整体 −3"
   },
   "Bang": {
-   "lon": 12,
+   "lon": 9,
    "conf": "mid",
-   "why": "b.1996，2019 后下滑，25 岁左右淡出"
+   "why": "b.1996，2019 后下滑，25 岁左右淡出；早期选手整体 −3"
   },
   "Wolf": {
-   "lon": 13,
+   "lon": 10,
    "conf": "low",
-   "why": "b.1996, SKT support 2016-2018, starter until mid-20s"
+   "why": "b.1996, SKT support 2016-2018, starter until mid-20s；早期选手整体 −3"
   },
   "Flame": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1993 top, short Samsung/Gigabyte peak"
+   "why": "b.1993 top, short Samsung/Gigabyte peak；早期选手整体 −3"
   },
   "Helios": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.1993, short career"
+   "why": "b.1993, short career；早期选手整体 −3"
   },
   "Ambition": {
-   "lon": 12,
+   "lon": 9,
    "conf": "mid",
-   "why": "b.1992, CJ/Samsung champion to ~2018 (26)"
+   "why": "b.1992, CJ/Samsung champion to ~2018 (26)；早期选手整体 −3"
   },
   "Space": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1993, short peak"
+   "why": "b.1993, short peak；早期选手整体 −3"
   },
   "Lustboy": {
-   "lon": 9,
+   "lon": 6,
    "conf": "low",
-   "why": "b.1993 support, steady to ~25"
+   "why": "b.1993 support, steady to ~25；早期选手整体 −3"
   },
   "Shy": {
-   "lon": 10,
+   "lon": 7,
    "conf": "mid",
-   "why": "b.1993, top until ~25 incl LPL"
+   "why": "b.1993, top until ~25 incl LPL；早期选手整体 −3"
   },
   "CloudTemplar": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1990, peak 2013-2014, early-era"
+   "why": "b.1990, peak 2013-2014, early-era；早期选手整体 −3"
   },
   "Rapidstar": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.1991, short peak"
+   "why": "b.1991, short peak；早期选手整体 −3"
   },
   "Cpt Jack": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.1992, short peak early era"
+   "why": "b.1992, short peak early era；早期选手整体 −3"
   },
   "Madlife": {
-   "lon": 9,
+   "lon": 6,
    "conf": "mid",
-   "why": "b.1993, Taipei/Samsung support, moderate"
+   "why": "b.1993, Taipei/Samsung support, moderate；早期选手整体 −3"
   },
   "Expession": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.1992, short career"
+   "why": "b.1992, short career；早期选手整体 −3"
   },
   "Watch": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Nagne": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "PraY": {
-   "lon": 11,
+   "lon": 8,
    "conf": "mid",
-   "why": "b.1994, LCK ADC until ~2019 (25)"
+   "why": "b.1994, LCK ADC until ~2019 (25)；早期选手整体 −3"
   },
   "Cain": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Save": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "NoFe": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "GBM": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1993, moderate career"
+   "why": "b.1993, moderate career；早期选手整体 −3"
   },
   "Zefa": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1993, moderate career"
+   "why": "b.1993, moderate career；早期选手整体 −3"
   },
   "Gorilla": {
-   "lon": 10,
+   "lon": 7,
    "conf": "mid",
-   "why": "b.1994, LCK support until ~2019 (25)"
+   "why": "b.1994, LCK support until ~2019 (25)；早期选手整体 −3"
   },
   "inSec": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.1995 jungler, starter until ~2019"
+   "why": "b.1995 jungler, starter until ~2019；早期选手整体 −3"
   },
   "KaKAO": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.1993, KT jungler until ~25"
+   "why": "b.1993, KT jungler until ~25；早期选手整体 −3"
   },
   "Ryu": {
-   "lon": 9,
+   "lon": 6,
    "conf": "low",
-   "why": "b.1994, moderate mid career"
+   "why": "b.1994, moderate mid career；早期选手整体 −3"
   },
   "Score": {
-   "lon": 11,
+   "lon": 8,
    "conf": "low",
-   "why": "b.1992, KT ADC/jungle to ~25"
+   "why": "b.1992, KT ADC/jungle to ~25；早期选手整体 −3"
   },
   "Mafa": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "ssumday": {
-   "lon": 12,
+   "lon": 9,
    "conf": "mid",
-   "why": "b.1996, elite top 2015-2020, declined mid-20s"
+   "why": "b.1996, elite top 2015-2020, declined mid-20s；早期选手整体 −3"
   },
   "Lee": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Hachani": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Ripple": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Looper": {
-   "lon": 12,
-   "conf": "low",
-   "why": "b.1994, SKT/LCK top until ~25"
-  },
-  "DanDy": {
-   "lon": 11,
-   "conf": "mid",
-   "why": "b.1993, jungler until ~25"
-  },
-  "dade": {
    "lon": 9,
    "conf": "low",
-   "why": "b.1992, moderate career"
+   "why": "b.1994, SKT/LCK top until ~25；早期选手整体 −3"
+  },
+  "DanDy": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1993, jungler until ~25；早期选手整体 −3"
+  },
+  "dade": {
+   "lon": 6,
+   "conf": "low",
+   "why": "b.1992, moderate career；早期选手整体 −3"
   },
   "imp": {
    "lon": 15,
@@ -1971,14 +1971,14 @@
    "why": "b.1994, top support into ~27"
   },
   "Acorn": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.1990, short early-era career"
+   "why": "b.1990, short early-era career；早期选手整体 −3"
   },
   "Spirit": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1992, moderate career"
+   "why": "b.1992, moderate career；早期选手整体 −3"
   },
   "Deft": {
    "lon": 19,
@@ -1986,84 +1986,84 @@
    "why": "b.1996, elite LCK ADC to 29 (2025)"
   },
   "Heart": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1994, moderate career"
+   "why": "b.1994, moderate career；早期选手整体 −3"
   },
   "Ragan": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Daydream": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Coco": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1996, Korean mid in China, moderate"
+   "why": "b.1996, Korean mid in China, moderate；早期选手整体 −3"
   },
   "Arrow": {
-   "lon": 12,
+   "lon": 9,
    "conf": "mid",
-   "why": "b.1995, KT ADC starter to ~25"
+   "why": "b.1995, KT ADC starter to ~25；早期选手整体 −3"
   },
   "Comet": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "TrAce": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Chaser": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "HooN": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1993, moderate career"
+   "why": "b.1993, moderate career；早期选手整体 −3"
   },
   "Pilot": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.1994, solid ADC to mid-20s"
+   "why": "b.1994, solid ADC to mid-20s；早期选手整体 −3"
   },
   "Chei": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Miso": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Reapered": {
-   "lon": 11,
+   "lon": 8,
    "conf": "low",
-   "why": "b.1992, played to ~26, then coach"
+   "why": "b.1992, played to ~26, then coach；早期选手整体 −3"
   },
   "Raven": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Roar": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "StarLast": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Smeb": {
    "lon": 16,
@@ -2071,379 +2071,379 @@
    "why": "b.1995, elite top to ~27 (2022)"
   },
   "Lilac": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Frozen1": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Paragon": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "GGyuAng": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Sylph": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Swift": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.1996, moderate career"
+   "why": "b.1996, moderate career；早期选手整体 −3"
   },
   "kurO": {
-   "lon": 7,
+   "lon": 4,
    "conf": "mid",
-   "why": "b.1994, ROX mid peak 2016, retired young"
+   "why": "b.1994, ROX mid peak 2016, retired young；早期选手整体 −3"
   },
   "Scarlett": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "BBuing": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Cheonju": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Raccoon": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "mima": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Ggoggo": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Ryuna": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "sOAZ": {
-   "lon": 14,
+   "lon": 11,
    "conf": "mid",
-   "why": "b.1989, Fnatic top starter to ~27"
+   "why": "b.1989, Fnatic top starter to ~27；早期选手整体 −3"
   },
   "Cyanide": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "xPeke": {
-   "lon": 11,
+   "lon": 8,
    "conf": "high",
-   "why": "b.1991, top 2011-2015, retired at 25 briefly"
+   "why": "b.1991, top 2011-2015, retired at 25 briefly；早期选手整体 −3"
   },
   "Puszu": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "YellOwStaR": {
-   "lon": 14,
+   "lon": 11,
    "conf": "mid",
-   "why": "b.~1990, EU support top 2011-2017"
+   "why": "b.~1990, EU support top 2011-2017；早期选手整体 −3"
   },
   "nRated": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Darien": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Diamondprox": {
-   "lon": 11,
+   "lon": 8,
    "conf": "low",
-   "why": "b.~1992, top 2012-2016"
+   "why": "b.~1992, top 2012-2016；早期选手整体 −3"
   },
   "Alex Ich": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.~1990, top 2011-2015, later declined"
+   "why": "b.~1990, top 2011-2015, later declined；早期选手整体 −3"
   },
   "Genja": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Voidle": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Darker": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Wickd": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Snoopeh": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.~1991, moderate EU career"
+   "why": "b.~1991, moderate EU career；早期选手整体 −3"
   },
   "Froggen": {
-   "lon": 14,
-   "conf": "mid",
-   "why": "b.1992, top EU mid 2011-2018"
-  },
-  "Yellowpete": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Krepo": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Shacker": {
-   "lon": 8,
-   "conf": "low",
-   "why": "moderate career"
-  },
-  "GodBro": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Svenskeren": {
-   "lon": 14,
-   "conf": "mid",
-   "why": "b.1996, top NA jungler 2016-2023"
-  },
-  "Bjergsen": {
-   "lon": 12,
-   "conf": "high",
-   "why": "b.1996, TSM star 2013-2020, retired ~2023 at 26"
-  },
-  "TheTess": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Deficio": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "extinkt": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Malunoo": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Kev1n": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "hyrqBot": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "ocelote": {
-   "lon": 10,
-   "conf": "mid",
-   "why": "b.~1991, starter ~2012-2016, then owner"
-  },
-  "Candy Panda": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Nyph": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Moopz": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Noonia": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Kerp": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Araneae": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "ForellenLord": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Creaton": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Jree": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Metalx": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "WhiteKnight108": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Zorozero": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "dexter1": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Nukeduck": {
-   "lon": 10,
-   "conf": "low",
-   "why": "b.~1995, LEC mid 2015-2019"
-  },
-  "Tabzz": {
-   "lon": 8,
-   "conf": "low",
-   "why": "b.~1991, moderate EU career"
-  },
-  "Mithy": {
-   "lon": 14,
-   "conf": "mid",
-   "why": "b.~1992, EU support until ~2020"
-  },
-  "wewillfailer": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "MrRalleZ": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Kubon": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Mokatte": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Czaru": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Makler": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Libik": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Kikis": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Overpow": {
-   "lon": 10,
-   "conf": "default",
-   "why": "资料不足，按普通生涯处理"
-  },
-  "Dyrus": {
    "lon": 11,
    "conf": "mid",
-   "why": "b.1991, TSM top 2011-2016 (25)"
+   "why": "b.1992, top EU mid 2011-2018；早期选手整体 −3"
+  },
+  "Yellowpete": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Krepo": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Shacker": {
+   "lon": 5,
+   "conf": "low",
+   "why": "moderate career；早期选手整体 −3"
+  },
+  "GodBro": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Svenskeren": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.1996, top NA jungler 2016-2023；早期选手整体 −3"
+  },
+  "Bjergsen": {
+   "lon": 9,
+   "conf": "high",
+   "why": "b.1996, TSM star 2013-2020, retired ~2023 at 26；早期选手整体 −3"
+  },
+  "TheTess": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Deficio": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "extinkt": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Malunoo": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Kev1n": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "hyrqBot": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "ocelote": {
+   "lon": 7,
+   "conf": "mid",
+   "why": "b.~1991, starter ~2012-2016, then owner；早期选手整体 −3"
+  },
+  "Candy Panda": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Nyph": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Moopz": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Noonia": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Kerp": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Araneae": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "ForellenLord": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Creaton": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Jree": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Metalx": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "WhiteKnight108": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Zorozero": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "dexter1": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Nukeduck": {
+   "lon": 7,
+   "conf": "low",
+   "why": "b.~1995, LEC mid 2015-2019；早期选手整体 −3"
+  },
+  "Tabzz": {
+   "lon": 5,
+   "conf": "low",
+   "why": "b.~1991, moderate EU career；早期选手整体 −3"
+  },
+  "Mithy": {
+   "lon": 11,
+   "conf": "mid",
+   "why": "b.~1992, EU support until ~2020；早期选手整体 −3"
+  },
+  "wewillfailer": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "MrRalleZ": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Kubon": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Mokatte": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Czaru": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Makler": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Libik": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Kikis": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Overpow": {
+   "lon": 7,
+   "conf": "default",
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
+  },
+  "Dyrus": {
+   "lon": 8,
+   "conf": "mid",
+   "why": "b.1991, TSM top 2011-2016 (25)；早期选手整体 −3"
   },
   "TheOddOne": {
-   "lon": 9,
+   "lon": 6,
    "conf": "low",
-   "why": "b.~1990, moderate EU/NA career"
+   "why": "b.~1990, moderate EU/NA career；早期选手整体 −3"
   },
   "Reginald": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.~1992, TSM mid, owner"
+   "why": "b.~1992, TSM mid, owner；早期选手整体 −3"
   },
   "WildTurtle": {
-   "lon": 10,
+   "lon": 7,
    "conf": "mid",
-   "why": "b.1994, TSM ADC peak ~2015-2017"
+   "why": "b.1994, TSM ADC peak ~2015-2017；早期选手整体 −3"
   },
   "Xpecial": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.~1990, early-era support"
+   "why": "b.~1990, early-era support；早期选手整体 −3"
   },
   "Nien": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "bigfatlp": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Link": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Doublelift": {
    "lon": 18,
@@ -2451,429 +2451,429 @@
    "why": "b.1993, top NA ADC to 29 (2022)"
   },
   "Chauster": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "HotshotGG": {
-   "lon": 6,
+   "lon": 3,
    "conf": "low",
-   "why": "b.~1990, early-era top, short"
+   "why": "b.~1990, early-era top, short；早期选手整体 −3"
   },
   "NydusHerMain": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Balls": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "early-era top, moderate"
+   "why": "early-era top, moderate；早期选手整体 −3"
   },
   "Meteos": {
-   "lon": 10,
+   "lon": 7,
    "conf": "mid",
-   "why": "b.1993, top jungler 2013-2018"
+   "why": "b.1993, top jungler 2013-2018；早期选手整体 −3"
   },
   "Hai": {
-   "lon": 14,
+   "lon": 11,
    "conf": "mid",
-   "why": "b.1989, C9 starter to ~28"
+   "why": "b.1989, C9 starter to ~28；早期选手整体 −3"
   },
   "Sneaky": {
-   "lon": 12,
+   "lon": 9,
    "conf": "mid",
-   "why": "b.1994, NA ADC starter to ~26"
+   "why": "b.1994, NA ADC starter to ~26；早期选手整体 −3"
   },
   "LemonNation": {
-   "lon": 7,
+   "lon": 4,
    "conf": "low",
-   "why": "b.~1988, short competitive career"
+   "why": "b.~1988, short competitive career；早期选手整体 −3"
   },
   "MegaZero": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Scarra": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "b.~1990, early-era top"
+   "why": "b.~1990, early-era top；早期选手整体 −3"
   },
   "Crumbz": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "KiWiKiD": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Imaqtpie": {
-   "lon": 8,
+   "lon": 5,
    "conf": "mid",
-   "why": "b.1991, competitive 2011-2015"
+   "why": "b.1991, competitive 2011-2015；早期选手整体 −3"
   },
   "Patoy": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Heartbeat": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Zamphira": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Voyboy": {
-   "lon": 8,
+   "lon": 5,
    "conf": "mid",
-   "why": "b.1994，24 岁左右退役"
+   "why": "b.1994，24 岁左右退役；早期选手整体 −3"
   },
   "Saintvicious": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Nyjacky": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Cop": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Edward": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.~1992, Gambit support to ~2016"
+   "why": "b.~1992, Gambit support to ~2016；早期选手整体 −3"
   },
   "Rhux": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Jaximus": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "OneBadBrad": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Sycho Sid": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Xmithie": {
-   "lon": 13,
+   "lon": 10,
    "conf": "low",
-   "why": "b.~1993, EU/NA jungler to ~2021"
+   "why": "b.~1993, EU/NA jungler to ~2021；早期选手整体 −3"
   },
   "mandatorycloud": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Zuna": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "short peak"
+   "why": "short peak；早期选手整体 −3"
   },
   "BloodWater": {
-   "lon": 9,
+   "lon": 6,
    "conf": "low",
-   "why": "moderate career"
+   "why": "moderate career；早期选手整体 −3"
   },
   "ZionSpartan": {
-   "lon": 9,
+   "lon": 6,
    "conf": "low",
-   "why": "moderate career"
+   "why": "moderate career；早期选手整体 −3"
   },
   "NintendudeX": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Shiphtur": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "DontMashMe": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Daydreamin": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Jintae": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Cris": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "NK Inc": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "frommaplestreet": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Slackoh": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Evaniskus": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Prolly": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Kami": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "brTT": {
-   "lon": 10,
+   "lon": 7,
    "conf": "low",
-   "why": "b.~1994, CBLOL/LCS ADC"
+   "why": "b.~1994, CBLOL/LCS ADC；早期选手整体 −3"
   },
   "Venon": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Leko": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Revolta": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Takeshi": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "moderate career"
+   "why": "moderate career；早期选手整体 −3"
   },
   "esA": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Aloc": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "manajj": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Mylon": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Haelz": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "LEP": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "TinOwns": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "bit1": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Digolera": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "dans": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Stanley": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "short peak"
+   "why": "short peak；早期选手整体 −3"
   },
   "Toyz": {
-   "lon": 9,
+   "lon": 6,
    "conf": "low",
-   "why": "moderate career"
+   "why": "moderate career；早期选手整体 −3"
   },
   "BeBe": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Sarsky": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Lilballz": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "DinTer": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Morning": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Ziv": {
-   "lon": 8,
+   "lon": 5,
    "conf": "low",
-   "why": "short peak"
+   "why": "short peak；早期选手整体 −3"
   },
   "Mountain": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Westdoor": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "An": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Albis": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Benw": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "DDan": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Chawy": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Kryonics": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Harleluyar": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "QTV": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Safety": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "NIXWATER": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Archie": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Junie": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Burning": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Roron": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "NdD": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "InTreso": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Sek": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "SKLz": {
-   "lon": 10,
+   "lon": 7,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理"
+   "why": "资料不足，按普通生涯处理；早期选手整体 −3"
   },
   "Tockers": {
    "lon": 10,

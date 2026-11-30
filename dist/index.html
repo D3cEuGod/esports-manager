@@ -1480,6 +1480,11 @@ body.cb-lock{overflow:hidden}
 .pcard.rar-legend .pcard-rar{background:linear-gradient(90deg,#8a5a00,#ffd86b,#fff3c4,#e0a526,#8a5a00);background-size:300% 100%;color:#3b2500;animation:rar-legend-flow 3s linear infinite}
 .modal:has(>.pcard.rar-legend){border-top-color:#e0a526}
 .rs-card.rar-legend{border-color:transparent;border-top-width:3px;background:linear-gradient(var(--pn),var(--pn)) padding-box,linear-gradient(90deg,#8a5a00,#ffd86b,#fff3c4,#e0a526,#8a5a00,#ffd86b) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 3s linear infinite;box-shadow:0 0 12px rgba(224,165,38,.35)}
+/* SSR：红色流光边框（比传奇收敛：更慢、更弱的光晕，小标签保持静态） */
+.pcard.rar-ssr{border-color:transparent;background:linear-gradient(180deg,#fff5f6,#fff 110px) padding-box,linear-gradient(90deg,#7a0f1f,#e0283f,#ff8a98,#d6283f,#7a0f1f,#e0283f) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 4s linear infinite;box-shadow:0 0 14px rgba(214,40,63,.3)}
+.pcard.rar-ssr .pcard-rar{background:linear-gradient(90deg,#9e1426,#ff4d63,#ff9aa6,#d6283f,#9e1426);background-size:300% 100%;animation:rar-legend-flow 4s linear infinite}
+.rs-card.rar-ssr{border-color:transparent;border-top-width:3px;background:linear-gradient(var(--pn),var(--pn)) padding-box,linear-gradient(90deg,#7a0f1f,#e0283f,#ff8a98,#d6283f,#7a0f1f,#e0283f) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 4s linear infinite;box-shadow:0 0 8px rgba(214,40,63,.22)}
+@media(prefers-reduced-motion:reduce){.pcard.rar-ssr,.pcard.rar-ssr .pcard-rar,.rs-card.rar-ssr{animation:none}}
 @media(prefers-reduced-motion:reduce){.rar.rar-legend,.pcard.rar-legend,.pcard.rar-legend .pcard-rar,.rs-card.rar-legend{animation:none}}
 
 /* 观战：交战日志浮层 */
@@ -11373,7 +11378,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.21',
+  currentVersion: '2.2.22',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }

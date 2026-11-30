@@ -1,7 +1,7 @@
 {
-  "version": "2.2.21",
+  "version": "2.2.22",
   "date": "2026-11-30",
-  "notes": "韩援与转会：LCK/LPL 选手大多留本赛区（85+ 才可能出国，LCK 15%、LPL 25%），2015 来华只剩 Deft/PawN/imp/Looper；AI 首发预算够就续约，冠军首发被挖 30%（豪门 10%）；不打非本位；Mlxg、Letme 上调，补 GodV 等 18 人；本队新秀可选留下或放进自由市场；虚构高潜新秀更稀有",
+  "notes": "SSR 选手卡边框改为红色流光动态边框",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

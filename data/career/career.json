@@ -1061,9 +1061,9 @@
    "why": "资料不足，按普通生涯处理"
   },
   "Impact": {
-   "lon": 10,
+   "lon": 12,
    "conf": "user",
-   "why": "用户指定：调低；早期选手再 −2"
+   "why": "用户指定：调低；1995 后出生，不算早期选手"
   },
   "HamBak": {
    "lon": 10,
@@ -1641,9 +1641,9 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "Gogoing": {
-   "lon": 1,
+   "lon": 6,
    "conf": "mid",
-   "why": "b.1995, short LPL top career；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1995, short LPL top career；1995 后出生，不算早期选手"
   },
   "LoveLin": {
    "lon": 5,
@@ -1701,14 +1701,14 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "Zz1tai": {
-   "lon": 1,
+   "lon": 6,
    "conf": "mid",
-   "why": "b.1997, EDG mid peak 2018-2019, retired by 23；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1997, EDG mid peak 2018-2019, retired by 23；1995 后出生，不算早期选手"
   },
   "Kid": {
-   "lon": 5,
+   "lon": 10,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
+   "why": "资料不足，按普通生涯处理；1995 后出生，不算早期选手"
   },
   "XiaoXiao": {
    "lon": 5,
@@ -1731,9 +1731,9 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "XiaoWeiXiao": {
-   "lon": 3,
+   "lon": 8,
    "conf": "low",
-   "why": "b.1995, LPL mid 2015-2018, faded ~24；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1995, LPL mid 2015-2018, faded ~24；1995 后出生，不算早期选手"
   },
   "Vasilii": {
    "lon": 5,
@@ -1766,9 +1766,9 @@
    "why": "b.1993, SKT starter 2013-2016, faded by ~24；早期选手整体 −3；早期选手再 −2"
   },
   "Piglet": {
-   "lon": 7,
+   "lon": 12,
    "conf": "low",
-   "why": "b.1995, LCK/LCS starter until mid-20s；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1995, LCK/LCS starter until mid-20s；1995 后出生，不算早期选手"
   },
   "PoohManDu": {
    "lon": 4,
@@ -1791,14 +1791,14 @@
    "why": "b.1993, LCK/LCS mid to ~25；早期选手整体 −3；早期选手再 −2"
   },
   "Bang": {
-   "lon": 7,
+   "lon": 12,
    "conf": "mid",
-   "why": "b.1996，2019 后下滑，25 岁左右淡出；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996，2019 后下滑，25 岁左右淡出；1995 后出生，不算早期选手"
   },
   "Wolf": {
-   "lon": 8,
+   "lon": 13,
    "conf": "low",
-   "why": "b.1996, SKT support 2016-2018, starter until mid-20s；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996, SKT support 2016-2018, starter until mid-20s；1995 后出生，不算早期选手"
   },
   "Flame": {
    "lon": 3,
@@ -1811,9 +1811,9 @@
    "why": "b.1993, short career；早期选手整体 −3；早期选手再 −2"
   },
   "Ambition": {
-   "lon": 7,
+   "lon": 12,
    "conf": "mid",
-   "why": "b.1992, CJ/Samsung champion to ~2018 (26)；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1992, CJ/Samsung champion to ~2018 (26)；老一代里的长生涯例外"
   },
   "Space": {
    "lon": 3,
@@ -1901,9 +1901,9 @@
    "why": "b.1994, LCK support until ~2019 (25)；早期选手整体 −3；早期选手再 −2"
   },
   "inSec": {
-   "lon": 5,
+   "lon": 10,
    "conf": "low",
-   "why": "b.1995 jungler, starter until ~2019；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1995 jungler, starter until ~2019；1995 后出生，不算早期选手"
   },
   "KaKAO": {
    "lon": 5,
@@ -1926,14 +1926,14 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "ssumday": {
-   "lon": 7,
+   "lon": 12,
    "conf": "mid",
-   "why": "b.1996, elite top 2015-2020, declined mid-20s；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996, elite top 2015-2020, declined mid-20s；1995 后出生，不算早期选手"
   },
   "Lee": {
-   "lon": 5,
+   "lon": 10,
    "conf": "default",
-   "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
+   "why": "资料不足，按普通生涯处理；1995 后出生，不算早期选手"
   },
   "Hachani": {
    "lon": 5,
@@ -2001,14 +2001,14 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "Coco": {
-   "lon": 3,
+   "lon": 8,
    "conf": "low",
-   "why": "b.1996, Korean mid in China, moderate；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996, Korean mid in China, moderate；1995 后出生，不算早期选手"
   },
   "Arrow": {
-   "lon": 7,
+   "lon": 12,
    "conf": "mid",
-   "why": "b.1995, KT ADC starter to ~25；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1995, KT ADC starter to ~25；1995 后出生，不算早期选手"
   },
   "Comet": {
    "lon": 5,
@@ -2096,9 +2096,9 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "Swift": {
-   "lon": 3,
+   "lon": 8,
    "conf": "low",
-   "why": "b.1996, moderate career；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996, moderate career；1995 后出生，不算早期选手"
   },
   "kurO": {
    "lon": 2,
@@ -2236,14 +2236,14 @@
    "why": "资料不足，按普通生涯处理；早期选手整体 −3；早期选手再 −2"
   },
   "Svenskeren": {
-   "lon": 9,
+   "lon": 14,
    "conf": "mid",
-   "why": "b.1996, top NA jungler 2016-2023；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996, top NA jungler 2016-2023；1995 后出生，不算早期选手"
   },
   "Bjergsen": {
-   "lon": 7,
+   "lon": 12,
    "conf": "high",
-   "why": "b.1996, TSM star 2013-2020, retired ~2023 at 26；早期选手整体 −3；早期选手再 −2"
+   "why": "b.1996, TSM star 2013-2020, retired ~2023 at 26；1995 后出生，不算早期选手"
   },
   "TheTess": {
    "lon": 5,

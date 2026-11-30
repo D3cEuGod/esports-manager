@@ -1468,13 +1468,15 @@ body.cb-lock{overflow:hidden}
 .pcard.rar-legend .pcard-rar{background:linear-gradient(90deg,#8a5a00,#ffd86b,#fff3c4,#e0a526,#8a5a00);background-size:300% 100%;color:#3b2500;animation:rar-legend-flow 3s linear infinite}
 .modal:has(>.pcard.rar-legend){border-top-color:#e0a526}
 .rs-card.rar-legend{border-color:transparent;border-top-width:3px;background:linear-gradient(var(--pn),var(--pn)) padding-box,linear-gradient(90deg,#8a5a00,#ffd86b,#fff3c4,#e0a526,#8a5a00,#ffd86b) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 3s linear infinite;box-shadow:0 0 12px rgba(224,165,38,.35)}
-/* SSR：红色流光边框（与传奇同等力度：3 秒一圈、同等光晕，小标签也流动） */
-.rar.rar-ssr{background:linear-gradient(90deg,#7a0f1f,#ff4d63,#ffc2ca,#d6283f,#7a0f1f);background-size:300% 100%;animation:rar-legend-flow 3s linear infinite;box-shadow:0 0 6px rgba(214,40,63,.6);text-shadow:0 0 2px rgba(90,0,12,.9)}
-.pcard.rar-ssr{border-color:transparent;background:linear-gradient(180deg,#fff2f4,#fff 120px) padding-box,linear-gradient(90deg,#7a0f1f,#ff4d63,#ffc2ca,#d6283f,#7a0f1f,#ff4d63) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 3s linear infinite;box-shadow:0 0 18px rgba(214,40,63,.45)}
-.pcard.rar-ssr .pcard-rar{background:linear-gradient(90deg,#7a0f1f,#ff4d63,#ffc2ca,#d6283f,#7a0f1f);background-size:300% 100%;animation:rar-legend-flow 3s linear infinite;text-shadow:0 0 3px rgba(90,0,12,.9)}
-.rs-card.rar-ssr{border-color:transparent;border-top-width:3px;background:linear-gradient(var(--pn),var(--pn)) padding-box,linear-gradient(90deg,#7a0f1f,#ff4d63,#ffc2ca,#d6283f,#7a0f1f,#ff4d63) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 3s linear infinite;box-shadow:0 0 12px rgba(214,40,63,.35)}
-@media(prefers-reduced-motion:reduce){.rar.rar-ssr,.pcard.rar-ssr,.pcard.rar-ssr .pcard-rar,.rs-card.rar-ssr{animation:none}}
-@media(prefers-reduced-motion:reduce){.rar.rar-legend,.pcard.rar-legend,.pcard.rar-legend .pcard-rar,.rs-card.rar-legend{animation:none}}
+/* SSR：红色流光边框（比传奇收敛：4 秒一圈、更弱光晕，小标签保持静态） */
+.pcard.rar-ssr{border-color:transparent;background:linear-gradient(180deg,#fff5f6,#fff 110px) padding-box,linear-gradient(90deg,#7a0f1f,#e0283f,#ff8a98,#d6283f,#7a0f1f,#e0283f) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 4s linear infinite;box-shadow:0 0 14px rgba(214,40,63,.3)}
+.pcard.rar-ssr .pcard-rar{background:linear-gradient(90deg,#9e1426,#ff4d63,#ff9aa6,#d6283f,#9e1426);background-size:300% 100%;animation:rar-legend-flow 4s linear infinite;text-shadow:0 0 3px rgba(90,0,12,.9)}
+.rs-card.rar-ssr{border-color:transparent;border-top-width:3px;background:linear-gradient(var(--pn),var(--pn)) padding-box,linear-gradient(90deg,#7a0f1f,#e0283f,#ff8a98,#d6283f,#7a0f1f,#e0283f) border-box;background-size:100% 100%,300% 100%;animation:rar-legend-flow 4s linear infinite;box-shadow:0 0 8px rgba(214,40,63,.22)}
+/* 稀有度流光是核心视觉，系统开启「减少动画」时也保留（覆盖全局 reduced-motion 规则） */
+@media(prefers-reduced-motion:reduce){
+.rar.rar-legend,.pcard.rar-legend,.pcard.rar-legend .pcard-rar,.rs-card.rar-legend{animation:rar-legend-flow 3s linear infinite!important}
+.pcard.rar-ssr,.pcard.rar-ssr .pcard-rar,.rs-card.rar-ssr{animation:rar-legend-flow 4s linear infinite!important}
+}
 
 /* 观战：交战日志浮层 */
 .w5-fight{position:absolute;right:8px;top:8px;max-width:46%;pointer-events:none;font-size:12px;line-height:1.45;color:#f0e6d2}

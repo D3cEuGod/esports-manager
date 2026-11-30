@@ -168,7 +168,8 @@ function checkSolo(run,ok){
       return result.map(n=>n/600);
     } finally { S=saved; Math.random=previousRandom; }
   })()`);
-  const expected=[0.55,0.25,0.14,0.06];
+  // v2.2.17：韩国选手 +2 后同位置强弱差拉大，补刀获胜变多（原基准 0.55 / 0.25 / 0.14 / 0.06）
+  const expected=[0.54,0.31,0.10,0.05];
   console.log('  1v1 一血 / 补刀 / 缩圈 / 推塔', distribution.map(p=>(100*p).toFixed(1)+'%').join(' / '));
   ok(distribution.every((p,i)=>Math.abs(p-expected[i])<=0.045),'T9：30 秒兵线下的 1v1 胜因分布');
 }

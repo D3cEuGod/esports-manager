@@ -91,13 +91,14 @@ function classicMakePlayer(d, year, reg, vet){
   while(S.players[pid]) pid=baseId+'_'+(n++);
   const r=srand(hash('classic:'+pid));
   const age = d.birth ? year-d.birth : (vet ? 20+Math.floor(r()*4) : 18+Math.floor(r()*3));
-  const rating = d.rating || 70;
-  const pl = { pid, tag:baseId, name:d.name||baseId, role:d.role, nat:d.nat||CLASSIC_NAT[reg]||'--',
+  const nat = d.nat||CLASSIC_NAT[reg]||'--';
+  const rating = Math.min(99, (d.rating || 70) + krBonus(nat));
+  const pl = { pid, tag:baseId, name:d.name||baseId, role:d.role, nat,
     age, rating, team:null, form:initialForm(baseId), mental:0, mvpN:0, champs:[], sub:!!d.sub, real:true, debutYear:year };
   openingAttrs(pl);
   initPlayerRegionalData(pl);
   rollStartMood(pl);
-  pl.pot = isPot99(pl) ? 99 : Math.round(clamp(Math.max(d.peak||rating, rating), rating, 98));
+  pl.pot = isPot99(pl) ? 99 : Math.round(clamp(Math.max((d.peak ? d.peak+krBonus(nat) : rating), rating), rating, 98));
   pl.ratingYearStart = pl.rating;
   pl.salary = fairSalary(pl);
   pl.contract = year + 1 + Math.floor(r()*2);

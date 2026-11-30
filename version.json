@@ -1,7 +1,7 @@
 {
-  "version": "2.2.16",
+  "version": "2.2.17",
   "date": "2026-11-30",
-  "notes": "新增历届世界赛冠军榜（含 2011–2025 真实历史）、点击队名查看战队资料卡、羁绊词条（下路双人组/中野双子星/上野联动/野辅游走/四人铁核/原班五人组/老搭档/多年战友/王朝班底），同队首发满 1 年生效并带小幅加成",
+  "notes": "所有韩国选手（含外赛区效力的）能力 +2、潜力 +2，普通模式和经典模式新开档生效",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

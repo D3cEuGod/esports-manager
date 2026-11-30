@@ -3830,6 +3830,9 @@ function teamStartBudget(region, tier){
 }
 // 韩国普通选手（85 分以下）开档能力 +2，球星不变（普通模式；经典模式名单已在数据里统一上调）
 const KR_ORDINARY_BOOST = 2;
+// v2.2.17：所有韩国选手（按国籍，含外赛区效力的）开档能力 +2，潜力随之 +2（最高 98，潜力 99 不变）；只影响新生成的选手
+const KR_RATING_BONUS = 2;
+function krBonus(nat){ return nat==='KR' ? KR_RATING_BONUS : 0; }
 function krOrdinaryBoost(rating, nat){ return nat==='KR' && rating<85 ? Math.min(85, rating+KR_ORDINARY_BOOST) : rating; }
 const CUSTOM_TEAM_BUDGET = 6000;   // 自建战队从 0 名选手起步的预算
 const ROSTER_MAX = 6;              // 每队最多 5 名首发 + 1 名替补
@@ -3878,7 +3881,7 @@ function newGame(userTeam, opts={}){
         const age = AGE_FIX[baseId] || p.age || (18 + Math.floor(r()*9));
         const pl = { pid, tag:baseId, name:p.name||baseId, role:p.role, nat:p.nat||(reg==='LPL'?'CN':reg==='LCK'?'KR':'--'),
           age, rating:p.rating||70, team:key, form:initialForm(baseId), mental:0, mvpN:0, champs:[], sub:!!p.sub };
-        pl.rating = krOrdinaryBoost(pl.rating, pl.nat);
+        pl.rating = Math.min(99, krOrdinaryBoost(pl.rating, pl.nat) + krBonus(pl.nat));
         openingAttrs(pl);
         initPlayerRegionalData(pl);
         rollStartMood(pl);
@@ -4040,8 +4043,8 @@ function genRookie(year, forceRole, forceNat){
   const role = forceRole || pick(ROLES); const age = 17+Math.floor(rnd()*3);
   const rating = Math.round(56+rnd()*12);
   const nat = forceNat || pick(['CN','CN','CN','KR']);
-  const pl = { pid:id, tag:id, name:id+'（虚构新秀）', role, nat, age, rating, team:null, form:0, mental:0, champs:[], rookie:true, ratingYearStart:rating };
-  pl.pot=initialPotential(pl);
+  const pl = { pid:id, tag:id, name:id+'（虚构新秀）', role, nat, age, rating:rating+krBonus(nat), team:null, form:0, mental:0, champs:[], rookie:true, ratingYearStart:rating+krBonus(nat) };
+  pl.pot=Math.min(98, initialPotential(pl)+krBonus(nat));
   openingAttrs(pl);
   rollStartMood(pl);
   pl.salary = fairSalary(pl); pl.contract = year+2; genChampPool(pl,srand(hash(pl.pid)));
@@ -7429,13 +7432,14 @@ function classicMakePlayer(d, year, reg, vet){
   while(S.players[pid]) pid=baseId+'_'+(n++);
   const r=srand(hash('classic:'+pid));
   const age = d.birth ? year-d.birth : (vet ? 20+Math.floor(r()*4) : 18+Math.floor(r()*3));
-  const rating = d.rating || 70;
-  const pl = { pid, tag:baseId, name:d.name||baseId, role:d.role, nat:d.nat||CLASSIC_NAT[reg]||'--',
+  const nat = d.nat||CLASSIC_NAT[reg]||'--';
+  const rating = Math.min(99, (d.rating || 70) + krBonus(nat));
+  const pl = { pid, tag:baseId, name:d.name||baseId, role:d.role, nat,
     age, rating, team:null, form:initialForm(baseId), mental:0, mvpN:0, champs:[], sub:!!d.sub, real:true, debutYear:year };
   openingAttrs(pl);
   initPlayerRegionalData(pl);
   rollStartMood(pl);
-  pl.pot = isPot99(pl) ? 99 : Math.round(clamp(Math.max(d.peak||rating, rating), rating, 98));
+  pl.pot = isPot99(pl) ? 99 : Math.round(clamp(Math.max((d.peak ? d.peak+krBonus(nat) : rating), rating), rating, 98));
   pl.ratingYearStart = pl.rating;
   pl.salary = fairSalary(pl);
   pl.contract = year + 1 + Math.floor(r()*2);
@@ -11214,7 +11218,7 @@ if(typeof document!=='undefined' && isTauriApp()){
 }
 
 window.AppUpdater = {
-  currentVersion: '2.2.16',
+  currentVersion: '2.2.17',
   manifestUrl: 'https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/version.json',
   releasesApi: 'https://api.github.com/repos/D3cEuGod/esports-manager/releases/latest',
   available: null, // { version, notes, url, assetUrl, mode }

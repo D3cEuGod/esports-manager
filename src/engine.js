@@ -332,6 +332,8 @@ function trimRoster(key, announce=false){
     .sort((a,b)=>(Number(isFreshReal(b))-Number(isFreshReal(a))) || (b.rating-a.rating));
   const cut=[];
   while(t.roster.length>ROSTER_MAX && bench.length){
+    // 当年出道的真实新秀不被精简：替补只剩他们时最多允许暂时多 1 人，下个休赛期再处理
+    if(isFreshReal(bench[bench.length-1]) && bench[bench.length-1].real && t.roster.length<=ROSTER_MAX+1) break;
     const p=bench.pop();
     t.roster=t.roster.filter(x=>x!==p.pid); p.team=null; p.sub=false; cut.push(p);
   }
@@ -1263,7 +1265,7 @@ function ensureRoster(key){
   const maxF = maxForeignFor(t.region);
   const curForeignCount = () => t.roster.map(P).filter(isForeign).length;
   const needDomestic = () => maxF < 5 && (t.roster.map(P).filter(p=>p&&!isForeign(p)).length < 3 || curForeignCount() >= maxF);
-  const availFa = () => key === S.user ? freeAgents() : freeAgents().filter(p=>!isUserHomeProtected(p));
+  const availFa = () => key === S.user ? freeAgents() : freeAgents().filter(p=>!isUserHomeProtected(p) && (!isFaRegionLocked(p) || sameRegionGroup(t.region, faHomeRegion(p))));
   for(const r of ROLES){
     if(t.roster.some(id=>P(id)&&P(id).role===r)) continue;
     let pool = availFa().filter(p=>p.role===r);
@@ -1294,6 +1296,7 @@ function signPlayer(pid,key,salary,contract){
   const transferred=p.team!==key;
   if(p.team){ const o=T(p.team); if(o){ o.roster=o.roster.filter(x=>x!==pid); for(const r of ROLES) if(o.lineup[r]===pid) delete o.lineup[r]; } }
   p.team=key; p.salary=salary; p.contract=contract; p.rookie=false;
+  { const nt=T(key); if(nt && nt.region!=='DEFUNCT') p.lastRegion=nt.region; delete p.faRegion; delete p.faRegionYear; }
   if(!T(key).roster.includes(pid)) T(key).roster.push(pid);
   if(transferred) for(const id of T(key).roster){
     if(id!==pid) setBond(pid,id,joiningBond(pid,id));
@@ -3498,6 +3501,18 @@ function sellPlayer(pid, buyer, price){
 }
 function releasePlayer(pid){ const p=P(pid); if(!p || !p.team) return; const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`);
   if(transferWindowOpen()) aiSignFreeAgents(); }
+// 自由球员的“本赛区”：被挤出队的选手记在 faRegion，其余按上一支队伍所在赛区；LPL 与 LSPL 视为同一赛区
+function regionGroup(r){ return r==='LSPL' ? 'LPL' : r; }
+function sameRegionGroup(a, b){ return !!a && !!b && regionGroup(a)===regionGroup(b); }
+function faHomeRegion(p){ return p.faRegion || p.lastRegion || null; }
+// 当年休赛期被挤出队的选手：本休赛期只有本赛区的队能签，年中窗口起对所有赛区开放
+function isFaRegionLocked(p){ return !!(p.faRegion && p.faRegionYear===S.year && !isMidSeasonWindow()); }
+function releaseToRegionMarket(p, region){ if(!p) return; p.faRegion=regionGroup(region); p.faRegionYear=S.year; }
+// 能力 >90 的球星：AI 队伍预算够就续约；被其他 AI 队挖走的概率很低
+const STAR_KEEP_RATING = 90;
+const STAR_POACH_CHANCE = 0.2;
+function isStarKept(p){ return !!(p && p.team && p.team!==S.user && p.rating>STAR_KEEP_RATING); }
+function starPoachBlocked(p){ return isStarKept(p) && rnd()>=STAR_POACH_CHANCE; }
 // AI 自由球员市场：每个转会窗口（以及玩家解约时）检查自由球员，比自家首发强 2 分以上且薪资付得起就签
 function aiSignFreeAgents(){
   const signed=[];
@@ -3505,10 +3520,12 @@ function aiSignFreeAgents(){
   for(const p of fas){
     if(p.team) continue;
     const sal=fairSalary(p);
-    const best=Object.values(S.teams).filter(t=>t.key!==S.user && canTeamFitForeign(t,p) && sal<=Math.max(300, t.budget*0.3))
-      .map(t=>{ const cur=P(t.lineup[p.role]); return {t, gain:p.rating-(cur?cur.rating:0)}; })
+    const home=faHomeRegion(p), locked=isFaRegionLocked(p);
+    const best=Object.values(S.teams).filter(t=>t.key!==S.user && canTeamFitForeign(t,p) && sal<=Math.max(300, t.budget*0.3)
+        && (!locked || sameRegionGroup(t.region, home)))
+      .map(t=>{ const cur=P(t.lineup[p.role]); return {t, home:home && sameRegionGroup(t.region, home) ? 1 : 0, gain:p.rating-(cur?cur.rating:0)}; })
       .filter(x=>x.gain>=2)
-      .sort((a,b)=>(b.t.region==='LCK')-(a.t.region==='LCK') || b.gain-a.gain || b.t.budget-a.t.budget)[0];
+      .sort((a,b)=>b.home-a.home || b.gain-a.gain || b.t.budget-a.t.budget)[0];
     if(!best) continue;
     signPlayer(p.pid, best.t.key, sal, S.year+1+(p.age<28?1:0));
     autoLineup(best.t.key); trimRoster(best.t.key);
@@ -3534,6 +3551,7 @@ function aiTransfers(n){
       if(isUserHomeProtected(p)) return false;
       if(p.classicTransferYear===S.year || (p.real && p.debutYear===S.year && p.team)) return false;
       if(isUntouchable(p)) return false;
+      if(starPoachBlocked(p)) return false;
       const cross = T(p.team).region !== buyer.region;
       if(cross && !allowCross) return false;
       return p.rating > cur.rating + minGain && askPrice(p, buyer.key) < buyer.budget*0.55 && canTeamFitForeign(buyer, p);
@@ -3571,7 +3589,8 @@ function aiSuperteamChase(lplRanked){
           && !isUserHomeProtected(p)
           && p.classicTransferYear!==S.year && !(p.real && p.debutYear===S.year && p.team)
           && !moved.has(p.pid) && !(chasers.has(p.team) && Object.values(T(p.team).lineup).includes(p.pid))
-          && p.rating>=Math.max(84, curR+1.5) && canTeamFitForeign(buyer,p))
+          && p.rating>=Math.max(84, curR+1.5) && canTeamFitForeign(buyer,p) && !starPoachBlocked(p)
+          && (p.team || !isFaRegionLocked(p) || sameRegionGroup(region, faHomeRegion(p))))
           .map(p=>({p, price:p.team?askPrice(p,key):0}))
           .filter(c=>c.price<=buyer.budget*0.9 && fairSalary(c.p)*1.1<=Math.max(400,buyer.budget*0.25))
           .sort((a,b)=>b.p.rating-a.p.rating || a.p.age-b.p.age);
@@ -3597,7 +3616,7 @@ function finishOffseason(){
   const np = ensureNextPatch();
   Object.values(S.players).forEach(p=>{ if(!p.team || p.contract>y) return;
     if(p.team===S.user){ if(!p.renewed){ const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; addNews(`离队：${playerTag(p)} 合同到期离队，成为自由球员。`);} }
-    else if(rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
+    else if((p.rating>STAR_KEEP_RATING && T(p.team).budget>=fairSalary(p)) || rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
     else { const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; }
     p.renewed=false; });
   // 经典模式改用“一整个赛年无人签约 → 退役池”（见 classic.js），不再随机退役

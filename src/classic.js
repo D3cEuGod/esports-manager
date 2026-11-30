@@ -536,6 +536,18 @@ intlPrize = function(pl, table){ const k=classicMoney(); return _origIntlPrize(p
 // 停用的队伍不再补人
 const _origEnsureRoster = ensureRoster;
 ensureRoster = function(key){ const t=T(key); if(!t || t.defunct) return; return _origEnsureRoster(key); };
+// 解散的队伍不能再签人（AI 自由球员签约、抢人、报价都经过这里）
+const _origCanTeamFitForeign = canTeamFitForeign;
+canTeamFitForeign = function(team, p){ if(!team || team.defunct || team.region==='DEFUNCT') return false; return _origCanTeamFitForeign(team, p); };
+// 旧存档修复：已被签进解散队的选手放回自由市场
+function classicFreeDefunctPlayers(){
+  const freed=[];
+  Object.values(S.teams).filter(t=>t.defunct && t.roster.length).forEach(t=>{
+    t.roster.map(P).filter(Boolean).forEach(p=>{ if(p.team===t.key){ p.team=null; p.sub=false; freed.push(p); } });
+    t.roster=[]; t.lineup={};
+  });
+  return freed;
+}
 SPLIT_CN.s1 = SPLIT_CN.s1 || '第一赛段';
 
 // ---------- 休赛期（finishOffseason 在年份 +1 后调用） ----------
@@ -544,11 +556,14 @@ function classicOffseasonHook(prevYear){
   const y=S.year;
   applyChampGate();
   classicNewChampNews(y);
+  const freed=classicFreeDefunctPlayers();
+  if(freed.some(p=>p.real)) addNews(`🔓 ${freed.filter(p=>p.real).slice(0,8).map(playerTag).join('、')} 所在的队伍已解散，现为自由球员。`);
   classicRetirementPass(y);
   classicTeamChanges(y);
   if(y<=CLASSIC_LAST_REAL_DEBUT) classicDebuts(y);
   if(y===CLASSIC_LAST_REAL_DEBUT+1) addNews('🌱 真实新人时代结束：从本赛季起，新秀均为随机生成。');
   classicTransfers(y);
+  S.classic.squeezed=[];
 }
 // 一整个赛年无人签约 → 退役进入退役池；池中选手退役满 3 年或年满 33 岁彻底退役
 function classicRetirementPass(y){
@@ -697,34 +712,56 @@ function classicDebuts(y){
         pl.homeTeam = t.key; free.push(pl);
         addNews(`🌱 青训新人 ${playerTag(pl)}（${ROLE_CN[pl.role]}，能力 ${pl.rating}）出道，但你的阵容已满，已进入自由市场，请优先签约（本赛季 AI 不会抢签）。`);
       }
-    } else if(t && t.roster.length<ROSTER_MAX){
-      signPlayer(pl.pid, t.key, pl.salary, y+2); joined.push(pl);
-    } else free.push(pl);
+    } else if(t){
+      // 新秀照样进真实战队：比同位置首发强就顶替他（满员时把他挤到本赛区自由市场），
+      // 否则当替补（满员时放走该队最弱的替补）。同一年同队多名新秀依次处理，本年新秀互不挤占。
+      autoLineup(t.key);
+      let guard=0;
+      while(t.roster.length>=ROSTER_MAX && guard++<3){
+        const cur=P(t.lineup[pl.role]);
+        const fresh=cur && (cur.classicTransferYear===y || (cur.real && cur.debutYear===y));
+        if(cur && pl.rating>cur.rating && !fresh) classicReleasePlayer(t, cur);
+        else if(!classicReleaseBench(t, pl.role, y, true)) break;
+        autoLineup(t.key);
+      }
+      // 挤不出位置（替补全是本年新人、首发是球星）时允许暂时多带 1 名替补，下个休赛期再精简
+      if(t.roster.length<=ROSTER_MAX){ signPlayer(pl.pid, t.key, pl.salary, y+2); autoLineup(t.key); joined.push(pl); }
+      else { releaseToRegionMarket(pl, reg); free.push(pl); }
+    } else { releaseToRegionMarket(pl, reg); free.push(pl); }
   }
+  const sq=S.classic.squeezed||[]; S.classic.squeezed=[];
+  if(sq.length) addNews(`🔁 新秀上位，${sq.slice(0,8).join('、')}${sq.length>8?` 等 ${sq.length} 人`:''} 被挤出首发阵容，进入本赛区自由市场。`);
   if(list.length){
     const top=[...joined,...free].sort((a,b)=>b.pot-a.pot).slice(0,8);
     addNews(`🌟 ${y} 年新人登场：共 ${list.length} 名真实新秀出道，其中 ${free.length} 人进入自由市场。值得关注：${top.map(p=>`${playerTag(p)}（${ROLE_CN[p.role]}${p.team?' · '+teamName(p.team):' · 自由身'}）`).join('、')}。`);
   }
 }
 // 真实转会：按历史年份把真实选手转至目标队伍（玩家执教的队伍不受影响）
-function classicReleaseBench(t, role, y){
+function classicReleaseBench(t, role, y, rookie=false){
   autoLineup(t.key);
   const startersSet = new Set(Object.values(t.lineup));
   const bench = t.roster.map(P).filter(p=>p && !startersSet.has(p.pid));
-  const pickDrop = list => {
-    const nonFresh = list.filter(p=>p.classicTransferYear!==y);
-    const pool = nonFresh.length ? nonFresh : list;
-    return pool.slice().sort((a,b)=>a.rating-b.rating)[0] || null;
-  };
-  const drop = pickDrop(bench.filter(p=>p.role===role))
-            || pickDrop(bench)
-            || pickDrop(t.roster.map(P).filter(p=>p && p.role===role))
-            || pickDrop(t.roster.map(P).filter(Boolean));
+  // 优先放走本赛季没刚加盟的人（真实转会/真实新秀最后才考虑），同位置替补 > 任意替补 > 同位置首发 > 任何人
+  const isFresh = p => p.classicTransferYear===y || (p.real && p.debutYear===y);
+  const weakest = list => list.slice().sort((a,b)=>a.rating-b.rating)[0] || null;
+  const all = t.roster.map(P).filter(Boolean);
+  // 新秀：替补都是本年新人时，顶掉同位置首发（球星除外），不去动其他位置的首发
+  const tiers = rookie
+    ? [bench.filter(p=>p.role===role), bench, all.filter(p=>p.role===role && p.rating<=STAR_KEEP_RATING)]
+    : [bench.filter(p=>p.role===role), bench, all.filter(p=>p.role===role), all];
+  const drop = tiers.map(l=>weakest(l.filter(p=>!isFresh(p)))).find(Boolean)
+            || (rookie ? null : tiers.map(l=>weakest(l)).find(Boolean));
   if(!drop) return false;
-  t.roster = t.roster.filter(x=>x!==drop.pid);
-  for(const r of ROLES) if(t.lineup[r]===drop.pid) delete t.lineup[r];
-  drop.team = null; drop.sub = false;
+  classicReleasePlayer(t, drop);
   return true;
+}
+// 被挤出队：进入本赛区自由市场（本休赛期只有本赛区的队能签）
+function classicReleasePlayer(t, p){
+  t.roster = t.roster.filter(x=>x!==p.pid);
+  for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r];
+  p.team = null; p.sub = false;
+  releaseToRegionMarket(p, t.region);
+  if(p.real && p.rating>=75) (S.classic.squeezed=S.classic.squeezed||[]).push(`${playerTag(p)}（${t.short}）`);
 }
 function classicTransfers(y){
   const list=(CLASSIC.transfers||[]).filter(tr=>tr.year===y);
@@ -779,6 +816,6 @@ const _origNewGame = newGame;
 newGame = function(...a){ S=null; applyChampGate(); return _origNewGame(...a); };
 const _origMigrateSave = migrateSave;
 migrateSave = function(s){
-  const prev=S; S=s; applyChampGate(); S=prev;
+  const prev=S; S=s; applyChampGate(); if(s && s.classic && s.teams && s.players) classicFreeDefunctPlayers(); S=prev;
   return _origMigrateSave(s);
 };

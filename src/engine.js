@@ -3263,6 +3263,8 @@ EV.worlds = {
 EV.window={ init(ev){ ev.done=false; }, next(){} };
 EV.off={
   init(ev){
+    aiFinancialCrisisSales();
+    if(inFinancialCrisis()) addNews(`🚨 财政危机：赛年结束时 ${teamName(S.user)} 预算只剩 ${fmtMoney(T(S.user).budget)}，必须出售选手把预算补到 ${fmtMoney(FIN_CRISIS_LINE)} 以上才能开启新赛季。`);
     // 进入休赛期时生成下赛季首个大版本的更新日志，供玩家定向安排选手冬训英雄池
     if(!S.nextPatch || S.nextPatch.forYear !== S.year+1){
       const np = generatePatchData(S.meta, `${(S.year+1)%100}.1`);
@@ -3708,6 +3710,55 @@ function bidsFor(pid){
     .map(t=>{ const cur=P(t.lineup[p.role]); const need = cur? (p.rating-cur.rating) : 10; return {t:t.key, need, price: Math.round(v*(0.75+rnd()*0.35+Math.max(0,need)*0.02))}; })
     .filter(b=>b.need>-2 && b.price<=T(b.t).budget).sort((a,b)=>b.price-a.price).slice(0,3);
 }
+// ================= 财政危机：赛年结束时预算低于 500 万必须卖人 =================
+const FIN_CRISIS_LINE = 500;
+function inFinancialCrisis(key=S.user){
+  const t=T(key);
+  return !!(t && isOffseasonWindow() && t.budget < FIN_CRISIS_LINE && t.fireSaleYear!==S.year);
+}
+function crisisShortfall(key=S.user){ const t=T(key); return t ? Math.max(0, FIN_CRISIS_LINE - t.budget) : 0; }
+// 给 seller 的选手找买家：玩家队优先用现有报价（最高价），否则任何付得起身价 7 折的队伍按 7 折接盘
+function fireSaleOffer(p, sellerKey){
+  if(sellerKey===S.user){ const b=bidsFor(p.pid)[0]; if(b) return {t:b.t, price:b.price}; }
+  const v=playerValue(p);
+  const cands=Object.values(S.teams).filter(t=>t.key!==sellerKey && t.key!==S.user && canTeamFitForeign(t,p));
+  if(sellerKey!==S.user){
+    const bid=cands.map(t=>{ const cur=P(t.lineup[p.role]); const need=cur?p.rating-cur.rating:10; return {t:t.key, need, price:Math.round(v*(0.8+Math.max(0,need)*0.02))}; })
+      .filter(b=>b.need>-2 && b.price<=T(b.t).budget).sort((a,b)=>b.price-a.price)[0];
+    if(bid) return {t:bid.t, price:bid.price};
+  }
+  const price=Math.max(5, Math.round(v*0.7));
+  const t=cands.filter(t=>t.budget>=price).sort((a,b)=>b.budget-a.budget)[0];
+  return t ? {t:t.key, price} : null;
+}
+// 强制甩卖：按身价从高到低卖，直到预算回到 500 万以上；卖完后缺位自动用自由球员/新秀补齐
+function forcedFireSale(key){
+  const team=T(key); if(!team) return [];
+  const sold=[];
+  while(team.budget < FIN_CRISIS_LINE){
+    const list=team.roster.map(P).filter(Boolean).sort((a,b)=>playerValue(b)-playerValue(a));
+    let done=false;
+    for(const p of list){
+      const o=fireSaleOffer(p, key); if(!o) continue;
+      team.budget+=o.price; T(o.t).budget-=o.price;
+      signPlayer(p.pid, o.t, p.salary, Math.max(p.contract, S.year+1));
+      autoLineup(o.t); trimRoster(o.t);
+      sold.push({p, to:o.t, price:o.price}); done=true; break;
+    }
+    if(!done) break;
+  }
+  team.fireSaleYear=S.year;
+  for(const r of ROLES) if(team.lineup[r] && P(team.lineup[r])?.team!==key) delete team.lineup[r];
+  ensureRoster(key);
+  if(key===S.user){ if(lineupProblems(key).length) autoLineup(key); }
+  else autoLineup(key);
+  if(sold.length) addNews(`💸 ${teamName(key)} 陷入财政危机，被迫甩卖：${sold.map(x=>`${playerTag(x.p)} → ${teamName(x.to)}（${fmtMoney(x.price)}）`).join('；')}。`);
+  return sold;
+}
+// AI 队伍在进入休赛期时执行同样的规则
+function aiFinancialCrisisSales(){
+  Object.values(S.teams).filter(t=>t.key!==S.user && t.budget<FIN_CRISIS_LINE).forEach(t=>forcedFireSale(t.key));
+}
 function sellPlayer(pid, buyer, price){
   const p=P(pid); const me=T(S.user);
   me.budget+=price; T(buyer).budget-=price;
@@ -3908,6 +3959,7 @@ function aiSuperteamChase(lplRanked){
 function lastLplSplit(){ return [...S.events].reverse().find(e=>/^lpl_s[123]$/.test(e.type) && e.done) || S.events.find(e=>e.type==='lpl_s3'); }
 function finishOffseason(){
   const y=S.year;
+  if(inFinancialCrisis()) forcedFireSale(S.user);   // 界面会先拦截；直接调用（自动推进/测试）时按强制甩卖处理
   accrueMates();
   recordChampTeams();
   const np = ensureNextPatch();

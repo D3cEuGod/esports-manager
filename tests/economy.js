@@ -75,7 +75,7 @@ const r=run(`(()=>{
 })()`);
 console.log(JSON.stringify(r,null,1));
 assert.ok(!r.fail, JSON.stringify(r));
-assert.equal(r.budgetBLG,5000); assert.equal(r.budgetT1,6500); assert.equal(r.krBoost,2);
+assert.equal(r.budgetBLG,5000); assert.equal(r.budgetT1,6500); assert.equal(r.krBoost,4);  // 普通选手 +2（v2.2.8）+ 全体韩国选手 +2（v2.2.17）
 assert.ok(r.bought && r.fakerBids>0 && r.fakerSignedBy && r.fakerSignedBy!=='BLG', JSON.stringify([r.bought,r.fakerBids,r.fakerSignedBy])); assert.ok(r.capAll,'cap at start');
 assert.deepEqual([r.custom.roster,r.custom.budget,r.custom.short,r.custom.inLpl],[0,6000,'XH',true]);
 assert.ok(r.customFlow.blocked && r.customFlow.six && r.customFlow.capBlocked && r.customFlow.setup, JSON.stringify(r.customFlow));
@@ -83,5 +83,26 @@ assert.equal(r.seasons,3); assert.ok(r.capEnd);
 assert.ok(r.superLog.some(Boolean),'superteam chase');
 assert.ok(r.titleChecked && r.titleChecked.titles>=1 && r.titleChecked.mul>1, JSON.stringify(r.titleChecked));
 assert.ok(r.growth.boosted>r.growth.plain*1.09 && r.growth.reset===0 && r.growth.triple===r.growth.boosted, JSON.stringify(r.growth));
-assert.deepEqual(r.decline,[30,30,29,28,27]);
+// 起点随潜力递减（另有职业寿命修正，整体平移）
+assert.deepEqual(r.decline.map(x=>x-r.decline[0]),[0,0,-1,-2,-3]);
 console.log('PASS: economy, custom team, roster cap, superteams, title growth, decline.');
+
+// v2.2.25 财政危机：赛年结束时预算低于 500 万必须卖人；AI 同样规则
+const c=run(`(()=>{
+  Math.random=srand(3131);
+  newGame('BLG');
+  const off=S.events.findIndex(e=>e.type==='off');
+  S.events.slice(0,off).forEach(e=>e.done=true);
+  S.evIdx=off-1; S.events[off-1].done=true;
+  T('BLG').budget=-800; T('WE').budget=100;
+  advanceEvent();
+  const aiFixed=T('WE').budget>=FIN_CRISIS_LINE || T('WE').fireSaleYear===S.year;
+  const crisis=inFinancialCrisis(), short=crisisShortfall();
+  const before=T('BLG').roster.length;
+  const sold=forcedFireSale('BLG');
+  const after={budget:T('BLG').budget, roster:T('BLG').roster.length, legal:lineupProblems('BLG').length===0, crisis:inFinancialCrisis()};
+  return {aiFixed, crisis, short, before, sold:sold.length, after};
+})()`);
+console.log(JSON.stringify(c));
+assert.ok(c.aiFixed && c.crisis && c.short===1300 && c.sold>0 && c.after.budget>=500 && c.after.roster>=5 && c.after.legal && !c.after.crisis, JSON.stringify(c));
+console.log('PASS: financial crisis forced sale for player and AI teams.');

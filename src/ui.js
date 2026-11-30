@@ -624,8 +624,12 @@ function renderOffseasonHome(){
         <a class="${tab==='train'?'on':''}" data-a="offTab" data-t="train">${ico('target')} 选手英雄池特训</a>
         <a class="${tab==='contract'?'on':''}" data-a="offTab" data-t="contract">${ico('transfer')} 续约与转会市场 ${exp.filter(p=>!p.renewed).length?`(${exp.filter(p=>!p.renewed).length})`:''}</a>
       </div>
-      <button class="btn big" data-a="newSeason">完成休赛期，开启 ${S.year+1} 赛季 ${ico('play')}</button>
+      <button class="btn big" data-a="newSeason" ${inFinancialCrisis()?'disabled title="财政危机：先把预算补到 500 万以上"':''}>完成休赛期，开启 ${S.year+1} 赛季 ${ico('play')}</button>
     </div>
+    ${inFinancialCrisis()?`<div class="fin-crisis">
+      <div><b>🚨 财政危机</b>：预算 ${fmtMoney(T(S.user).budget)}，低于 ${fmtMoney(FIN_CRISIS_LINE)}。还差 <b>${fmtMoney(crisisShortfall())}</b>，必须出售选手补足后才能开启新赛季（解约要付违约金，不算数）。</div>
+      <div class="btns"><button class="btn sm" data-a="offTab" data-t="contract">去出售选手</button><button class="btn sm danger" data-a="fireSale">俱乐部强制甩卖</button></div>
+    </div>`:''}
     ${pane}
   </div>`;
 }
@@ -2512,7 +2516,8 @@ const ACT = {
   finishSetup:()=>{ const r=finishRosterSetup(); if(r.ok) save(); toast(r.msg); },
   nextEvent:()=>{ advanceEvent(); save(); render(); },
   renew:d=>{ renewPlayer(d.p); save(); render(); },
-  newSeason:()=>{ finishOffseason(); save(); render(); toast(`${S.year} 赛季开始！`); },
+  newSeason:()=>{ if(inFinancialCrisis()){ toast(`财政危机：还差 ${fmtMoney(crisisShortfall())}，先出售选手`); return; } finishOffseason(); save(); render(); toast(`${S.year} 赛季开始！`); },
+  fireSale:()=>{ const sold=forcedFireSale(S.user); save(); render(); toast(sold.length?`强制甩卖 ${sold.length} 名选手，预算 ${fmtMoney(T(S.user).budget)}`:'没有队伍接盘，已解除限制'); },
   enterMatch:()=>{
     const it = nextReadyMatch();
     if(!it || !userInvolved(it.m)){ render(); return; }

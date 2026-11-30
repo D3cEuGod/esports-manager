@@ -1542,3 +1542,9 @@ body.cb-lock{overflow:hidden}
 .busy-spin{width:30px;height:30px;border:3px solid rgba(200,155,60,.25);border-top-color:var(--hex-gold,#c89b3c);border-radius:50%;animation:busy-rot .8s linear infinite}
 @keyframes busy-rot{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.busy-spin{animation-duration:2.4s}}
+
+/* 财政危机 */
+.fin-crisis{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 16px;border:2px solid var(--ac);background:rgba(230,40,60,.06);color:var(--ink)}
+.fin-crisis b{color:var(--ac)}.fin-crisis .btns{margin:0}
+.btn.danger{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}

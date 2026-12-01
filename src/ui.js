@@ -1,5 +1,11 @@
 // ================= 界面 =================
-const UI = { view:'home', modal:null, match:null, evSel:null, mk:{region:'ALL',role:'ALL',q:'',sort:'rating',fa:false,hideLock:true}, offTab:'patch', trainPid:null, toast:null, hasSave:false, savePreview:null, slots:{}, lobbyTab:'saves', lobbySetTab:'game', authBusy:false, entry:'gate', authTab:'login', pickTeam:false, verifyEmail:null, resendCd:0, setTab:'replays', db:{region:null, team:null}, newMode:'modern' };
+const UI = { view:'home', modal:null, match:null, matchSuspended:false, evSel:null, mk:{region:'ALL',role:'ALL',q:'',sort:'rating',fa:false,hideLock:true}, offTab:'patch', trainPid:null, toast:null, hasSave:false, savePreview:null, slots:{}, lobbyTab:'saves', lobbySetTab:'game', authBusy:false, entry:'gate', authTab:'login', pickMode:false, pickTeam:false, moreNav:false, verifyEmail:null, resendCd:0, setTab:'replays', db:{region:null, team:null}, newMode:'modern' };
+function bgmBtnHtml(){
+  const muted = typeof BGM!=='undefined' && BGM.isMuted();
+  const trackNm = typeof BGM!=='undefined' ? BGM.currentLabel() : '';
+  const tip = muted ? '背景音乐：已关闭（点击开启）' : `背景音乐：已开启${trackNm?' · '+trackNm:''}（点击静音）`;
+  return `<button type="button" class="bgm-mini-btn ${muted?'is-muted':'is-on'}" data-a="toggleBgm" data-tip="${esc(tip)}" aria-label="背景音乐开关">${muted?'🔇':'♪'}</button>`;
+}
 let _resendTimer = null;
 function startResendCd(sec){
   if(_resendTimer){ clearInterval(_resendTimer); _resendTimer=null; }
@@ -355,25 +361,66 @@ function render(){
   const md=document.querySelector('.modal'); if(md && modalScroll) md.scrollTop=modalScroll;
   if(fk){ const el=document.querySelector(fk); if(el && el!==document.activeElement){ el.focus({preventScroll:true}); if(sel && sel[0]!=null){ try{ el.setSelectionRange(sel[0],sel[1]); }catch(x){} } } }
   if(typeof Celebrate!=='undefined') Celebrate.check();
+  if(typeof BGM!=='undefined') BGM.sync();
+  if(typeof HexTip!=='undefined') HexTip.hide();
+}
+function matchResumeBarHtml(){
+  const M = UI.match;
+  if(!M || !UI.matchSuspended) return '';
+  const m = M.item.m;
+  const gNo = M.phase==='result' ? M.games.length : M.games.length + 1;
+  const stText = M.phase==='solo_pick' ? '1v1 选边赛准备中' : (M.phase==='solo_watch'&&M.solo) ? '1v1 已完赛 · 待进首局 BP' : M.phase==='choose' ? `第 ${gNo} 局赛前准备` : `第 ${gNo} 局已结束 · 待进入下局`;
+  return `<div class="match-resume-bar">
+    <div class="mrb-info"><b>⚔ 比赛暂离中</b><span>${esc(m.label)} · BO${m.bo} · ${teamTag(m.a)} <b>${M.wa}:${M.wb}</b> ${teamTag(m.b)} · <small>${esc(stText)}</small></span></div>
+    <button class="btn sm mrb-go" data-a="resumeMatch">返回比赛 ▶</button>
+  </div>`;
+}
+function mobileBottomNavHtml(){
+  const moreViews = ['db','meta','news','settings'];
+  const inMore = moreViews.includes(UI.view);
+  const moreMap = {db:'资料库',meta:'版本',news:'资讯',settings:'设置'};
+  const items = [
+    ['home','🏠','主页'],
+    ['roster','👥','阵容'],
+    ['events','🏆','赛事'],
+    ['market','💼','转会']
+  ];
+  return `${UI.moreNav ? `<div class="m-more-mask" data-a="closeMoreNav"></div>
+    <div class="m-more-sheet">
+      <div class="m-more-hd"><span>更多功能</span><button type="button" class="btn sm ghost" data-a="closeMoreNav">✕</button></div>
+      <div class="m-more-grid">
+        <a data-a="view" data-v="db" class="${UI.view==='db'?'on':''}"><span>📚</span><b>资料库</b></a>
+        <a data-a="view" data-v="meta" class="${UI.view==='meta'?'on':''}"><span>⚖</span><b>版本</b></a>
+        <a data-a="view" data-v="news" class="${UI.view==='news'?'on':''}"><span>📰</span><b>资讯</b></a>
+        <a data-a="view" data-v="settings" class="${UI.view==='settings'?'on':''}"><span>⚙</span><b>设置</b></a>
+      </div>
+    </div>` : ''}
+  <nav class="m-bnav" aria-label="手机主导航">
+    ${items.map(([k,ic,nm])=>`<a data-a="view" data-v="${k}" class="${UI.view===k?'on':''}"><i>${ic}</i><span>${nm}</span></a>`).join('')}
+    <a data-a="toggleMoreNav" class="${inMore||UI.moreNav?'on':''}"><i>⋯</i><span>${inMore?moreMap[UI.view]:'更多'}</span></a>
+  </nav>`;
 }
 function renderApp(){
   if(!S){ stopBpClock(); Watch.stop(); $app().innerHTML = startScreen() + (UI.modal?`<div class="mask" data-a="closeModal"></div><div class="modal">${UI.modal()}</div>`:'') + toastHtml(); return; }
   if(UI.replay){ $app().innerHTML = replayScreen() + toastHtml(); Watch.afterRender(); return; }
-  if(UI.match){ $app().innerHTML = matchScreen() + refreshAskHtml() + toastHtml(); Watch.afterRender(); return; }
+  if(UI.match && !UI.matchSuspended){ $app().innerHTML = matchScreen() + refreshAskHtml() + toastHtml(); Watch.afterRender(); return; }
   UI.refreshAsk = false;
   stopBpClock(); Watch.stop();
   if(!UI.modal && typeof classicPendingRookies==='function' && classicPendingRookies().length) UI.modal=rookieChoiceModal;
   const me=T(S.user);
   const ev=curEvent();
   const chem = teamChemistry(S.user);
+  const budCls = (typeof inFinancialCrisis==='function' && inFinancialCrisis()) ? 'r' : (typeof inFinancialWarning==='function' && inFinancialWarning()) ? 'fin-wtxt' : '';
   $app().innerHTML = `
   <header class="top">
-    <div class="brand">峡谷经理人</div>
-    <div class="hinfo"><div><small>战队</small>${teamTag(S.user)}</div><div><small>赛季</small><b>${S.year}</b></div><div><small>当前</small><b>${esc((eventInfo(ev)||{}).name||'')}</b></div><div><small>默契</small><b class="chem-top ${chem.cls}">${ico('chem')} ${chem.score}</b></div><div><small>预算</small><b>${fmtMoney(me.budget)}</b></div>${cloudPillHtml()}${refreshBtnHtml()}</div>
+    <div class="brand-row"><div class="brand">峡谷经理人</div><div class="top-right-mob">${refreshBtnHtml('mob')}${bgmBtnHtml()}</div></div>
+    <div class="hinfo"><div><small>战队</small>${teamTag(S.user)}</div><div><small>赛季</small><b>${S.year}</b></div><div class="hi-ev"><small>当前</small><b>${esc((eventInfo(ev)||{}).name||'')}</b></div><div><small>默契</small><b class="chem-top ${chem.cls}">${ico('chem')} ${chem.score}</b></div><div><small>预算</small><b class="${budCls}">${fmtMoney(me.budget)}</b></div>${cloudPillHtml()}${refreshBtnHtml()}<span class="top-bgm-desk">${bgmBtnHtml()}</span></div>
   </header>
+  ${matchResumeBarHtml()}
   ${updateBannerHtml()}
   <nav class="tabs">${[['home','主页'],['roster','阵容'],['market','转会'],['events','赛事'],['db','资料库'],['meta','版本'],['news','资讯'],['settings','设置']].map(([k,n])=>`<a data-a="view" data-v="${k}" class="${UI.view===k?'on':''}">${n}</a>`).join('')}</nav>
   <main>${(VIEWS[UI.view]||VIEWS.home)()}</main>
+  ${mobileBottomNavHtml()}
   ${UI.modal?`<div class="mask" data-a="closeModal"></div><div class="modal">${UI.modal()}</div>`:''}
   ${toastHtml()}`;
 }
@@ -438,7 +485,7 @@ function startScreen(){
   const classicMode = UI.newMode==='classic';
   const lpl = startLplTeams();
   const ovr = t => { const best={}; t.players.forEach(p=>{ if(!best[p.role]||best[p.role]<p.rating) best[p.role]=p.rating; }); return ROLES.reduce((s,r)=>s+(best[r]||45),0)/5; };
-  const lobbyTab = UI.pickTeam ? 'saves' : (UI.lobbyTab==='settings' ? 'settings' : 'saves');
+  const lobbyTab = (UI.pickMode || UI.pickTeam) ? 'saves' : (UI.lobbyTab==='settings' ? 'settings' : 'saves');
 
   return `<div class="start">
     <div class="start-top">
@@ -447,15 +494,45 @@ function startScreen(){
         <p class="sub">${CloudSync.isLoggedIn()?`☁️ 账号：${esc(CloudSync.auth.user.email)}`:'👤 游客模式（本地存档）'} · ${esc(detectPlatformLabel())}</p>
       </div>
       <div class="btns" style="margin:0">
+        ${bgmBtnHtml()}
         <button class="btn ghost sm" data-a="backToGate">← 返回登录页</button>
       </div>
     </div>
-    ${UI.pickTeam ? '' : `<nav class="off-tabs lobby-tabs" data-testid="lobby-tabs"><a data-a="lobbyTab" data-t="saves" class="${lobbyTab==='saves'?'on':''}">存档</a><a data-a="lobbyTab" data-t="settings" class="${lobbyTab==='settings'?'on':''}">设置</a></nav>`}
-    ${UI.pickTeam ? `
+    ${(UI.pickMode || UI.pickTeam) ? '' : `<nav class="off-tabs lobby-tabs" data-testid="lobby-tabs"><a data-a="lobbyTab" data-t="saves" class="${lobbyTab==='saves'?'on':''}">存档</a><a data-a="lobbyTab" data-t="settings" class="${lobbyTab==='settings'?'on':''}">设置</a></nav>`}
+    ${UI.pickMode && !UI.pickTeam ? `
       <div class="pick-hd">
-        <h3>存档 ${SaveSlots.active} · 选择你要执掌的 LPL 战队${classicMode?'（2013 赛季）':''}</h3>
-        <div class="mode-tabs"><button class="btn sm ${classicMode?'ghost':''}" data-a="newMode" data-m="modern">当前赛季（2026）</button><button class="btn sm ${classicMode?'':'ghost'}" data-a="newMode" data-m="classic">经典模式（2013 起）</button></div>
-        <button class="btn sm ghost" data-a="cancelNewTeam">← 返回存档列表</button>
+        <h3>存档 ${SaveSlots.active} · 第一步：选择游戏模式</h3>
+        <button class="btn sm ghost" data-a="cancelNewMode">← 返回存档列表</button>
+      </div>
+      ${UI.slots[SaveSlots.active]?`<p class="note slot-warn">选好模式和战队后会覆盖存档 ${SaveSlots.active} 原来的进度。</p>`:''}
+      <div class="mode-select-grid">
+        <div class="mode-card modern" data-a="chooseGameMode" data-m="modern">
+          <div class="mc-badge">2026 现代赛制</div>
+          <h2>普通模式</h2>
+          <p class="mc-desc">从 2026 赛季起航，执掌六大赛区现役豪门或自建战队，体验完整三赛段与四大国际赛事。</p>
+          <ul class="mc-list">
+            <li>✦ 三赛段联赛 + 全球先锋赛 / MSI / 电竞世界杯 / 全球总决赛</li>
+            <li>✦ 全员无畏征召全局 BP 与现役 172 名英雄完整池</li>
+            <li>✦ 专属传奇自由人池（Uzi / Clearlove7）可供签约</li>
+          </ul>
+          <div class="mc-cta"><span>选择普通模式，进入选队 ▶</span></div>
+        </div>
+        <div class="mode-card classic" data-a="chooseGameMode" data-m="classic">
+          <div class="mc-badge">2013 编年史起</div>
+          <h2>经典模式</h2>
+          <p class="mc-desc">穿越回 S3 远古电竞年代，亲历十余年英雄联盟赛制变迁、豪门兴衰与历代传奇新秀登场。</p>
+          <ul class="mc-list">
+            <li>✦ 从 2013 年春季赛起步，逐年按真实历史解锁赛制与国际赛</li>
+            <li>✦ 历代明星新人按真实出道年份涌现，英雄按历史发布年解锁</li>
+            <li>✦ 真实转会潮与升降级机制，亲手改写 LPL 与世界赛史诗</li>
+          </ul>
+          <div class="mc-cta"><span>选择经典模式，进入选队 ▶</span></div>
+        </div>
+      </div>`
+    : UI.pickTeam ? `
+      <div class="pick-hd">
+        <h3>存档 ${SaveSlots.active} · 第二步：选择执掌的 LPL 战队 <span class="slot-mode ${classicMode?'classic':''}">${classicMode?'经典模式 · 2013':'普通模式 · 2026'}</span></h3>
+        <div class="btns" style="margin:0"><button class="btn sm ghost" data-a="backToMode">‹ 重选模式</button><button class="btn sm ghost" data-a="cancelNewTeam">← 返回存档列表</button></div>
       </div>
       ${UI.slots[SaveSlots.active]?`<p class="note slot-warn">选好战队后会覆盖存档 ${SaveSlots.active} 原来的进度。</p>`:''}
       <div class="tgrid">${lpl.map(t=>`<div class="tcard" data-a="newgame" data-k="${t.short}">
@@ -486,7 +563,7 @@ function saveSlotsHtml(){
       <div class="slot-no">存档 ${n}</div><h3>空存档位</h3><p class="muted">${cloudNote}</p>
       <div class="btns"><button class="btn big" data-a="slotNew" data-n="${n}">新建存档</button><label class="btn ghost">导入存档<input type="file" class="imp-slot" data-n="${n}" accept=".json,application/json" hidden></label></div></section>`;
     return `<section class="card slot-card" data-testid="slot-${n}">
-      <div class="slot-no">存档 ${n} <span class="slot-mode ${pv.mode==='classic'?'classic':''}">${pv.mode==='classic'?'经典模式':'当前赛季'}</span></div>
+      <div class="slot-no">存档 ${n} <span class="slot-mode ${pv.mode==='classic'?'classic':''}">${pv.mode==='classic'?'经典模式':'普通模式'}</span></div>
       <h3>${esc(pv.team)} · ${pv.year} 赛季</h3>
       ${pv.teamName && pv.teamName!==pv.team?`<p class="slot-team muted">${esc(pv.teamName)}</p>`:''}
       <p class="muted">${esc(pv.event||'赛季进行中')}<br><small>上次保存 ${esc(fmtTime(pv.updatedAt))} · ${cloudNote}</small></p>
@@ -502,10 +579,10 @@ function saveSlotsHtml(){
 }
 
 // 存档页 › 设置：对局 / 账号与更新 / 规则（回放要读进度，只在游戏内的设置里）
-const LOBBY_SET_TABS = [['game','对局'],['acct','账号与更新'],['rules','规则']];
+const LOBBY_SET_TABS = [['game','对局'],['audio','音频'],['acct','账号与更新'],['rules','规则']];
 function lobbySettingsHtml(){
   const tab = LOBBY_SET_TABS.some(([k])=>k===UI.lobbySetTab) ? UI.lobbySetTab : 'game';
-  const body = tab==='game' ? VIEWS.game() : tab==='rules' ? VIEWS.rules() : `<section class="card">${accountPanelHtml()}<hr class="sep">${updateSectionHtml()}<hr class="sep">${storageInfoHtml()}</section>`;
+  const body = tab==='game' ? VIEWS.game() : tab==='audio' ? VIEWS.audio() : tab==='rules' ? VIEWS.rules() : `<section class="card">${accountPanelHtml()}<hr class="sep">${updateSectionHtml()}<hr class="sep">${storageInfoHtml()}</section>`;
   return `<div class="lobby-settings" data-testid="lobby-settings"><nav class="off-tabs set-tabs">${LOBBY_SET_TABS.map(([k,n])=>`<a data-a="lobbySetTab" data-t="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav>${body}</div>`;
 }
 
@@ -618,28 +695,251 @@ function renderOffseasonHome(){
   }
 
   return `<div class="off-hub">
+    ${youthOffseasonCardHtml()}
     <div class="off-bar">
       <div class="off-tabs">
         <a class="${tab==='patch'?'on':''}" data-a="offTab" data-t="patch">${ico('patch')} 下版本更新日志 (${esc(np.ver)})</a>
         <a class="${tab==='train'?'on':''}" data-a="offTab" data-t="train">${ico('target')} 选手英雄池特训</a>
         <a class="${tab==='contract'?'on':''}" data-a="offTab" data-t="contract">${ico('transfer')} 续约与转会市场 ${exp.filter(p=>!p.renewed).length?`(${exp.filter(p=>!p.renewed).length})`:''}</a>
       </div>
-      <button class="btn big" data-a="newSeason" ${inFinancialCrisis()?'disabled title="财政危机：先把预算补到 500 万以上"':''}>完成休赛期，开启 ${S.year+1} 赛季 ${ico('play')}</button>
+      <button class="btn big ${inFinancialCrisis()?'danger':''}" data-a="newSeason">完成休赛期，开启 ${S.year+1} 赛季 ${ico('play')}</button>
     </div>
     ${inFinancialCrisis()?`<div class="fin-crisis">
-      <div><b>🚨 财政危机</b>：预算 ${fmtMoney(T(S.user).budget)}，低于 ${fmtMoney(FIN_CRISIS_LINE)}。还差 <b>${fmtMoney(crisisShortfall())}</b>，必须出售选手补足后才能开启新赛季（解约要付违约金，不算数）。</div>
-      <div class="btns"><button class="btn sm" data-a="offTab" data-t="contract">去出售选手</button><button class="btn sm danger" data-a="fireSale">俱乐部强制甩卖</button></div>
+      <div><b>🚨 财政危机</b>：当前预算 ${fmtMoney(me.budget)}，已跌破 ${fmtMoney(finCrisisLine())} 红线（还差 <b>${fmtMoney(crisisShortfall())}</b>）。已冻结付费引援与高薪续约（仅允许本队青训或不足 5 人时签底薪自由人），请出售选手回血或执行董事会强制重组。</div>
+      <div class="btns"><button class="btn sm" data-a="offTab" data-t="contract">去出售选手</button><button class="btn sm danger" data-a="fireSale">董事会强制甩卖重组</button></div>
+    </div>`:inFinancialWarning()?`<div class="fin-warn">
+      <div><b>⚠️ 财政预警</b>：当前预算 ${fmtMoney(me.budget)}，低于 ${fmtMoney(finWarnLine())} 安全线。目前仍可正常运作，但若赤字跌破 ${fmtMoney(finCrisisLine())} 将触发财政危机限制与新赛季心态惩罚。</div>
     </div>`:''}
     ${pane}
   </div>`;
 }
 
+function finCrisisModal(){
+  const me = T(S.user);
+  return `<h3>🚨 财政危机 · 无法直接开启新赛季</h3>
+    <p>当前预算 <b>${fmtMoney(me.budget)}</b>，已跌破 <b>${fmtMoney(finCrisisLine())}</b> 财政危机红线（还差 <b>${fmtMoney(crisisShortfall())}</b>）。</p>
+    <p class="muted">建议先前往「续约与转会市场 / 阵容」出售选手回血；若实在无法回笼资金，也可接受董事会强制重组：系统将按身价从高到低自动甩卖选手抵债（不足由董事会注资兜底至红线，缺位自动补齐），但全队新赛季初始心态将 <b>-1.5</b>。</p>
+    <div class="btns">
+      <button type="button" class="btn" data-a="crisisGoSell">去出售选手回血</button>
+      <button type="button" class="btn danger" data-a="forceCrisisNewSeason">接受董事会强制重组并开启新赛季</button>
+      <button type="button" class="btn ghost" data-a="closeModal">取消</button>
+    </div>`;
+}
+
+function youthOffseasonCardHtml(){
+  const py = S && S.pendingYouth;
+  if(!py || !Array.isArray(py.items) || !py.items.length) return '';
+  const items = py.items.filter(it => P(it.pid));
+  if(!items.length) return '';
+  const pending = items.filter(it => !it.decision).length;
+  const reserved = items.filter(it => it.decision === 'reserved').length;
+  const summary = items.map(it => {
+    const p = P(it.pid);
+    const st = it.decision === 'accepted' ? '✅ 已提拔' : it.decision === 'reserved' ? '📌 已预留' : it.decision === 'declined' ? '已放弃' : '⏳ 待确认';
+    return `<span class="youth-pill"><b>${esc(playerTag(p))}</b> <small>${ROLE_CN[p.role]}·${p.rating}</small> <em>${st}</em></span>`;
+  }).join('');
+  return `<div class="youth-banner ${pending?'is-pending':''}">
+    <div class="youth-banner-hd">
+      <div>
+        <b>🌱 ${py.forYear} 赛季俱乐部青训提拔</b>
+        <span class="muted">${pending ? `有 ${pending} 名青训新人等待确认去留` : reserved ? `${reserved} 名青训已预留，腾出名额后自动入队` : '本赛季青训确认已完成'}</span>
+      </div>
+      <button type="button" class="btn sm ${pending?'':'ghost'}" data-a="openYouthModal">${pending ? '立即确认青训 ▶' : '查看青训名单'}</button>
+    </div>
+    <div class="youth-pills">${summary}</div>
+  </div>`;
+}
+
+function youthConfirmModal(){
+  const py = S && S.pendingYouth;
+  const me = T(S.user);
+  if(!py || !Array.isArray(py.items) || !py.items.length || !me){
+    return `<h3>🌱 俱乐部青训确认</h3><p class="muted">本赛季暂无待确认的青训新人。</p><div class="btns"><button class="btn" data-a="closeModal">关闭</button></div>`;
+  }
+  const full = me.roster.length >= ROSTER_MAX;
+  const roster = me.roster.map(P).filter(Boolean).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)||a.rating-b.rating);
+  const cards = py.items.map(it => {
+    const p = P(it.pid); if(!p) return '';
+    const champs = (p.champs||[]).slice(0,3).map(x=>champName(x.c)).join('、') || '暂无';
+    let actHtml = '';
+    if(it.decision === 'accepted'){
+      actHtml = `<div class="youth-status ok">✅ 已提拔加入 ${esc(teamName(S.user))}（签约至 ${py.forYear+2} 年）</div>`;
+    } else if(it.decision === 'declined'){
+      actHtml = `<div class="youth-status muted">已放弃提拔，该选手已进入自由市场。</div>`;
+    } else if(it.decision === 'reserved'){
+      actHtml = `<div class="youth-status res">📌 已预留名额（休赛期出售、解约或合同到期腾出位置后自动入队；AI 不会抢签）</div>
+        <div class="btns" style="margin-top:6px">
+          ${!full ? `<button type="button" class="btn sm" data-a="youthAccept" data-p="${esc(p.pid)}">立即提拔入队</button>` : ''}
+          <button type="button" class="btn sm ghost" data-a="youthDecline" data-p="${esc(p.pid)}">改为放弃（进自由市场）</button>
+        </div>`;
+    } else if(!full){
+      actHtml = `<div class="btns">
+        <button type="button" class="btn sm" data-a="youthAccept" data-p="${esc(p.pid)}">✅ 提拔入队（免转会费）</button>
+        <button type="button" class="btn sm ghost" data-a="youthDecline" data-p="${esc(p.pid)}">放弃提拔（进自由市场）</button>
+      </div>`;
+    } else {
+      const repOpts = roster.map(r => `<option value="${esc(r.pid)}">${ROLE_CN[r.role]} ${esc(playerTag(r))}（能力 ${r.rating}${r.contract<=S.year?' · 合同到期免违约金':` · 违约金 ${fmtMoney(Math.round(r.salary*0.5))}`}）</option>`).join('');
+      actHtml = `<div class="youth-full-tip">⚠️ 当前阵容已满（${me.roster.length}/${ROSTER_MAX}），可先预留名额或直接替换一名现有队员：</div>
+        <div class="youth-replace-row">
+          <select id="youth-rep-${esc(p.pid)}">${repOpts}</select>
+          <button type="button" class="btn sm" data-a="youthReplace" data-p="${esc(p.pid)}">替换并提拔</button>
+        </div>
+        <div class="btns" style="margin-top:6px">
+          <button type="button" class="btn sm" data-a="youthReserve" data-p="${esc(p.pid)}">📌 预留名额（腾位自动入队）</button>
+          <button type="button" class="btn sm ghost" data-a="youthDecline" data-p="${esc(p.pid)}">放弃提拔（进自由市场）</button>
+        </div>`;
+    }
+    return `<div class="youth-card">
+      <div class="youth-card-hd">
+        <div>
+          <span class="role-badge">${ROLE_CN[p.role]}</span>
+          <b class="youth-name">${esc(playerTag(p))}</b>
+          ${p.real ? '<span class="tag-pill">历史新秀</span>' : '<span class="tag-pill">俱乐部青训</span>'}
+        </div>
+        <div>${ovrBadge(p.rating)} <small class="muted">潜力 ${p.pot}</small></div>
+      </div>
+      <div class="youth-meta">
+        <span>年龄 <b>${p.age}岁</b></span>
+        <span>年薪 <b>${fmtMoney(p.salary)}</b></span>
+        <span>擅长 <b>${esc(champs)}</b></span>
+      </div>
+      ${actHtml}
+    </div>`;
+  }).join('');
+  const undecided = hasUndecidedYouth();
+  return `<div class="youth-modal">
+    <h3>🌱 S赛落幕 · ${py.forYear} 赛季俱乐部青训确认</h3>
+    <p class="muted">全球总决赛已结束！在休赛期转会正式展开前，请先决定俱乐部青训营推荐的新秀是否加入一队（当前阵容 ${me.roster.length}/${ROSTER_MAX}）。</p>
+    <div class="youth-list">${cards}</div>
+    <div class="btns" style="margin-top:12px;justify-content:flex-end">
+      <button type="button" class="btn ${undecided?'ghost':''}" data-a="closeModal">${undecided ? '稍后在休赛期主页处理' : '完成确认'}</button>
+    </div>
+  </div>`;
+}
+
+function maybeOpenYouthModal(){
+  if(!S || curEvent()?.type !== 'off') return false;
+  if(typeof hasUndecidedYouth !== 'function' || !hasUndecidedYouth()) return false;
+  if(UI.modal) return false;
+  if(typeof Celebrate !== 'undefined' && Celebrate.isOpen && Celebrate.isOpen()) return false;
+  UI.modal = youthConfirmModal;
+  return true;
+}
+
+function homeEventModal(evIdx, year){
+  return () => {
+    const archive = Array.isArray(S.seasonArchive) ? S.seasonArchive : [];
+    const years = archive.map(a=>a.year).concat([S.year]);
+    const selYear = year && years.includes(+year) ? +year : S.year;
+    const isCurYear = selYear === S.year;
+    const yearTabs = years.length > 1 ? `<div class="he-years">${years.slice().reverse().map(y=>`<button type="button" class="btn sm ${y===selYear?'':'ghost'}" data-a="homeEvYear" data-y="${y}">${y} 赛季</button>`).join('')}</div>` : '';
+
+    if(isCurYear){
+      const list = (S.events||[]).map((e,i)=>({e,i})).filter(({e})=>e && e.type!=='window' && e.type!=='off');
+      let idx = Number.isFinite(+evIdx) && S.events[+evIdx] && S.events[+evIdx].type!=='window' && S.events[+evIdx].type!=='off'
+        ? +evIdx
+        : (list.find(x=>x.i===S.evIdx) || list.filter(x=>x.e.done||x.e.started).slice(-1)[0] || list[0])?.i;
+      const ev = idx!=null ? S.events[idx] : null;
+      const inf = ev ? (eventInfo(ev)||{}) : {};
+      const evTabs = `<div class="he-evtabs">${list.map(({e,i})=>{
+        const nm = ((eventInfo(e)||{}).name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,'');
+        const tag = e.done ? (e.res?.champ===S.user ? ' 🏆' : ' ✓') : i===S.evIdx ? ' ·进行中' : '';
+        return `<button type="button" class="btn sm ${i===idx?'':'ghost'}" data-a="homeEvResult" data-idx="${i}" data-y="${S.year}">${esc(nm)}${tag}</button>`;
+      }).join('')}</div>`;
+      if(!ev) return `<h3>${S.year} 赛季成绩</h3>${yearTabs}<p class="muted">暂无赛事记录。</p><div class="btns"><button class="btn" data-a="closeModal">关闭</button></div>`;
+
+      const myMatches = [];
+      let fmvp = null;
+      for(const st of (ev.stages||[])){
+        for(const m of (st.matches||[])){
+          if(!m || !m.w) continue;
+          if(m.fmvp) fmvp = m.fmvp;
+          if(m.a===S.user || m.b===S.user) myMatches.push(m);
+        }
+      }
+      const rankList = (ev.res?.final||[]).slice(0,8);
+      const myRank = rankList.indexOf(S.user);
+      const statusBadge = ev.done ? '<span class="tagon">已完赛</span>' : ev.started ? '<span class="tagwarn">进行中</span>' : '<span class="muted">未开赛</span>';
+      return `<div class="he-modal">
+        <div class="he-hd"><h3>${S.year} · ${esc(inf.name||ev.type)}</h3>${statusBadge}</div>
+        ${yearTabs}${evTabs}
+        ${!ev.started ? `<p class="muted">该赛事尚未开赛。</p>` : `
+          <div class="he-honors">
+            ${ev.res?.champ ? `<div class="he-hcard gold"><small>🏆 冠军</small><b>${teamTag(ev.res.champ)}</b></div>` : ''}
+            ${ev.res?.runner ? `<div class="he-hcard"><small>🥈 亚军</small><b>${teamTag(ev.res.runner)}</b></div>` : ''}
+            ${fmvp ? `<div class="he-hcard"><small>⭐ FMVP</small><b>${esc(fmvp.tag || (P(fmvp.pid)?playerTag(P(fmvp.pid)):fmvp.pid))}</b></div>` : ''}
+            ${myRank>=0 ? `<div class="he-hcard"><small>我方名次</small><b>第 ${myRank+1} 名</b></div>` : ''}
+          </div>
+          ${myMatches.length ? `<div class="he-sec"><h4>我方战队本站战绩（${myMatches.filter(m=>m.w===S.user).length} 胜 ${myMatches.filter(m=>m.w!==S.user).length} 负）</h4>
+            <div class="he-mlist">${myMatches.map(m=>{
+              const won = m.w===S.user;
+              const opp = m.a===S.user ? m.b : m.a;
+              const sc = m.a===S.user ? `${m.s[0]}:${m.s[1]}` : `${m.s[1]}:${m.s[0]}`;
+              const hasGm = Array.isArray(m.gm) && m.gm.length>0;
+              return `<div class="he-mrow ${won?'win':'lose'} ${hasGm?'clickable':''}" ${hasGm?`data-a="showMatch" data-m="${esc(m.id)}"`:''}>
+                <span class="he-res">${won?'胜':'负'}</span>
+                <span class="he-lbl">${esc(m.label||'')}</span>
+                <span class="he-vs">vs ${teamTag(opp)}</span>
+                <b class="he-sc">${sc}</b>
+                ${hasGm?'<small class="muted">小局 ›</small>':''}
+              </div>`;
+            }).join('')}</div></div>` : `<p class="muted">本队暂无已完赛的场次记录。</p>`}
+          ${rankList.length ? `<div class="he-sec"><h4>最终排名</h4><div class="he-ranks">${rankList.map((k,i)=>`<span class="he-rk ${k===S.user?'me':''}"><b>#${i+1}</b> ${teamTag(k)}</span>`).join('')}</div></div>` : ''}
+        `}
+        <div class="btns">
+          <button class="btn" data-a="goEventTab" data-i="${idx}">前往赛事页看完整赛程 ▶</button>
+          <button class="btn ghost" data-a="closeModal">关闭</button>
+        </div>
+      </div>`;
+    }
+
+    // 往年归档赛季视图
+    const arch = archive.find(a=>a.year===selYear);
+    const list = arch?.events || [];
+    const selI = Number.isFinite(+evIdx) && list[+evIdx] ? +evIdx : 0;
+    const ae = list[selI];
+    const evTabs = `<div class="he-evtabs">${list.map((e,i)=>`<button type="button" class="btn sm ${i===selI?'':'ghost'}" data-a="homeEvResult" data-idx="${i}" data-y="${selYear}">${esc((e.name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,''))}${e.champ===S.user?' 🏆':''}</button>`).join('')}</div>`;
+    if(!ae) return `<h3>${selYear} 赛季成绩归档</h3>${yearTabs}<p class="muted">该赛季暂无详细归档。</p><div class="btns"><button class="btn" data-a="closeModal">关闭</button></div>`;
+    const myRank = (ae.final||[]).indexOf(S.user);
+    return `<div class="he-modal">
+      <div class="he-hd"><h3>${selYear} · ${esc(ae.name||ae.type)}</h3><span class="tagon">往届归档</span></div>
+      ${yearTabs}${evTabs}
+      <div class="he-honors">
+        ${ae.champ ? `<div class="he-hcard gold"><small>🏆 冠军</small><b>${teamTag(ae.champ)}</b></div>` : ''}
+        ${ae.runner ? `<div class="he-hcard"><small>🥈 亚军</small><b>${teamTag(ae.runner)}</b></div>` : ''}
+        ${ae.fmvp ? `<div class="he-hcard"><small>⭐ FMVP</small><b>${esc(ae.fmvp.tag||ae.fmvp.pid||'')}</b></div>` : ''}
+        ${myRank>=0 ? `<div class="he-hcard"><small>我方名次</small><b>第 ${myRank+1} 名</b></div>` : ''}
+      </div>
+      ${(ae.myMatches||[]).length ? `<div class="he-sec"><h4>我方战队当年战绩（${ae.myMatches.filter(m=>m.w===S.user).length} 胜 ${ae.myMatches.filter(m=>m.w!==S.user).length} 负）</h4>
+        <div class="he-mlist">${ae.myMatches.map(m=>{
+          const won = m.w===S.user;
+          const opp = m.a===S.user ? m.b : m.a;
+          const sc = m.a===S.user ? `${m.s[0]}:${m.s[1]}` : `${m.s[1]}:${m.s[0]}`;
+          return `<div class="he-mrow ${won?'win':'lose'}">
+            <span class="he-res">${won?'胜':'负'}</span>
+            <span class="he-lbl">${esc(m.label||'')}</span>
+            <span class="he-vs">vs ${teamTag(opp)}</span>
+            <b class="he-sc">${sc}</b>
+          </div>`;
+        }).join('')}</div></div>` : ''}
+      ${(ae.final||[]).length ? `<div class="he-sec"><h4>当年排名</h4><div class="he-ranks">${ae.final.map((k,i)=>`<span class="he-rk ${k===S.user?'me':''}"><b>#${i+1}</b> ${teamTag(k)}</span>`).join('')}</div></div>` : ''}
+      <div class="btns"><button class="btn" data-a="closeModal">关闭</button></div>
+    </div>`;
+  };
+}
+
 VIEWS.home = () => {
   const ev=curEvent(), info=eventInfo(ev);
+  const hasArch = Array.isArray(S.seasonArchive) && S.seasonArchive.length > 0;
   const strip = `<div class="season-strip">${S.events.map((e,i)=>{
     const cls = i<S.evIdx||e.done?'past':i===S.evIdx?'now':'';
-    return `<span class="ss-item ${cls}">${esc(((eventInfo(e)||{}).name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,''))}</span>`;
-  }).join('')}</div>`;
+    const clickable = e.type!=='window' && e.type!=='off' && (i<=S.evIdx || e.done || e.started);
+    const trophy = e.done && e.res?.champ===S.user ? ' 🏆' : '';
+    const nm = ((eventInfo(e)||{}).name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,'');
+    return clickable
+      ? `<button type="button" class="ss-item ${cls} is-click" data-a="homeEvResult" data-idx="${i}" data-y="${S.year}" data-tip="点击查看 ${esc((eventInfo(e)||{}).name||'该赛事')} 成绩与我方战绩">${esc(nm)}${trophy}</button>`
+      : `<span class="ss-item ${cls}">${esc(nm)}</span>`;
+  }).join('')}${hasArch ? `<button type="button" class="ss-item past is-click ss-arch" data-a="homeArchive" data-tip="查看过往赛季各站赛事成绩归档">📜 往届</button>` : ''}</div>`;
 
   // 1. 转会窗口（新档开局组队 / 年中转会窗）：直接将转会操作与首发概览放到主页
   if(ev.type === 'window'){
@@ -726,9 +1026,12 @@ function skipPhaseHint(){
 }
 // 每次只推进 nextReadyMatch 这一场：玩家比赛直接进入，AI 比赛逐场结算
 function nextMatchBtn(nxt){
+  if(UI.match && UI.matchSuspended){
+    return `<button class="btn big" data-a="resumeMatch">${ico('play')} 返回进行中的比赛（${UI.match.wa}:${UI.match.wb}）</button>`;
+  }
   if(!nxt || !nxt.m) return '';
   if(userInvolved(nxt.m)){
-    return `<button class="btn big" data-a="enterMatch">${ico('play')} 进入比赛</button><button class="btn" data-a="simMyMatch" title="不进入 BP 与观战，直接模拟出本场系列赛结果（常规赛、季后赛、淘汰赛与决赛均可）">${ico('skip')} 直接模拟本场</button>`;
+    return `<button class="btn big" data-a="enterMatch">${ico('play')} 进入比赛</button><button class="btn" data-a="simMyMatch" data-tip="不进入 BP 与观战，直接模拟出本场系列赛结果（常规赛、季后赛、淘汰赛与决赛均可）">${ico('skip')} 直接模拟本场</button>`;
   }
   if(typeof playNextAiMatch!=='function') return '';
   const vs = nxt.m.a && nxt.m.b ? `${teamName(nxt.m.a)} vs ${teamName(nxt.m.b)}` : '';
@@ -800,15 +1103,15 @@ function rosterCard(p, slot, win){
   const tr = traitChips(p);
   const dl = ratingDeltaHtml(p);
   const acts = rosterActsHtml(p, slot, win, true);
-  return `<div class="rs-card ${slot?'starter':'sub'} rar-${rarityOfP(p).k}">
+  return `<div class="rs-card ${slot?'starter':'sub'} rar-${rarityOfP(p).k} is-card-click" data-a="rsPlayer" data-p="${esc(p.pid)}">
     <div class="rs-top"><span class="rs-role">${ROLE_SVG[slot||p.role]||''} ${slot?`首发·${ROLE_CN[slot]}`:`替补·${ROLE_CN[p.role]||esc(p.role||'')}`}</span>${rarityTag(p)}${off?'<em class="rs-off">非本位</em>':''}${isForeign(p)?'<small class="fx">外援</small>':''}</div>
-    <button class="rs-open" data-a="rsPlayer" data-p="${esc(p.pid)}" title="查看选手详情">
+    <div class="rs-open">
       <span class="rs-name"><b>${esc(playerTag(p))}</b><small>${esc(p.name||'')}</small></span>
       <span class="rs-more muted">详情 ›</span>
-    </button>
-    <div class="rs-rt">${ovrBadge(p.rating||0)}${specialtyChip(p)}${slot?`<small class="rs-eff" title="含状态与位置修正的出场能力">出场 ${Math.round(effRating(p,slot))}</small>`:''}</div>
+    </div>
+    <div class="rs-rt">${ovrBadge(p.rating||0)}${specialtyChip(p)}${slot?`<small class="rs-eff" data-tip="含状态与位置修正的出场能力">出场 ${Math.round(effRating(p,slot))}</small>`:''}</div>
     ${dl?`<div class="rs-dl">${dl}</div>`:''}
-    <div class="rs-chips">${formChip(p,true)}${mentalChip(p,true)}<span class="rs-bd" title="默契：与其余首发队友的平均羁绊">默契 <span class="bd-val ${bondCls(bd)}">${bd}</span></span></div>
+    <div class="rs-chips">${formChip(p,true)}${mentalChip(p,true)}<span class="rs-bd" data-tip="默契：与其余首发队友的平均羁绊">默契 <span class="bd-val ${bondCls(bd)}">${bd}</span></span></div>
     ${tr?`<div class="rs-trs">${tr}</div>`:''}
     <div class="pool rs-pool">${poolChipsHtml(p,{limit:4})||'<small class="muted">英雄池 —</small>'}</div>
     <div class="rs-meta">${esc(p.nat||'—')} · ${p.age!=null?p.age+' 岁':'—'} · 潜力 ${p.pot!=null?p.pot:'—'} · 生涯 ${longevityLabel(p)}<br>身价 ${fmtMoney(playerValue(p))} · 年薪 ${fmtMoney(p.salary||0)} · 合同至 ${p.contract!=null?p.contract:'—'}</div>
@@ -821,7 +1124,7 @@ function legendStripHtml(){
   const ls=Object.values(S.players).filter(p=>p.legend && !p.team && !p.retired);
   if(!ls.length) return '';
   return `<div class="legend-strip"><b>传奇自由选手</b><span class="muted">无需转会费，只付年薪；AI 球队不会签约</span>
-    ${ls.map(p=>`<span class="legend-card"><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
+    ${ls.map(p=>`<span class="legend-card is-card-click" data-a="mkPlayer" data-p="${esc(p.pid)}"><span class="pl-link"><b>${esc(playerTag(p))}</b></span> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
   </div>`;
 }
 // ---------- 转会市场（含季中建队非卖品过滤） ----------
@@ -829,7 +1132,7 @@ function marketEmbedHtml(limit){
   const f=UI.mk;
   const midWin = isMidSeasonWindow();
   const poolMode = !!(f.pool && typeof isClassic==='function' && isClassic());
-  let ps=poolMode ? retiredPool() : Object.values(S.players).filter(p=>!p.retired && p.team!==S.user);
+  let ps=poolMode ? retiredPool() : Object.values(S.players).filter(p=>!p.retired && !p.youthPending && p.team!==S.user);
   if(poolMode){} else if(f.fa) ps=ps.filter(p=>!p.team); else ps=ps.filter(p=>p.team);
   if(midWin && !f.fa && f.hideLock) ps=ps.filter(p=>!isUntouchable(p));
   if(f.region!=='ALL' && !poolMode) ps=ps.filter(p=>p.team&&T(p.team).region===f.region);
@@ -1030,9 +1333,21 @@ VIEWS.sys = () => `<section class="card">
 
 // ================= 赛前情报：状态 / 心态 / 历史特质 =================
 const TIER_CLS = t => t>=2?'t2':t===1?'t1':t===0?'t0':t===-1?'tn1':'tn2';
-function formChip(p, short){ if(!p) return ''; const t = formTier(p); return `<span class="tchip ${TIER_CLS(t)}" title="状态：${FORM_TIERS[t+2]}">${short?'':'状态 '}<b>${FORM_TIERS[t+2]}</b></span>`; }
-function mentalChip(p, short){ if(!p) return ''; const t = mentalTier(p); return `<span class="tchip m ${TIER_CLS(t)}" title="心态：${MENTAL_TIERS[t+2]}">${short?'':'心态 '}<b>${MENTAL_TIERS[t+2]}</b></span>`; }
-function traitChips(p){ if(!p) return ''; return playerTraits(p).tags.map(x=>`<span class="trchip ${x.c}">${esc(x.t)}</span>`).join(''); }
+const TRAIT_TIPS = {
+  '大赛爆发': '国际赛（先锋赛 / MSI / EWC / 全球总决赛）舞台越打越强，临场能力获得显著加成。',
+  '大赛软脚': '国际赛高压舞台容易紧张，临场发挥会有小幅下滑。',
+  '大心脏': '淘汰赛、冒泡赛与生死关键局越战越勇，临场能力额外提升。',
+  '关键局手软': '淘汰赛与关键决胜局承压能力偏弱，临场发挥容易打折扣。',
+  '稳定输出': '状态波动极小，整个赛季都能保持非常稳定的竞技水准。',
+  '起伏较大': '状态波动幅度大，手感火热时能爆种，低迷时也容易失常。',
+  '抗压强': '心态韧性极佳，输掉比赛或连败时心态掉得更慢，恢复得更快。',
+  '容易上头': '失利或处于逆风时心态容易下滑，连败期间需留意及时轮换调整。'
+};
+const FORM_DESC = ['状态冰冷：当前手感低迷，出场战力明显下滑','状态偏冷：近期手感欠佳，出场战力略有折扣','状态平稳：保持常规训练与比赛水准','状态火热：手感出色，出场战力获得加成','状态爆棚：巅峰手感，出场战力大幅提升'];
+const MENTAL_DESC = ['心态崩盘：高压局发挥严重受限，极易出现失误','心态动摇：关键时刻容易保守或上头','心态平稳：正常应对常规与高压对局','心态自信：顺逆风都能稳定执行战术','心态坚如磐石：决胜局与高压时刻抗压拉满'];
+function formChip(p, short){ if(!p) return ''; const t = formTier(p); return `<span class="tchip ${TIER_CLS(t)}" data-tip-title="状态 · ${FORM_TIERS[t+2]}" data-tip="${esc(FORM_DESC[t+2]||'')}">${short?'':'状态 '}<b>${FORM_TIERS[t+2]}</b></span>`; }
+function mentalChip(p, short){ if(!p) return ''; const t = mentalTier(p); return `<span class="tchip m ${TIER_CLS(t)}" data-tip-title="心态 · ${MENTAL_TIERS[t+2]}" data-tip="${esc(MENTAL_DESC[t+2]||'')}">${short?'':'心态 '}<b>${MENTAL_TIERS[t+2]}</b></span>`; }
+function traitChips(p){ if(!p) return ''; return playerTraits(p).tags.map(x=>`<span class="trchip ${x.c}" data-tip-title="${esc(x.t)}" data-tip="${esc(TRAIT_TIPS[x.t]||'选手历史特质词条')}">${esc(x.t)}</span>`).join(''); }
 // 熟练度显示档位：优先用后端 playerProfTier（未经职业出场验证的旧随机高熟练不会被标成招牌）
 function proTier(p, c, v){
   const val = v!=null ? v : champProfVal(p, c);
@@ -1043,7 +1358,7 @@ function poolChipsHtml(p, opts={}){
   const list = (p && Array.isArray(p.champs) ? p.champs : []).filter(e=>e && e.c);
   const shown = opts.limit ? list.slice(0, opts.limit) : list;
   const html = shown.map(e=>{ const v = champProfVal(p, e.c); const ti = proTier(p, e.c, v);
-    return `<span class="pl-${ti.cls}" title="${esc(ti.name)} ${Math.round(v)}/100">${ti.icon?ti.icon+' ':''}${esc(champName(e.c))}${opts.val?' '+Math.round(v):''}</span>`; }).join('');
+    return `<span class="pl-${ti.cls}" data-tip-title="${esc(champName(e.c))} · ${esc(ti.name)}" data-tip="熟练度 ${Math.round(v)}/100，熟练度越高在 BP 与实战中的发挥越强">${ti.icon?ti.icon+' ':''}${esc(champName(e.c))}${opts.val?' '+Math.round(v):''}</span>`; }).join('');
   return html + (opts.limit && list.length>opts.limit ? `<span class="pl-more">+${list.length-opts.limit}</span>` : '');
 }
 // ================= 能力细分（引擎提供 p.attrs；缺失时整块隐藏，见 docs/CODEX_SUBSTATS_SPEC.md） =================
@@ -1065,7 +1380,7 @@ function specialtyOf(p){
 }
 function specialtyChip(p){
   const k = specialtyOf(p); if(!k) return '';
-  return `<small class="sp-chip sp-${k}" title="特长：${attrCn(k)} ${Math.round(p.attrs[k])}（${ATTR_TIP[k]||''}）">${attrCn(k)}</small>`;
+  return `<small class="sp-chip sp-${k}" data-tip-title="特长 · ${attrCn(k)} ${Math.round(p.attrs[k])}" data-tip="${esc(ATTR_TIP[k]||'')}">${attrCn(k)}</small>`;
 }
 function attrRadarSvg(p){
   const keys = attrKeys(), n = keys.length, R = 58, cx = 84, cy = 80;
@@ -1195,8 +1510,31 @@ VIEWS.replays = () => {
   </section>`;
 };
 
-// ---------- 设置（回放 / 规则 / 账号与存档 合并入口） ----------
-const SET_TABS = [['replays','回放'],['game','对局'],['rules','规则'],['sys','账号与存档']];
+// ---------- 设置（回放 / 对局 / 音频 / 规则 / 账号与存档 合并入口） ----------
+const SET_TABS = [['replays','回放'],['game','对局'],['audio','音频'],['rules','规则'],['sys','账号与存档']];
+VIEWS.audio = () => {
+  const muted = typeof BGM!=='undefined' && BGM.isMuted();
+  const vol = typeof BGM!=='undefined' ? Math.round(BGM.getVolume()*100) : 55;
+  const tracks = typeof BGM!=='undefined' ? BGM.TRACKS : [];
+  return `<section class="card set-audio"><h2>背景音乐与战歌</h2>
+    <p class="muted">默认内置五套风格合成编曲；你也可以为任意场景导入本机 MP3/OGG 原曲（例如第三把《开天》、第五把《Silver Scrapes》），导入后持久保存在本设备并优先播放。</p>
+    <div class="bgm-ctrl-row">
+      <button type="button" class="btn sm ${muted?'ghost':''}" data-a="toggleBgm">${muted?'🔇 背景音乐已关闭（点击开启）':'♪ 背景音乐已开启（点击静音）'}</button>
+      <label class="bgm-vol-wrap"><span>音量 <b>${vol}%</b></span><input type="range" min="0" max="100" value="${vol}" class="bgm-vol-slider"></label>
+    </div>
+    <div class="bgm-track-list">${tracks.map(t=>{
+      const hasCustom = typeof BGM!=='undefined' && BGM.hasCustom(t.key);
+      return `<div class="bgm-tr-row">
+        <div class="bgm-tr-info"><b>${esc(t.name)}</b><small class="muted">${esc(t.desc)} · 文件名 <code>${esc(t.key)}.mp3</code></small></div>
+        <div class="bgm-tr-acts">
+          <span class="bgm-src-tag ${hasCustom?'custom':''}">${hasCustom?'已导入本地音频':'内置编曲 / assets'}</span>
+          <label class="btn sm ghost">导入音频<input type="file" class="bgm-imp" data-track="${esc(t.key)}" accept="audio/*" hidden></label>
+          ${hasCustom?`<button type="button" class="btn sm ghost" data-a="bgmResetTrack" data-track="${esc(t.key)}">恢复内置</button>`:''}
+        </div>
+      </div>`;
+    }).join('')}</div>
+  </section>`;
+};
 // 设置 › 对局：玩家每手 BP（禁用与选人）时限
 VIEWS.game = () => {
   const cur = bpTurnSeconds(), level = aiBpLevel();
@@ -1326,7 +1664,7 @@ function regionalTagsHtml(p){
     const games = Number(t && t.games) || 0;
     const cls = edge>0 ? 'up' : edge<0 ? 'dn' : '';
     const pts = `${edge>0?'+':''}${Math.round(edge*10)/10}`;
-    return `<span class="rg-tag ${cls}" title="国际赛对阵 ${esc(t.region||'')} 赛区：${edge<0?'低于':'高于'}赛前预期 ${Math.abs(Math.round(edge*10)/10)} 个百分点，样本 ${games} 局">${esc(t.label||t.region||'')} <b>${pts}%</b> <small>${games} 局</small></span>`;
+    return `<span class="rg-tag ${cls}" data-tip-title="外战标签 · ${esc(t.label||t.region||'')}" data-tip="国际赛对阵 ${esc(t.region||'')} 赛区：${edge<0?'低于':'高于'}赛前预期 ${Math.abs(Math.round(edge*10)/10)} 个百分点，样本 ${games} 局">${esc(t.label||t.region||'')} <b>${pts}%</b> <small>${games} 局</small></span>`;
   }).join(' ');
 }
 // 选手荣誉（引擎接口 playerHonors）：逐条列出 FMVP 与冠军（赛事＋年份＋当时战队），以及单局 MVP 次数
@@ -1401,7 +1739,7 @@ function worldsHistoryHtml(){
 function bondTagsHtml(key, opts={}){
   const bt = typeof teamBondTags==='function' ? teamBondTags(key) : {tags:[]};
   if(!bt.tags.length) return opts.full ? '<p class="muted bt-none">首发中还没有同队满 1 年的搭档，暂无羁绊词条。</p>' : '';
-  return `<div class="bt-row">${bt.tags.map(t=>`<span class="bt-tag bt-${t.key}" title="${esc(t.desc)}">${ico('chem')} <b>${esc(t.label)}</b>${opts.full?` <small>${t.members.map(esc).join(' · ')}</small>`:''}</span>`).join('')}</div>
+  return `<div class="bt-row">${bt.tags.map(t=>`<span class="bt-tag bt-${t.key}" data-tip-title="羁绊 · ${esc(t.label)}" data-tip="${esc(t.desc)}">${ico('chem')} <b>${esc(t.label)}</b>${opts.full?` <small>${t.members.map(esc).join(' · ')}</small>`:''}</span>`).join('')}</div>
     ${opts.full?`<ul class="bt-desc">${bt.tags.map(t=>`<li><b>${esc(t.label)}</b>：${esc(t.desc)}</li>`).join('')}</ul>`:''}`;
 }
 function playerMatesHtml(p){
@@ -1466,15 +1804,28 @@ function enterNextGamePhase(M){
     M.phase = 'solo_pick';
     return;
   }
-  // 非 1v1 局：由上一局败者直接选边（蓝色方固定 BP 先手，红色方固定 BP 后手）
+  // 非 1v1 局：由上一局败者选边（无论我方还是对手选边，均停在赛前准备页，玩家可先暂离回主页，确认进入 BP 后才锁定）
+  M.aiChosenBlue = null; M.aiChosenSide = null;
   if(M.chooser === me){
     M.phase = 'choose';
   } else {
     const opSide = aiChooseSide(m[op==='A'?'a':'b'], m[me==='A'?'a':'b'], M.locked, matchCtx(M).gameSeed);
     const blue = opSide === 'blue' ? op : me;
-    setupDraft(blue);
-    toast(`对手拥有选边权，选择了${opSide==='blue'?'蓝色方（BP先手）':'红色方（BP后手）'}，本局你位于${blue===me?'蓝色方（BP先手）':'红色方（BP后手）'}`);
+    M.aiChosenBlue = blue;
+    M.aiChosenSide = opSide;
+    M.phase = 'choose';
   }
+}
+function canSuspendMatch(M){
+  if(!M) return false;
+  if(M.phase === 'solo_pick') return true;
+  if(M.phase === 'solo_watch' && !!M.solo) return true;
+  if(M.phase === 'choose') return true;
+  if(M.phase === 'result'){
+    const need = Math.ceil((M.item?.m?.bo || 1)/2);
+    return Math.max(M.wa, M.wb) < need;
+  }
+  return false;
 }
 function beginUserMatch(item){
   const m=item.m; const me = m.a===S.user?'A':'B';
@@ -1669,9 +2020,9 @@ function renderSideColumn(M, d, side, cur, isBlue){
     const trList = p ? playerTraits(p).tags.map(x=>x.t) : [];
     const hoverInfo = p ? `${playerTag(p)} · 状态:${FORM_TIERS[fT+2]} · 心态:${MENTAL_TIERS[mT+2]}${trList.length?' · 特质:'+trList.join('/'):''}${canSwap?'（点击可摇摆换位）':''}` : '';
     // BP 内选手槽位极简状态提示（仅高/低异常状态显示小圆点，完整状态/心态/特质悬停可见，避免堆叠冗杂）
-    const miniDot = !p ? '' : fT>=2 ? `<i class="st-dot hot" title="${esc(hoverInfo)}"></i>` : fT<=-2 ? `<i class="st-dot cold" title="${esc(hoverInfo)}"></i>` : mT<=-2 ? `<i class="st-dot tilt" title="${esc(hoverInfo)}"></i>` : '';
+    const miniDot = !p ? '' : fT>=2 ? `<i class="st-dot hot" data-tip="${esc(hoverInfo)}"></i>` : fT<=-2 ? `<i class="st-dot cold" data-tip="${esc(hoverInfo)}"></i>` : mT<=-2 ? `<i class="st-dot tilt" data-tip="${esc(hoverInfo)}"></i>` : '';
 
-    return `<div class="pk-slot ${c?'locked':''} ${isPreview?'picking':''} ${isSwapSrc?'swap-src':''} ${isSwapTarget?'swap-dst':''} ${canSwap&&(c||M.swapFrom)?'swappable':''}" ${swapAttr} title="${esc(hoverInfo)}">
+    return `<div class="pk-slot ${c?'locked':''} ${isPreview?'picking':''} ${isSwapSrc?'swap-src':''} ${isSwapTarget?'swap-dst':''} ${canSwap&&(c||M.swapFrom)?'swappable':''}" ${swapAttr} data-tip="${esc(hoverInfo)}">
       <div class="pk-ava-wrap">
         ${c ? champAvatar(c,'sm')
             : (isPreview && isMe && M.sel) ? `${champAvatar(M.sel,'sm preview')}<span class="preview-tag">预选</span>`
@@ -1864,6 +2215,7 @@ function matchScreen(){
     `<span class="ph-step ${idx<phIdx?'done':idx===phIdx?'cur':''} ${idx%2===0?'is-ban':'is-pick'}">${lb}</span>`
   ).join('');
 
+  const allowSuspend = canSuspendMatch(M);
   // 顶部职业转播 + 海克斯大屏顶栏
   const head = `<header class="mh-lol">
     <div class="mh-team left ${d?'is-blue':''}">
@@ -1875,7 +2227,9 @@ function matchScreen(){
       ${d&&M.phase!=='live'?`<div class="ph-track">${stepPills}</div>`:''}
       <div class="fearless-row">
         <button class="fl-btn ${M.showLocked?'on':''}" data-a="toggleLocked">${ico('chain')} 无畏征召已锁 <b>${M.locked.length}</b> 名英雄 ${M.locked.length?(M.showLocked?'▲':'▼'):''}</button>
+        ${allowSuspend ? `<button class="fl-btn fl-home" data-a="suspendMatch" data-tip="暂时返回主页查看赛程、资料或轮换替补，进入 BP 后将不可返回">🏠 暂离回主页</button>` : ''}
         ${refreshBtnHtml('fl-btn')}
+        ${bgmBtnHtml()}
       </div>
     </div>
     <div class="mh-team right ${d?'is-red':''}">
@@ -1929,7 +2283,8 @@ function matchScreen(){
         </div>
         <div class="solo-go-row">
           <button class="lock-btn is-pick big-go" data-a="startSolo">⚔ 开始峡谷 1v1 选边赛</button>
-          <button class="hex-btn ghost" data-a="skipSolo" title="用上面选定的选手和英雄直接得出 1v1 结果，之后照常选边和 BP">跳过 1v1，直接看结果</button>
+          <button class="hex-btn ghost" data-a="skipSolo" data-tip="用上面选定的选手和英雄直接得出 1v1 结果，之后照常选边和 BP">跳过 1v1，直接看结果</button>
+          <button class="hex-btn ghost" data-a="suspendMatch">🏠 暂离回主页</button>
         </div>
         ${intelPanel(M)}
       </div>
@@ -1969,10 +2324,11 @@ function matchScreen(){
             <div class="choose-cards single">
               <button class="hex-choice blue" data-a="chooseSideOnly" data-c="blue"><b>选择 蓝色方</b><small>BP 先手 · 一楼优先抢版本强势英雄</small></button>
               <button class="hex-choice red" data-a="chooseSideOnly" data-c="red"><b>选择 红色方</b><small>BP 后手 · 掌控五楼康特 Counter 位</small></button>
-            </div>`
+            </div>
+            <div class="solo-go-row" style="margin-top:10px"><button class="hex-btn ghost" data-a="suspendMatch">🏠 暂离回主页</button></div>`
           : `
             <p class="hex-sub">对手已选择 <b>${M.soloAiBlue===opp?'蓝色方（BP 先手）':'红色方（BP 后手）'}</b>，本局你将位于 <b>${M.soloAiBlue===M.me?'蓝色方（BP 先手）':'红色方（BP 后手）'}</b>。</p>
-            <button class="lock-btn is-pick" data-a="soloEnterDraft">进入 BP 阶段 ▶</button>`}
+            <div class="solo-go-row"><button class="lock-btn is-pick" data-a="soloEnterDraft">进入 BP 阶段 ▶</button><button class="hex-btn ghost" data-a="suspendMatch">🏠 暂离回主页</button></div>`}
         </div>
         ${intelPanel(M)}
         <details class="solo-log"><summary>对线全过程</summary><div class="solo-feed">${s.log.slice().reverse().map(f=>`<div class="solo-line ${f.side==='A'?'sa':f.side==='B'?'sb':''} ${f.hl?'hl':''}"><span class="sl-t">${esc(f.t)}</span><span class="sl-tag">${esc(f.tag)}</span><span class="sl-txt">${esc(f.text)}</span></div>`).join('')}</div></details>
@@ -1985,17 +2341,29 @@ function matchScreen(){
     return `<div class="match hex mode-live">${head}${Watch.shell5()}</div>`;
   }
 
-  // -------- 阶段 1：经典蓝先红后选边（仅在第 2–4 局我方为上一局败者时显示） --------
+  // -------- 阶段 1：第 2–5 局赛前准备与选边（我方选边或展示对手选边结果，确认进入 BP 后不可返回主页） --------
   if(M.phase==='choose'){
+    const myChoice = M.chooser === M.me;
+    const aiSideBlue = M.aiChosenSide === 'blue';
+    const myIsBlue = M.aiChosenBlue === M.me;
     return `<div class="match hex ${modeCls}">${head}
       <div class="hex-panel choose-panel">
-        <div class="hex-eyebrow">经典职业选边规则 · 败者选边</div>
-        <h2>你拥有本局选边权</h2>
-        <p class="hex-sub">请选择本局地图阵营：<b>蓝色方固定为 BP 先手</b>，<b>红色方固定为 BP 后手（五楼康特位）</b>。</p>
-        <div class="choose-cards single">
-          <button class="hex-choice blue" data-a="chooseSideOnly" data-c="blue"><b>选择 蓝色方</b><small>BP 先手 · 一楼先抢核心英雄</small></button>
-          <button class="hex-choice red" data-a="chooseSideOnly" data-c="red"><b>选择 红色方</b><small>BP 后手 · 握有五楼康特位</small></button>
-        </div>
+        <div class="hex-eyebrow">第 ${M.games.length+1} 局赛前准备 · 败者选边规则</div>
+        ${myChoice ? `
+          <h2>你拥有本局选边权</h2>
+          <p class="hex-sub">请选择本局地图阵营：<b>蓝色方固定为 BP 先手</b>，<b>红色方固定为 BP 后手（五楼康特位）</b>。进入 BP 后将无法暂离返回主页。</p>
+          <div class="choose-cards single">
+            <button class="hex-choice blue" data-a="chooseSideOnly" data-c="blue"><b>选择 蓝色方</b><small>BP 先手 · 一楼先抢核心英雄</small></button>
+            <button class="hex-choice red" data-a="chooseSideOnly" data-c="red"><b>选择 红色方</b><small>BP 后手 · 握有五楼康特位</small></button>
+          </div>
+          <div class="solo-go-row" style="margin-top:10px"><button class="hex-btn ghost" data-a="suspendMatch">🏠 暂离回主页</button></div>`
+        : `
+          <h2>对手已完成本局选边</h2>
+          <p class="hex-sub">对手拥有选边权并选择了 <b>${aiSideBlue?'蓝色方（BP 先手）':'红色方（BP 后手）'}</b>，本局你将位于 <b>${myIsBlue?'蓝色方（BP 先手）':'红色方（BP 后手）'}</b>。你可以先暂离回主页查看情报或轮换替补，确认进入 BP 后不可返回。</p>
+          <div class="solo-go-row">
+            <button class="lock-btn is-pick big-go" data-a="aiSideEnterDraft">进入第 ${M.games.length+1} 局 BP ▶</button>
+            <button class="hex-btn ghost" data-a="suspendMatch">🏠 暂离回主页</button>
+          </div>`}
         ${intelPanel(M)}
       </div>
     </div>`;
@@ -2290,7 +2658,8 @@ function matchScreen(){
         ${fin
           ? `<div class="series-fin">系列赛结束：${teamTag(m.a)} <b>${M.wa} : ${M.wb}</b> ${teamTag(m.b)}</div>
              <button class="lock-btn is-pick" data-a="finishSeries">确认赛果并返回 ▶</button>`
-          : `<button class="lock-btn is-pick" data-a="nextGame">进入第 ${M.games.length+1} 局（无畏征召累计锁定 ${M.locked.length} 人）▶</button>`}
+          : `<button class="lock-btn is-pick" data-a="nextGame">进入第 ${M.games.length+1} 局（无畏征召累计锁定 ${M.locked.length} 人）▶</button>
+             <button class="hex-btn ghost" data-a="suspendMatch">🏠 暂离回主页</button>`}
       </div>
     </section>`;
   }
@@ -2331,6 +2700,16 @@ function endUserGame(g){
   stopBpClock();
 }
 
+function guardMatchActive(){
+  if(UI.match){ toast('当前系列赛进行中，请先返回完成比赛'); return true; }
+  return false;
+}
+function checkLineupBeforeMatch(){
+  const ps = lineupProblems(S.user);
+  if(ps.length){ toast('请先修复阵容问题：'+ps.join('；')); return false; }
+  return true;
+}
+
 // ================= 交互 =================
 // 本队真实新秀出道：选择留下或放进自由市场；阵容已满时先挑一名放走的选手
 function rookieChoiceModal(){
@@ -2349,7 +2728,11 @@ const ACT = {
   rookieKeep:d=>{ const r=classicRookieDecide(d.p, true); if(r.need==='drop'){ UI.rookieDrop={pid:d.p}; UI.modal=rookieChoiceModal; render(); return; } UI.rookieDrop=null; UI.modal=null; save(); render(); },
   rookieKeepDrop:d=>{ const r=classicRookieDecide(d.p, true, d.d); if(!r.ok){ toast(r.msg); return; } UI.rookieDrop=null; UI.modal=null; save(); render(); },
   rookieRelease:d=>{ classicRookieDecide(d.p, false); UI.rookieDrop=null; UI.modal=null; save(); render(); },
-  view:d=>{ if(['replays','game','rules','sys'].includes(d.v)){ UI.setTab=d.v; UI.view='settings'; } else UI.view=d.v; UI.evSel=null; render(); },
+  view:d=>{ UI.moreNav=false; if(['replays','game','audio','rules','sys'].includes(d.v)){ UI.setTab=d.v; UI.view='settings'; } else UI.view=d.v; UI.evSel=null; render(); },
+  toggleMoreNav:()=>{ UI.moreNav=!UI.moreNav; render(); },
+  closeMoreNav:()=>{ UI.moreNav=false; render(); },
+  toggleBgm:()=>{ if(typeof BGM!=='undefined') BGM.toggleMute(); render(); },
+  bgmResetTrack:async d=>{ if(typeof BGM!=='undefined'){ await BGM.clearCustom(d.track); render(); toast('已恢复内置合成曲目'); } },
   setTab:d=>{ UI.setTab=d.t; render(); },
   dbRegion:d=>{ UI.db={region:d.r, team:null}; render(); },
   dbTeam:d=>{ const t=T(d.k); UI.db={region:t?t.region:(UI.db||{}).region, team:d.k}; render(); },
@@ -2358,31 +2741,36 @@ const ACT = {
   rsPlayer:d=>{ UI.modal=dbPlayerModal(d.p,{manage:true}); render(); },
   authTab:d=>{ UI.authTab=d.t; UI.verifyEmail=null; render(); },
   cancelOtp:()=>{ UI.verifyEmail=null; render(); },
-  enterGuest:()=>{ UI.entry='lobby'; UI.pickTeam=false; UI.verifyEmail=null; render(); },
-  enterLobby:()=>{ UI.entry='lobby'; UI.pickTeam=false; render(); },
-  backToGate:()=>{ UI.entry='gate'; UI.pickTeam=false; render(); },
-  showNewTeam:()=>{ UI.pickTeam=true; render(); },
+  enterGuest:()=>{ UI.entry='lobby'; UI.pickMode=false; UI.pickTeam=false; UI.verifyEmail=null; render(); },
+  enterLobby:()=>{ UI.entry='lobby'; UI.pickMode=false; UI.pickTeam=false; render(); },
+  backToGate:()=>{ UI.entry='gate'; UI.pickMode=false; UI.pickTeam=false; render(); },
+  showNewTeam:()=>{ UI.pickMode=true; UI.pickTeam=false; render(); },
   lobbyTab:d=>{ UI.lobbyTab = d.t==='settings' ? 'settings' : 'saves'; render(); },
   lobbySetTab:d=>{ UI.lobbySetTab = d.t; render(); },
   slotContinue:async d=>{
     const n = SaveSlots.valid(d.n); if(!n) return;
-    if(await load(n)){ UI.view='home'; render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); }
+    if(await load(n)){ UI.view='home'; UI.pickMode=false; UI.pickTeam=false; UI.matchSuspended=false; render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); }
     else { setSlotSummary(n,null); toast(`存档 ${n} 是空的`); }
   },
   slotNew:d=>{
     const n = SaveSlots.valid(d.n); if(!n) return;
-    const go = () => { SaveSlots.active = n; UI.modal = null; UI.pickTeam = true; render(); };
+    const go = () => { SaveSlots.active = n; UI.modal = null; UI.pickMode = true; UI.pickTeam = false; render(); };
     if(!UI.slots[n]) return go();
-    UI.modal=()=>`<h3>覆盖存档 ${n}？</h3><p>选好新战队后，存档 ${n}（${esc(UI.slots[n].team||'')} · ${UI.slots[n].year||''} 赛季）原来的进度会被新档替换${CloudSync.isLoggedIn()?'，云端那一份也会同步成新档':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotNew" data-n="${n}">继续，去选战队</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
+    UI.modal=()=>`<h3>覆盖存档 ${n}？</h3><p>选好新模式和战队后，存档 ${n}（${esc(UI.slots[n].team||'')} · ${UI.slots[n].year||''} 赛季）原来的进度会被新档替换${CloudSync.isLoggedIn()?'，云端那一份也会同步成新档':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotNew" data-n="${n}">继续，去选模式</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
     render();
   },
-  doSlotNew:d=>{ const n = SaveSlots.valid(d.n); if(!n) return; SaveSlots.active = n; UI.modal = null; UI.pickTeam = true; render(); },
+  doSlotNew:d=>{ const n = SaveSlots.valid(d.n); if(!n) return; SaveSlots.active = n; UI.modal = null; UI.pickMode = true; UI.pickTeam = false; render(); },
+  chooseGameMode:d=>{ UI.newMode = d.m==='classic'?'classic':'modern'; UI.pickMode = false; UI.pickTeam = true; render(); },
+  backToMode:()=>{ UI.pickTeam = false; UI.pickMode = true; render(); },
+  cancelNewMode:()=>{ UI.pickMode = false; UI.pickTeam = false; UI.modal = null; render(); },
   slotDelete:d=>{
+    if(guardMatchActive()) return;
     const n = SaveSlots.valid(d.n); if(!n) return;
     UI.modal=()=>`<h3>删除存档 ${n}？</h3><p>删除后无法恢复${CloudSync.isLoggedIn()?'，账号云端的这一份也会一起删除':''}。想保留的话可以先导出。</p><div class="btns"><button class="btn" data-a="doSlotDelete" data-n="${n}">确定删除</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
     render();
   },
   doSlotDelete:async d=>{
+    if(guardMatchActive()) return;
     const n = SaveSlots.valid(d.n); if(!n) return;
     UI.modal = null;
     if(S && n===SaveSlots.active){ S = null; backToLobby(); }
@@ -2397,12 +2785,12 @@ const ACT = {
     if(!txt){ toast(`存档 ${n} 是空的`); return; }
     openExportModal(txt, n);
   },
-  toLobby:async()=>{ backToLobby(); render(); await refreshSlots(); render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); },
-  cancelNewTeam:()=>{ UI.pickTeam=false; UI.modal=null; render(); },
-  newgame:d=>{ if(UI.newMode==='classic') newClassicGame(d.k); else newGame(d.k); save(); UI.view='home'; UI.pickTeam=false; render(); },
+  toLobby:async()=>{ if(guardMatchActive()) return; backToLobby(); render(); await refreshSlots(); render(); if(CloudSync.isLoggedIn()) CloudSync.syncOnLaunch(false); },
+  cancelNewTeam:()=>{ UI.pickMode=false; UI.pickTeam=false; UI.modal=null; render(); },
+  newgame:d=>{ if(UI.newMode==='classic') newClassicGame(d.k); else newGame(d.k); save(); UI.view='home'; UI.pickMode=false; UI.pickTeam=false; render(); },
   newMode:d=>{ UI.newMode=d.m; render(); },
-  comeback:d=>{ const r=classicComeback(d.p, S.user); toast(r.msg); if(r.ok){ save(); } render(); },
-  switchTeam:d=>{ const r=classicSwitchTeam(d.k); toast(r.msg); if(r.ok){ save(); UI.view='home'; } render(); },
+  comeback:d=>{ if(guardMatchActive()) return; const r=classicComeback(d.p, S.user); toast(r.msg); if(r.ok){ save(); } render(); },
+  switchTeam:d=>{ if(guardMatchActive()) return; const r=classicSwitchTeam(d.k); toast(r.msg); if(r.ok){ save(); UI.view='home'; } render(); },
   customTeamOpen:()=>{ UI.modal=customTeamModal; render(); },
   customTeamCreate:()=>{
     const name=(document.getElementById('ct-name')?.value||'').trim();
@@ -2413,8 +2801,12 @@ const ACT = {
     const t=startLplTeams().find(x=>x.short===seat); if(!t){ toast('请选择接替的席位'); return; }
     if(UI.newMode==='classic') newClassicGame(seat, {custom:{name, short, seatShort:t.short}}); else newGame(seat, {custom:{name, short, seatShort:t.short}});
     save();
-    UI.modal=null; UI.view='roster'; UI.pickTeam=false; render(); toast(`${short} 成立！先去转会市场签下 5 名首发吧`);
+    UI.modal=null; UI.view='roster'; UI.pickMode=false; UI.pickTeam=false; render(); toast(`${short} 成立！先去转会市场签下 5 名首发吧`);
   },
+  homeEvResult:d=>{ UI.modal = homeEventModal(d.idx, d.y); render(); },
+  homeEvYear:d=>{ UI.modal = homeEventModal(0, d.y); render(); },
+  homeArchive:()=>{ const a=S.seasonArchive||[]; const y=a.length?a[a.length-1].year:S.year; UI.modal = homeEventModal(0, y); render(); },
+  goEventTab:d=>{ UI.evSel = +d.i; UI.view = 'events'; UI.modal = null; render(); },
   continue:d=>ACT.slotContinue({n:(d&&d.n)||SaveSlots.active}),
   openAccount:()=>{ if(S){ UI.view='settings'; UI.setTab='sys'; UI.modal=null; } else { UI.entry='lobby'; UI.pickTeam=false; UI.lobbyTab='settings'; UI.lobbySetTab='acct'; UI.modal=null; } render(); },
   cloudSignIn:async()=>{
@@ -2512,20 +2904,68 @@ const ACT = {
   selTrainPid:d=>{ UI.trainPid=d.p; render(); },
   toggleTrain:d=>{ toggleTrainChamp(d.p, d.c); save(); render(); },
   closeModal:()=>{ UI.modal=null; UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; render(); },
-  endWindow:()=>{ if(isRosterSetup(curEvent())) return ACT.finishSetup(); curEvent().done=true; aiTransfers(4); advanceEvent(); save(); render(); },
-  finishSetup:()=>{ const r=finishRosterSetup(); if(r.ok) save(); toast(r.msg); },
-  nextEvent:()=>{ advanceEvent(); save(); render(); },
-  renew:d=>{ renewPlayer(d.p); save(); render(); },
-  newSeason:()=>{ if(inFinancialCrisis()){ toast(`财政危机：还差 ${fmtMoney(crisisShortfall())}，先出售选手`); return; } finishOffseason(); save(); render(); toast(`${S.year} 赛季开始！`); },
-  fireSale:()=>{ const sold=forcedFireSale(S.user); save(); render(); toast(sold.length?`强制甩卖 ${sold.length} 名选手，预算 ${fmtMoney(T(S.user).budget)}`:'没有队伍接盘，已解除限制'); },
+  endWindow:()=>{ if(guardMatchActive()) return; if(isRosterSetup(curEvent())) return ACT.finishSetup(); curEvent().done=true; aiTransfers(4); advanceEvent(); save(); render(); },
+  finishSetup:()=>{ if(guardMatchActive()) return; const r=finishRosterSetup(); if(r.ok) save(); toast(r.msg); },
+  nextEvent:()=>{ if(guardMatchActive()) return; advanceEvent(); maybeOpenYouthModal(); save(); render(); },
+  renew:d=>{ const r=renewPlayer(d.p); if(r && r.ok===false){ toast(r.msg); return; } save(); render(); },
+  newSeason:()=>{
+    if(guardMatchActive()) return;
+    if(typeof hasUndecidedYouth==='function' && hasUndecidedYouth()){
+      UI.modal = youthConfirmModal; render(); toast('请先确认俱乐部青训新人的去留'); return;
+    }
+    if(inFinancialCrisis()){ UI.modal = finCrisisModal; render(); return; }
+    finishOffseason(); save(); render(); toast(`${S.year} 赛季开始！`);
+  },
+  fireSale:()=>{
+    const sold = forcedFireSale(S.user);
+    save(); render();
+    toast(sold.length ? `强制甩卖 ${sold.length} 名选手，当前预算 ${fmtMoney(T(S.user).budget)}（全队心态 -1.5）` : `董事会已注资兜底至 ${fmtMoney(finCrisisLine())}（全队心态 -1.5）`);
+  },
+  crisisGoSell:()=>{ UI.modal=null; UI.offTab='contract'; render(); },
+  forceCrisisNewSeason:()=>{
+    UI.modal=null;
+    forcedFireSale(S.user);
+    finishOffseason();
+    save(); render();
+    toast(`已完成董事会强制重组，${S.year} 赛季开始！`);
+  },
+  openYouthModal:()=>{ UI.modal = youthConfirmModal; render(); },
+  youthAccept:d=>{ const r=decideYouthPlayer(d.p,'accept'); if(r.ok) save(); toast(r.msg); render(); },
+  youthReserve:d=>{ const r=decideYouthPlayer(d.p,'reserve'); if(r.ok) save(); toast(r.msg); render(); },
+  youthReplace:d=>{
+    const sel = document.getElementById('youth-rep-'+d.p);
+    const repPid = sel ? sel.value : '';
+    const r = decideYouthPlayer(d.p,'accept',repPid);
+    if(r.ok) save(); toast(r.msg); render();
+  },
+  youthDecline:d=>{ const r=decideYouthPlayer(d.p,'decline'); if(r.ok) save(); toast(r.msg); render(); },
   enterMatch:()=>{
+    if(UI.match) return ACT.resumeMatch();
     const it = nextReadyMatch();
     if(!it || !userInvolved(it.m)){ render(); return; }
     const ps = lineupProblems(S.user);
     if(ps.length){ toast('无法开赛：'+ps.join('；')); return; }
+    UI.matchSuspended = false;
     beginUserMatch(it);
   },
+  suspendMatch:()=>{
+    if(!UI.match || !canSuspendMatch(UI.match)){ toast('进入 BP 或比赛进行中不可返回主页'); return; }
+    Watch.stop(); stopBpClock();
+    UI.matchSuspended = true;
+    UI.view = 'home';
+    render();
+    toast('已暂离比赛，可查看主页或轮换替补；点顶部横幅随时返回');
+  },
+  resumeMatch:()=>{
+    if(!UI.match) return;
+    if(!checkLineupBeforeMatch()){ UI.view='roster'; render(); return; }
+    UI.matchSuspended = false;
+    UI.moreNav = false;
+    UI.modal = null;
+    render();
+  },
   nextAiMatch:()=>{
+    if(guardMatchActive()) return;
     if(typeof playNextAiMatch!=='function') return;
     const it = nextReadyMatch();
     if(!it || userInvolved(it.m)){ render(); return; }
@@ -2534,6 +2974,7 @@ const ACT = {
     if(m && m.w) toast(`${teamName(m.a)} ${m.s[0]}:${m.s[1]} ${teamName(m.b)}（${m.label}）`);
   },
   simMyMatch:()=>{
+    if(guardMatchActive()) return;
     const it = nextReadyMatch();
     if(!it || !userInvolved(it.m) || !it.m.a || !it.m.b){ render(); return; }
     const ps = lineupProblems(S.user);
@@ -2547,6 +2988,7 @@ const ACT = {
   },
   // 快进：分批模拟，每批之间让出主线程，界面不会冻结，遮罩上实时显示进度
   skipToMine:async()=>{
+    if(guardMatchActive()) return;
     const ev = curEvent();
     if(!ev || !ev.started || ev.done) return;
     let n = 0, guard = 0;
@@ -2567,7 +3009,7 @@ const ACT = {
   },
   // 刷新：先把存档写盘，再重新载入页面并自动回到同一个存档位
   refreshApp:()=>{
-    if(UI.match){ UI.refreshAsk = true; render(); return; }
+    if(UI.match && !UI.matchSuspended){ UI.refreshAsk = true; render(); return; }
     doRefresh();
   },
   refreshCancel:()=>{ UI.refreshAsk = false; render(); },
@@ -2588,6 +3030,7 @@ const ACT = {
     render();
   },
   simStage:()=>{
+    if(guardMatchActive()) return;
     const ev = curEvent();
     if(!ev || !ev.started || !curSkipPhase()) return;
     const ps = lineupProblems(S.user);
@@ -2602,6 +3045,7 @@ const ACT = {
     }
   },
   skipPhase:()=>{
+    if(guardMatchActive()) return;
     const ph = curSkipPhase();
     if(!ph) return;
     const ps = lineupProblems(S.user);
@@ -2614,17 +3058,30 @@ const ACT = {
   },
   evSel:d=>{ UI.evSel=+d.i; render(); },
   evHist:()=>{ UI.evSel='hist'; render(); },
-  teamCard:d=>{ if(UI.match || !T(d.k)) return; UI.modal=teamCardModal(d.k); render(); },
+  teamCard:d=>{ if((UI.match && !UI.matchSuspended) || !T(d.k)) return; UI.modal=teamCardModal(d.k); render(); },
   showMatch:d=>{ UI.modal=matchDetail(d.m); render(); },
-  autoLineup:()=>{ autoLineup(S.user); save(); render(); },
-  setStarter:d=>{ T(S.user).lineup[d.r]=d.p; save(); render(); },
-  sell:d=>{ UI.modal=sellModal(d.p,bidsFor(d.p)); render(); },
-  acceptBid:d=>{ sellPlayer(d.p,d.t,+d.price); UI.modal=null; save(); render(); toast('出售成功'); },
-  release:d=>{ UI.modal=()=>`<h3>确定与 ${esc(playerTag(P(d.p)))} 解约？</h3><p>需支付半年薪违约金（${fmtMoney(P(d.p).salary*0.5)}），选手将成为自由球员。</p><div class="btns"><button class="btn" data-a="doRelease" data-p="${esc(d.p)}">确定解约</button><button class="btn ghost" data-a="closeModal">取消</button></div>`; render(); },
-  doRelease:d=>{ releasePlayer(d.p); UI.modal=null; save(); render(); },
-  startEv:()=>{ startEvent(); save(); render(); },
-  offer:d=>{ clearTimeout(UI._t); UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; UI.modal=offerModal(d.p); render(); },
-  doOffer:d=>{ const p=P(d.p); const cash=p.team?offerCashNow(p):0; const r=makeOffer(d.p,cash,UI.offerGive||null); if(r.ok){ UI.modal=null; UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; save(); } toast(r.msg); render(); },
+  autoLineup:()=>{
+    if(UI.match && !canSuspendMatch(UI.match)) return;
+    autoLineup(S.user);
+    if(UI.match && UI.match.phase==='solo_pick'){ const def=defaultSoloPick(S.user); UI.match.soloMyRole=def.role; UI.match.soloMyChamp=def.champ; }
+    save(); render();
+  },
+  setStarter:d=>{
+    if(UI.match && !canSuspendMatch(UI.match)) return;
+    T(S.user).lineup[d.r]=d.p;
+    if(UI.match && UI.match.phase==='solo_pick' && UI.match.soloMyRole===d.r){
+      const p=P(d.p);
+      UI.match.soloMyChamp=(p&&p.champs&&p.champs.length)?p.champs.slice().sort((a,b)=>b.p-a.p)[0].c:(CHAMP_KEYS.find(k=>CH[k].roles.includes(d.r))||CHAMP_KEYS[0]);
+    }
+    save(); render();
+  },
+  sell:d=>{ if(guardMatchActive()) return; UI.modal=sellModal(d.p,bidsFor(d.p)); render(); },
+  acceptBid:d=>{ if(guardMatchActive()) return; sellPlayer(d.p,d.t,+d.price); UI.modal=null; save(); render(); toast('出售成功'); },
+  release:d=>{ if(guardMatchActive()) return; UI.modal=()=>`<h3>确定与 ${esc(playerTag(P(d.p)))} 解约？</h3><p>需支付半年薪违约金（${fmtMoney(P(d.p).salary*0.5)}），选手将成为自由球员。</p><div class="btns"><button class="btn" data-a="doRelease" data-p="${esc(d.p)}">确定解约</button><button class="btn ghost" data-a="closeModal">取消</button></div>`; render(); },
+  doRelease:d=>{ if(guardMatchActive()) return; releasePlayer(d.p); UI.modal=null; save(); render(); },
+  startEv:()=>{ if(guardMatchActive()) return; startEvent(); save(); render(); },
+  offer:d=>{ if(guardMatchActive()) return; clearTimeout(UI._t); UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; UI.modal=offerModal(d.p); render(); },
+  doOffer:d=>{ if(guardMatchActive()) return; const p=P(d.p); const cash=p.team?offerCashNow(p):0; const r=makeOffer(d.p,cash,UI.offerGive||null); if(r.ok){ UI.modal=null; UI.offerCash=null; UI.offerCashRaw=null; UI.offerGive=null; save(); } toast(r.msg); render(); },
   export:()=>{ if(S) openExportModal(JSON.stringify(S), SaveSlots.active); },
   copyExp:()=>{ const t=document.getElementById('expt'); navigator.clipboard.writeText(t.value).then(()=>toast('已复制'),()=>{ t.select(); toast('请手动复制选中的文本'); }); },
   dlExp:()=>{ const ex=UI.exp||{}; try{ const b=new Blob([ex.text||''],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=ex.file||'lol-manager.json'; a.click(); }catch(e){ toast('当前环境不支持下载，请用复制'); } },
@@ -2643,6 +3100,7 @@ const ACT = {
   startSolo:()=>{
     const M=UI.match;
     if(!M || M.phase!=='solo_pick') return;   // 防止重复开赛/重复结算
+    if(!checkLineupBeforeMatch()) return;
     const m=M.item.m, me=M.me, op=me==='A'?'B':'A';
     const myTeamKey = m[me==='A'?'a':'b'], oppTeamKey = m[op==='A'?'a':'b'];
     const myLu = lineupMap(myTeamKey);
@@ -2693,12 +3151,21 @@ const ACT = {
   keepReplay:d=>{ const res = toggleKeepReplay(d.id); toast(res.msg); if(res.ok) save(); render(); },
   soloEnterDraft:()=>{
     const M=UI.match; if(!M) return;
+    if(!checkLineupBeforeMatch()) return;
     const blue = M.soloAiBlue || (M.me==='A'?'B':'A');
+    setupDraft(blue);
+    render();
+  },
+  aiSideEnterDraft:()=>{
+    const M=UI.match; if(!M || M.phase!=='choose') return;
+    if(!checkLineupBeforeMatch()) return;
+    const blue = M.aiChosenBlue || (M.me==='A'?'B':'A');
     setupDraft(blue);
     render();
   },
   chooseSideOnly:d=>{
     const M=UI.match, me=M.me, op=me==='A'?'B':'A';
+    if(!checkLineupBeforeMatch()) return;
     const blue = d.c==='blue' ? me : op;
     setupDraft(blue);
     render();
@@ -2774,7 +3241,7 @@ const ACT = {
     stopBpClock(); Watch.stop();
     finishSeries(m,M.wa,M.wb,M.games,true); afterMatch(M.item.st,m);
     const won=m.w===S.user; addNews(`${won?'✅':'❌'} ${teamName(m.a)} ${M.wa}:${M.wb} ${teamName(m.b)}（${m.label}）`);
-    UI.match=null; save(); render(); toast(won?'系列赛获胜！':'系列赛失利');
+    UI.match=null; UI.matchSuspended=false; save(); render(); toast(won?'系列赛获胜！':'系列赛失利');
   },
 };
 // 耗时的整段模拟（同步计算可能要好几秒）：点下后立即加锁并显示「模拟中…」遮罩，
@@ -2786,7 +3253,6 @@ function runBusy(label, fn){
   ov.className = 'busy-mask'; ov.setAttribute('role','status'); ov.setAttribute('aria-live','polite');
   ov.innerHTML = `<div class="busy-box"><i class="busy-spin"></i><b>${esc(label)}</b><small>请稍候，计算完成前点击无效</small></div>`;
   document.body.appendChild(ov);
-  // 等遮罩真正画出来再开始计算
   requestAnimationFrame(()=>setTimeout(()=>{
     const fail = err => { console.error(err); toast('模拟出错，可点「刷新」重新载入（进度已自动保存）'); };
     const done = () => setTimeout(()=>{ ov.remove(); UI.busy = false; }, 300);
@@ -2797,15 +3263,41 @@ function runBusy(label, fn){
   }, 0));
 }
 document.addEventListener('click', e=>{
-  const el=e.target.closest('[data-a]');
-  if(UI.busy){ if(el || e.target.closest('.busy-mask')){ e.preventDefault(); e.stopPropagation(); } return; }
-  if(!el) return; const a=el.dataset.a, f=ACT[a]; if(!f) return;
+  if(UI.busy){
+    if(e.target.closest('[data-a]') || e.target.closest('.busy-mask')){ e.preventDefault(); e.stopPropagation(); }
+    return;
+  }
+  if(typeof BGM!=='undefined') BGM.unlock();
+  // 手机触屏点击词条徽章时优先展示海克斯解释框，不误触外层选手卡详情
+  if(window.matchMedia && matchMedia('(hover: none)').matches){
+    const tipEl = e.target.closest('.trchip[data-tip], .tchip[data-tip], .bt-tag[data-tip], .rg-tag[data-tip], .sp-chip[data-tip], .rs-pool [data-tip]');
+    if(tipEl && typeof HexTip!=='undefined'){
+      e.preventDefault(); e.stopPropagation();
+      HexTip.showFor(tipEl, true);
+      return;
+    }
+  }
+  const el=e.target.closest('[data-a]'); if(!el) return;
+  const a=el.dataset.a, f=ACT[a]; if(!f) return;
   e.preventDefault();
   if(HEAVY_ACTS.has(a)){ const ds = Object.assign({}, el.dataset); runBusy(a==='nextAiMatch'?'正在模拟…':'正在模拟比赛…', ()=>f(ds)); }
   else f(el.dataset);
 });
+document.addEventListener('input', e=>{
+  const el=e.target;
+  if(el.classList && el.classList.contains('bgm-vol-slider') && typeof BGM!=='undefined'){
+    BGM.setVolume(Number(el.value)/100);
+    const b = el.closest('.bgm-vol-wrap')?.querySelector('b');
+    if(b) b.textContent = el.value + '%';
+  }
+});
 document.addEventListener('change', e=>{
   const el=e.target;
+  if(el.classList && el.classList.contains('bgm-imp') && el.files[0] && typeof BGM!=='undefined'){
+    const key = el.dataset.track;
+    BGM.importFile(key, el.files[0]).then(()=>{ render(); toast('音频已导入并保存'); }).catch(()=>toast('音频导入失败，请确认文件格式'));
+    return;
+  }
   if(el.dataset.f){ UI.mk[el.dataset.f] = el.type==='checkbox'? el.checked : el.value; render(); }
   if(el.dataset.d==='avail' && UI.match){ UI.match.onlyAvail = el.checked; render(); }
   if(el.name==='bp-turn-sec'){ UI.bpTurnSaved = setBpTurnSeconds(el.value); render(); }
@@ -2945,7 +3437,7 @@ const Celebrate = (()=>{
       document.removeEventListener('keydown', onKey);
       el.classList.add('out'); document.body.classList.remove('cb-lock');
       const fv = fmvpOf(fm); if(fv) chain = true;
-      setTimeout(()=>{ el.remove(); if(fv) showFmvp(ev, fm, fv); else check(); }, 380);
+      setTimeout(()=>{ el.remove(); if(fv) showFmvp(ev, fm, fv); else { check(); if(maybeOpenYouthModal()) render(); if(typeof BGM!=='undefined') BGM.sync(); } }, 380);
     };
     const onKey = e => { if(e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); close(); } };
     document.addEventListener('keydown', onKey);
@@ -2957,6 +3449,7 @@ const Celebrate = (()=>{
     setTimeout(()=>{ const b = el.querySelector('.cb-go'); if(b) b.focus({preventScroll:true}); }, 50);
     try{ if(navigator.vibrate) navigator.vibrate(tier===3?[180,80,180,80,500]:[120,60,120,60,300]); }catch(e){}
     if(!isMuted()) fanfare(tier);
+    if(typeof BGM!=='undefined') BGM.sync();
     if(!reduced()) fireworks(el.querySelector('.cb-fx'), tier);
   }
 
@@ -3021,7 +3514,7 @@ const Celebrate = (()=>{
       if(!open) return; open = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
       document.removeEventListener('keydown', onKey);
       el.classList.add('out'); document.body.classList.remove('cb-lock');
-      setTimeout(()=>{ el.remove(); check(); }, 380);
+      setTimeout(()=>{ el.remove(); check(); if(maybeOpenYouthModal()) render(); if(typeof BGM!=='undefined') BGM.sync(); }, 380);
     };
     const onKey = e => { if(e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); close(); } };
     document.addEventListener('keydown', onKey);
@@ -3109,7 +3602,344 @@ const Celebrate = (()=>{
     s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t);
   }
 
-  return { check, show, showFmvp, _info: INFO };
+  return { check, show, showFmvp, isOpen: ()=>open||chain, _info: INFO };
+})();
+
+// ================= 背景音乐（BGM 双轨：本地导入 / bgm/*.mp3 优先 + 内置 Web Audio 多轨合成编曲兜底） =================
+const BGM = (()=>{
+  const MUTE_KEY = 'em_bgm_mute';
+  const VOL_KEY = 'em_bgm_vol';
+  const DB_NAME = 'em_bgm_db', STORE = 'tracks';
+  const TRACKS = [
+    { key:'daily',     name:'平时休闲曲',      desc:'主页、大厅与运营界面背景音乐' },
+    { key:'champion',  name:'夺冠庆典曲',      desc:'夺冠弹窗与决赛夺冠结算激昂主题曲' },
+    { key:'bp_normal', name:'常规局 BP 战歌',  desc:'BO1 及第 1 / 2 / 4 局选人战歌' },
+    { key:'bp_g3',     name:'第三把 BP · 开天', desc:'第 3 局选人战歌（推荐导入《开天》）' },
+    { key:'bp_g5',     name:'第五把 BP · 战歌', desc:'BO5 决胜局战歌（推荐导入《Silver Scrapes》）' }
+  ];
+  const LABEL = Object.fromEntries(TRACKS.map(t=>[t.key, t.name]));
+  let ac = null, master = null, synthTimer = null, step = 0;
+  let audioEl = null, curTrack = null, curDuck = 1, unlocked = false;
+  const customUrls = {};
+  const assetState = {}; // undefined | 'ok' | 'no'
+  let dbPromise = null;
+
+  const isMuted = () => { try{ return localStorage.getItem(MUTE_KEY)==='1'; }catch(e){ return false; } };
+  const getVolume = () => { try{ const v=parseFloat(localStorage.getItem(VOL_KEY)); return Number.isFinite(v)?clamp(v,0,1):0.55; }catch(e){ return 0.55; } };
+  const hasCustom = k => !!customUrls[k];
+  const currentLabel = () => curTrack ? (LABEL[curTrack]||'') : '';
+
+  function openDb(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise(resolve=>{
+      try{
+        if(!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      }catch(e){ resolve(null); }
+    });
+    return dbPromise;
+  }
+  async function loadCustomTracks(){
+    const db = await openDb(); if(!db) return;
+    await Promise.all(TRACKS.map(t=>new Promise(res=>{
+      try{
+        const tx = db.transaction(STORE, 'readonly').objectStore(STORE).get(t.key);
+        tx.onsuccess = () => { if(tx.result instanceof Blob) customUrls[t.key] = URL.createObjectURL(tx.result); res(); };
+        tx.onerror = () => res();
+      }catch(e){ res(); }
+    })));
+  }
+  async function importFile(key, file){
+    const db = await openDb();
+    if(customUrls[key]){ try{ URL.revokeObjectURL(customUrls[key]); }catch(e){} }
+    customUrls[key] = URL.createObjectURL(file);
+    if(db){
+      await new Promise((res, rej)=>{
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(file, key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    if(curTrack === key){ const k = curTrack; curTrack = null; playTrack(k, curDuck); }
+  }
+  async function clearCustom(key){
+    const db = await openDb();
+    if(customUrls[key]){ try{ URL.revokeObjectURL(customUrls[key]); }catch(e){} delete customUrls[key]; }
+    if(db){
+      await new Promise(res=>{
+        const tx = db.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      });
+    }
+    if(curTrack === key){ const k = curTrack; curTrack = null; playTrack(k, curDuck); }
+  }
+
+  function ensureAc(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!ac){ ac = new AC(); master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination); }
+    if(ac.state === 'suspended') ac.resume().catch(()=>{});
+    return ac;
+  }
+  function stopSynth(){ if(synthTimer){ clearInterval(synthTimer); synthTimer = null; } }
+  function stopAudioEl(){ if(audioEl){ try{ audioEl.pause(); audioEl.currentTime = 0; }catch(e){} } }
+  function applyGain(){
+    const vol = isMuted() ? 0 : getVolume() * curDuck;
+    if(audioEl) audioEl.volume = clamp(vol, 0, 1);
+    if(master && ac){
+      try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(Math.max(0.0001, vol * 0.42), ac.currentTime, 0.12); }catch(e){}
+    }
+  }
+
+  // 合成器音色工具
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function tone(freq, t, dur, type, vol, cutoff){
+    if(!ac || !master || !freq) return;
+    const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(freq, t);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(cutoff || 1800, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f); f.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  function kick(t, vol){
+    if(!ac || !master) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(135, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+  }
+  function hat(t, vol){
+    if(!ac || !master) return;
+    const len = Math.floor(ac.sampleRate * 0.05), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = buf; f.type = 'highpass'; f.frequency.value = 5200; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+
+  // 5 首内置风格编曲（按 16 分音符/8 分音符步进循环）
+  const PATTERNS = {
+    // 平时休闲轻松曲：温暖电钢琴和弦分解（84 BPM）
+    daily: {
+      ms: 357,
+      tick(s, t){
+        const chords = [[53,60,64,69],[52,59,62,67],[50,57,60,64],[48,55,59,64]];
+        const c = chords[Math.floor(s/8) % 4];
+        const i = s % 8;
+        if(i===0) tone(mtof(c[0]-12), t, 2.4, 'sine', 0.14, 700);
+        if(i===0||i===4) c.forEach(n=>tone(mtof(n), t, 0.9, 'triangle', 0.045, 1300));
+        const mel = [76,0,72,74,76,0,79,0, 74,0,71,72,74,0,76,0];
+        const m = mel[s % mel.length];
+        if(m) tone(mtof(m), t, 0.55, 'sine', 0.075, 1600);
+        if(i%4===2) hat(t, 0.018);
+      }
+    },
+    // 夺冠慷慨激昂主题曲：辉煌铜管进行曲（124 BPM）
+    champion: {
+      ms: 242,
+      tick(s, t){
+        const bass = [48,48,55,55,57,57,53,55];
+        const lead = [72,0,72,74,76,0,79,76, 81,0,79,76,74,0,72,0, 76,0,79,81,84,0,83,81, 79,0,76,74,72,0,0,0];
+        const b = bass[Math.floor(s/4) % bass.length];
+        if(s%4===0){ kick(t, 0.22); tone(mtof(b), t, 0.85, 'sawtooth', 0.09, 950); }
+        if(s%2===1) hat(t, 0.03);
+        const n = lead[s % lead.length];
+        if(n){ tone(mtof(n), t, 0.42, 'sawtooth', 0.085, 2400); tone(mtof(n-12), t, 0.42, 'square', 0.045, 1400); }
+      }
+    },
+    // 常规局 BP（第 1/2/4 局及 BO1）：紧凑战术低音脉冲（118 BPM）
+    bp_normal: {
+      ms: 254,
+      tick(s, t){
+        const bass = [38,38,38,41, 38,38,45,43, 36,36,36,40, 34,34,36,40];
+        const arp  = [62,65,69,74, 62,65,69,72, 60,64,67,72, 58,62,65,69];
+        tone(mtof(bass[s%16]), t, 0.22, 'sawtooth', 0.11, 700);
+        tone(mtof(arp[s%16]), t, 0.18, 'triangle', 0.055, 1900);
+        if(s%4===0) kick(t, 0.18);
+        if(s%2===1) hat(t, 0.025);
+      }
+    },
+    // BP 第三把 · 致敬《开天》国风高燃重鼓点五声羽调战歌（136 BPM）
+    bp_g3: {
+      ms: 220,
+      tick(s, t){
+        const bass = [45,45,45,45, 43,43,43,43, 41,41,43,43, 45,45,48,43];
+        const penta = [69,0,72,74,76,0,79,76, 74,0,72,69,72,0,74,0, 81,0,79,76,74,76,79,0, 76,74,72,69,69,0,0,0];
+        if(s%2===0) tone(mtof(bass[Math.floor(s/2)%16]), t, 0.36, 'sawtooth', 0.12, 850);
+        if(s%4===0 || s%16===6 || s%16===14) kick(t, 0.28);
+        if(s%2===1) hat(t, 0.035);
+        const n = penta[s % penta.length];
+        if(n){ tone(mtof(n), t, 0.34, 'sawtooth', 0.095, 2800); tone(mtof(n-12), t, 0.34, 'triangle', 0.06, 1500); }
+      }
+    },
+    // BP 第五把 · 致敬《Silver Scrapes》经典 BO5 决胜局电音切分 Riff（140 BPM）
+    bp_g5: {
+      ms: 214,
+      tick(s, t){
+        // 标志性 F# 小调切分电音合成器律动（呜哇-哇-哇切分感）
+        const riff = [66,0,66,69, 0,66,73,0, 71,0,69,66, 0,64,66,0, 66,0,66,69, 0,73,76,0, 73,0,71,69, 66,0,64,0];
+        const bass = [42,42,42,42, 42,42,45,45, 40,40,40,40, 38,38,40,40];
+        if(s%2===0) kick(t, 0.26);
+        if(s%2===1) hat(t, 0.04);
+        tone(mtof(bass[Math.floor(s/2)%16]), t, 0.2, 'sawtooth', 0.12, 900);
+        const n = riff[s % riff.length];
+        if(n){ tone(mtof(n), t, 0.22, 'sawtooth', 0.11, 3200); tone(mtof(n+12), t, 0.16, 'square', 0.04, 2400); }
+      }
+    }
+  };
+
+  function startSynth(key){
+    stopAudioEl(); stopSynth();
+    const ctx = ensureAc(); if(!ctx) return;
+    const pat = PATTERNS[key] || PATTERNS.daily;
+    step = 0;
+    applyGain();
+    const runStep = () => {
+      if(isMuted() || !ac || ac.state!=='running') return;
+      pat.tick(step++, ac.currentTime + 0.03);
+    };
+    runStep();
+    synthTimer = setInterval(runStep, pat.ms);
+  }
+
+  function playExternal(url, fallbackKey){
+    stopSynth();
+    if(!audioEl){ audioEl = new Audio(); audioEl.loop = true; audioEl.preload = 'auto'; }
+    audioEl.oncanplay = null; audioEl.onerror = null;
+    audioEl.src = url;
+    applyGain();
+    const p = audioEl.play();
+    if(p && p.catch) p.catch(()=>{ if(curTrack===fallbackKey) startSynth(fallbackKey); });
+    audioEl.onerror = () => {
+      if(!customUrls[fallbackKey]) assetState[fallbackKey] = 'no';
+      if(curTrack === fallbackKey) startSynth(fallbackKey);
+    };
+  }
+
+  function playTrack(key, duck){
+    curDuck = duck;
+    if(isMuted() || !unlocked){ curTrack = key; stopSynth(); stopAudioEl(); return; }
+    if(curTrack === key){ applyGain(); return; }
+    curTrack = key;
+    if(customUrls[key]){ playExternal(customUrls[key], key); return; }
+    if(assetState[key] !== 'no' && location.protocol !== 'file:'){
+      playExternal(`./bgm/${key}.mp3`, key);
+      return;
+    }
+    startSynth(key);
+  }
+
+  function desiredTrack(){
+    // 1. 夺冠弹窗或刚夺冠的决赛结算页 -> 慷慨激昂主题曲
+    if(document.getElementById('celebrate')) return { key:'champion', duck:1.0 };
+    const M = UI.match;
+    if(M && !UI.matchSuspended){
+      const m = M.item?.m;
+      if(M.phase === 'result'){
+        const need = Math.ceil((m?.bo||1)/2);
+        const fin = Math.max(M.wa, M.wb) >= need;
+        const myWon = (M.me==='A' ? M.wa : M.wb) >= need;
+        if(fin && myWon && /决赛/.test(m?.label||'')) return { key:'champion', duck:1.0 };
+        return { key:'daily', duck:0.85 };
+      }
+      if(M.phase === 'draft' || M.phase === 'ready' || M.phase === 'live'){
+        const gNo = M.games.length + 1;
+        const key = (gNo === 5 && (m?.bo||0) >= 5) ? 'bp_g5' : (gNo === 3 ? 'bp_g3' : 'bp_normal');
+        return { key, duck: M.phase === 'live' ? 0.45 : 1.0 };
+      }
+      if(M.phase === 'solo_watch' && !M.solo) return { key:'bp_normal', duck:0.45 };
+    }
+    return { key:'daily', duck:0.85 };
+  }
+
+  function sync(){
+    const { key, duck } = desiredTrack();
+    playTrack(key, duck);
+  }
+  function unlock(){
+    if(unlocked) return;
+    unlocked = true;
+    sync();
+  }
+  function toggleMute(){
+    const next = !isMuted();
+    try{ localStorage.setItem(MUTE_KEY, next ? '1' : '0'); }catch(e){}
+    unlocked = true;
+    if(next){ stopSynth(); stopAudioEl(); }
+    else { const k = curTrack; curTrack = null; sync(); if(!curTrack && k) playTrack(k, curDuck); }
+  }
+  function setVolume(v){
+    const nv = clamp(Number(v)||0, 0, 1);
+    try{ localStorage.setItem(VOL_KEY, String(nv)); }catch(e){}
+    applyGain();
+  }
+
+  loadCustomTracks();
+  return { TRACKS, sync, unlock, toggleMute, isMuted, getVolume, setVolume, hasCustom, importFile, clearCustom, currentLabel };
+})();
+
+// ================= 零延迟海克斯游戏风词条解释框（替代原生慢速 title） =================
+const HexTip = (()=>{
+  let box = null, curEl = null, hideTimer = null;
+  function ensure(){
+    if(box && box.isConnected) return box;
+    box = document.createElement('div');
+    box.id = 'hex-tip';
+    box.className = 'hex-tip';
+    box.style.display = 'none';
+    document.body.appendChild(box);
+    return box;
+  }
+  function position(el){
+    const b = ensure();
+    const r = el.getBoundingClientRect();
+    const bw = b.offsetWidth || 220, bh = b.offsetHeight || 56;
+    let left = r.left + r.width/2 - bw/2;
+    left = Math.max(8, Math.min(window.innerWidth - bw - 8, left));
+    let top = r.top - bh - 10;
+    if(top < 8) top = r.bottom + 10;
+    if(top + bh > window.innerHeight - 8) top = Math.max(8, window.innerHeight - bh - 8);
+    b.style.left = left + 'px';
+    b.style.top = top + 'px';
+  }
+  function showFor(el, autoClose){
+    const txt = el && el.getAttribute('data-tip');
+    if(!txt) return hide();
+    clearTimeout(hideTimer);
+    curEl = el;
+    const title = el.getAttribute('data-tip-title') || '';
+    const b = ensure();
+    b.innerHTML = `${title?`<div class="ht-title">${esc(title)}</div>`:''}<div class="ht-body">${esc(txt)}</div>`;
+    b.style.display = 'block';
+    position(el);
+    if(autoClose) hideTimer = setTimeout(hide, 2800);
+  }
+  function hide(){
+    clearTimeout(hideTimer);
+    curEl = null;
+    if(box) box.style.display = 'none';
+  }
+  document.addEventListener('pointerover', e=>{
+    if(e.pointerType === 'touch') return;
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if(el) showFor(el, false);
+  });
+  document.addEventListener('pointerout', e=>{
+    if(e.pointerType === 'touch' || !curEl) return;
+    const rel = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-tip]');
+    if(rel !== curEl) hide();
+  });
+  document.addEventListener('scroll', ()=>{ if(curEl) hide(); }, true);
+  return { showFor, hide };
 })();
 
 let _refreshing = false;

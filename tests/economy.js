@@ -87,22 +87,29 @@ assert.ok(r.growth.boosted>r.growth.plain*1.09 && r.growth.reset===0 && r.growth
 assert.deepEqual(r.decline.map(x=>x-r.decline[0]),[0,0,-1,-2,-3]);
 console.log('PASS: economy, custom team, roster cap, superteams, title growth, decline.');
 
-// v2.2.25 财政危机：赛年结束时预算低于 500 万必须卖人；AI 同样规则
+// v2.3.0 分层财政危机：休赛期低于 200 万预警（无限制），低于 -200 万才触发限制与强制重组惩罚；AI 同样规则
 const c=run(`(()=>{
   Math.random=srand(3131);
   newGame('BLG');
   const off=S.events.findIndex(e=>e.type==='off');
   S.events.slice(0,off).forEach(e=>e.done=true);
   S.evIdx=off-1; S.events[off-1].done=true;
-  T('BLG').budget=-800; T('WE').budget=100;
+  T('BLG').budget=-800; T('WE').budget=-500; T('TES').budget=100;
   advanceEvent();
-  const aiFixed=T('WE').budget>=FIN_CRISIS_LINE || T('WE').fireSaleYear===S.year;
+  const aiFixed=T('WE').budget>=finCrisisLine() || T('WE').fireSaleYear===S.year;
+  const warnOnly=inFinancialWarning('TES') && !inFinancialCrisis('TES');
   const crisis=inFinancialCrisis(), short=crisisShortfall();
+  const targetP = Object.values(S.players).find(p=>p.team==='TES');
+  const offerBlocked = targetP ? !makeOffer(targetP.pid, 100).ok : true;
+  const highSalP = T('BLG').roster.map(P).find(p=>p && Math.round(fairSalary(p)*1.1) > finMinSalaryCap());
+  const renewBlocked = highSalP ? !renewPlayer(highSalP.pid).ok : true;
   const before=T('BLG').roster.length;
+  T('BLG').roster.map(P).filter(Boolean).forEach(p=>{ p.mental = 0; });
   const sold=forcedFireSale('BLG');
-  const after={budget:T('BLG').budget, roster:T('BLG').roster.length, legal:lineupProblems('BLG').length===0, crisis:inFinancialCrisis()};
-  return {aiFixed, crisis, short, before, sold:sold.length, after};
+  const avgMental = T('BLG').roster.map(P).filter(Boolean).reduce((s,p)=>s+(p.mental||0),0) / Math.max(1, T('BLG').roster.length);
+  const after={budget:T('BLG').budget, roster:T('BLG').roster.length, legal:lineupProblems('BLG').length===0, crisis:inFinancialCrisis(), avgMental};
+  return {aiFixed, warnOnly, crisis, short, offerBlocked, renewBlocked, before, sold:sold.length, after};
 })()`);
 console.log(JSON.stringify(c));
-assert.ok(c.aiFixed && c.crisis && c.short===1300 && c.sold>0 && c.after.budget>=500 && c.after.roster>=5 && c.after.legal && !c.after.crisis, JSON.stringify(c));
-console.log('PASS: financial crisis forced sale for player and AI teams.');
+assert.ok(c.aiFixed && c.warnOnly && c.crisis && c.short===600 && c.offerBlocked && c.renewBlocked && c.sold>0 && c.after.budget>=-200 && c.after.roster>=5 && c.after.legal && !c.after.crisis && c.after.avgMental<=-1.0, JSON.stringify(c));
+console.log('PASS: tiered financial crisis (<200W warning, <-200W restrictions & forced restructuring) for player and AI teams.');

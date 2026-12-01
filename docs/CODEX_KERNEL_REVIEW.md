@@ -115,3 +115,7 @@
 ## 伤害占比接口（v2.2.1）
 
 - `playGame` / `game5Result` 返回的 `sa` / `sb` 每行新增 `dmg`：本局对英雄伤害（近似生命值）。由 `fightTick` 的命中伤害与 `tradeLane` 的对线消耗累计，按目标等级与装备换算为生命值；不消耗随机数，不影响胜负。旧存档缺失时界面显示 “-”。
+- v2.3.0 接口变更：
+  - `src/champs.js` 新增 `window.HERO_COUNTERS`（跨位置技能点名克制表）并扩充 `window.LANE_COUNTERS`；
+  - `src/engine.js` 扩充 `THREAT_KEYS`（新增 `immobileAp` / `frontline` / `shortRange`）与 `DRAFT_COUNTERS`（新增 `Nocturne` 等 20 条），新增 `heroCounter(a, b)`、存档跨年归档字段 `S.seasonArchive`、S 赛后青训即时确认状态 `S.pendingYouth`（`prepareYouthDraft` / `decideYouthPlayer` / `tryPromoteReservedYouth` / `hasUndecidedYouth`），以及分层财政危机接口 `FIN_WARN_LINE = 200` / `FIN_CRISIS_LINE = -200` / `finWarnLine` / `finCrisisLine` / `inFinancialWarning` / `inFinancialCrisis`（限制付费引援与高薪续约，`forcedFireSale` 含董事会兜底注资与 `-1.5` 初始心态惩罚）；`src/classic.js` 新增 `classicPrepareUserYouth(nextYear)`；
+  - `src/sim.js` 扩充 `ITEMS`，新增 `ITEM_MODS`、`CHAMP_BUILDS`（172 名英雄 `lane` / `tf` 双套出装）、`pickChampBuild`、`itemModTip`，`game5Result` 的 `sa`/`sb` 每行附带 `bs`（出装流派 `'lane'|'tf'`）。

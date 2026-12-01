@@ -301,6 +301,25 @@ function migrateSave(s){
     seedMates();
     S = prevS;
   }
+  if(!Array.isArray(s.seasonArchive)){
+    s.seasonArchive = [];
+    // 老存档兼容：利用已有的 history 与 honors 补建历年赛事摘要
+    for(const h of (s.history||[])){
+      const evs = [];
+      const hons = (s.honors||[]).filter(x=>x && x.year===h.year);
+      for(const x of hons){
+        evs.push({ type:x.ev, name:x.name||x.ev, champ:x.champ||null, runner:x.runner||null, fmvp:x.fmvp?{pid:x.fmvp,tag:x.fmvpTag||''}:null, final:[], myMatches:[] });
+      }
+      if(!evs.length){
+        (h.lpl||[]).forEach((c,idx)=>{ if(c) evs.push({type:`lpl_s${idx+1}`, name:`LPL 第${idx+1}赛段`, champ:c, runner:null, fmvp:null, final:[], myMatches:[]}); });
+        for(const [k,nm] of [['fst','全球先锋赛'],['msi','MSI 季中冠军赛'],['ewc','电竞世界杯 EWC'],['worlds','全球总决赛']]){
+          if(h[k]) evs.push({type:k, name:nm, champ:h[k], runner:null, fmvp:null, final:[], myMatches:[]});
+        }
+      }
+      if(evs.length) s.seasonArchive.push({ year:h.year, events:evs });
+    }
+    if(s.seasonArchive.length > 15) s.seasonArchive = s.seasonArchive.slice(-15);
+  }
   return s;
 }
 
@@ -555,6 +574,111 @@ function genRookie(year, forceRole, forceNat){
   rollStartMood(pl);
   pl.salary = fairSalary(pl); pl.contract = year+2; genChampPool(pl,srand(hash(pl.pid)));
   S.players[id]=pl; return pl;
+}
+function genYouthRookie(nextYear, teamKey, forceRole){
+  const t = T(teamKey);
+  const reg = t ? t.region : 'LPL';
+  const natMap = { LPL:'CN', LSPL:'CN', LCK:'KR', LEC:'EU', LCS:'NA', LCP:'TW', CBLOL:'BR' };
+  const nat = natMap[reg] || 'CN';
+  let id; do{ id = pick(RK_A)+pick(RK_B); } while(S.players[id]);
+  const role = forceRole || pick(ROLES);
+  const age = 17 + Math.floor(rnd()*2);
+  const baseR = Math.round(58 + rnd()*12);
+  const rating = Math.min(99, baseR + krBonus(nat));
+  const pl = { pid:id, tag:id, name:id+'（本队青训）', role, nat, age, rating, team:null, form:0, mental:0, champs:[], rookie:true, debutYear:nextYear, youthPending:true, homeTeam:teamKey, ratingYearStart:rating };
+  pl.pot = Math.round(clamp(Math.max(76, initialPotential(pl) + krBonus(nat)), rating, 91));
+  openingAttrs(pl);
+  rollStartMood(pl);
+  pl.salary = fairSalary(pl);
+  pl.contract = nextYear + 2;
+  genChampPool(pl, srand(hash(pl.pid)), S.meta);
+  S.players[id] = pl;
+  return pl;
+}
+function prepareYouthDraft(nextYear){
+  if(!S || !S.user || !T(S.user)) return null;
+  if(S.pendingYouth && S.pendingYouth.forYear === nextYear) return S.pendingYouth;
+  let pids = [];
+  if(S.classic && nextYear < 2025 && typeof classicPrepareUserYouth === 'function'){
+    pids = classicPrepareUserYouth(nextYear);
+  } else {
+    const count = rnd() < 0.45 ? 2 : 1;
+    const poolRoles = ROLES.slice().sort(()=>rnd()-0.5);
+    for(let i=0; i<count; i++){
+      const pl = genYouthRookie(nextYear, S.user, poolRoles[i % poolRoles.length]);
+      pids.push(pl.pid);
+    }
+  }
+  S.pendingYouth = { forYear: nextYear, items: pids.map(pid => ({ pid, decision: null })) };
+  if(pids.length){
+    const names = pids.map(id => { const p = P(id); return p ? `${playerTag(p)}（${ROLE_CN[p.role]}·${p.rating}）` : id; }).join('、');
+    addNews(`🌱 S赛落幕，俱乐部青训营向一队推荐了 ${pids.length} 名新秀：${names}，请立即确认是否提拔入队。`);
+  }
+  return S.pendingYouth;
+}
+function hasUndecidedYouth(){
+  return !!(S && S.pendingYouth && Array.isArray(S.pendingYouth.items) && S.pendingYouth.items.some(it => !it.decision && P(it.pid)));
+}
+function tryPromoteReservedYouth(){
+  if(!S || !S.pendingYouth || !Array.isArray(S.pendingYouth.items)) return [];
+  const me = T(S.user); if(!me) return [];
+  const promoted = [];
+  for(const it of S.pendingYouth.items){
+    if(it.decision !== 'reserved') continue;
+    const p = P(it.pid); if(!p || p.team || p.retired) continue;
+    if(me.roster.length < ROSTER_MAX){
+      delete p.youthPending;
+      signPlayer(p.pid, S.user, p.salary, S.pendingYouth.forYear + 2);
+      it.decision = 'accepted';
+      promoted.push(p);
+      addNews(`🌱 青训入队：腾出名额后，预留青训新人 ${playerTag(p)}（${ROLE_CN[p.role]}，能力 ${p.rating}）已自动加入 ${teamName(S.user)}！`);
+    }
+  }
+  return promoted;
+}
+function decideYouthPlayer(pid, action, replacePid){
+  if(!S || !S.pendingYouth || !Array.isArray(S.pendingYouth.items)) return { ok:false, msg:'当前没有待确认的青训新人' };
+  const it = S.pendingYouth.items.find(x => x.pid === pid);
+  const p = P(pid), me = T(S.user);
+  if(!it || !p || !me) return { ok:false, msg:'未找到该青训新人' };
+  if(action === 'accept'){
+    if(p.team === S.user){ it.decision = 'accepted'; delete p.youthPending; return { ok:true, msg:`${playerTag(p)} 已在阵容中` }; }
+    if(replacePid){
+      const rp = P(replacePid);
+      if(!rp || rp.team !== S.user) return { ok:false, msg:'待替换队员不在本队阵容中' };
+      const pay = rp.contract <= S.year ? 0 : Math.round(rp.salary * 0.5);
+      if(pay > 0) me.budget -= pay;
+      me.roster = me.roster.filter(x => x !== replacePid);
+      for(const r of ROLES) if(me.lineup[r] === replacePid) delete me.lineup[r];
+      rp.team = null;
+      addNews(`解约腾位：${teamName(S.user)} 为提拔青训放行 ${playerTag(rp)}${pay ? `（违约金 ${fmtMoney(pay)}）` : '（合同到期免违约金）'}。`);
+    }
+    if(me.roster.length >= ROSTER_MAX){
+      return { ok:false, full:true, msg:`阵容已满（${me.roster.length}/${ROSTER_MAX}），请选择「预留名额」或「替换现有队员」。` };
+    }
+    delete p.youthPending;
+    p.homeTeam = S.user;
+    signPlayer(pid, S.user, p.salary, S.pendingYouth.forYear + 2);
+    it.decision = 'accepted';
+    addNews(`🌱 青训提拔：${playerTag(p)}（${ROLE_CN[p.role]}，能力 ${p.rating}）正式加入 ${teamName(S.user)}！`);
+    return { ok:true, msg:`已将青训新人 ${playerTag(p)} 提拔入队！` };
+  }
+  if(action === 'reserve'){
+    p.youthPending = true;
+    p.homeTeam = S.user;
+    it.decision = 'reserved';
+    addNews(`📌 青训预留：已为 ${playerTag(p)}（${ROLE_CN[p.role]}）预留一队名额，腾出阵容位置后将自动入队。`);
+    return { ok:true, msg:`已为 ${playerTag(p)} 预留名额，出售/解约或合同到期腾出名额后自动入队。` };
+  }
+  if(action === 'decline'){
+    delete p.youthPending;
+    delete p.homeTeam;
+    releaseToRegionMarket(p, me.region);
+    it.decision = 'declined';
+    addNews(`🌱 青训放行：${teamName(S.user)} 放弃提拔青训新人 ${playerTag(p)}（${ROLE_CN[p.role]}），其已进入自由市场。`);
+    return { ok:true, msg:`已放弃提拔 ${playerTag(p)}，其已进入自由市场。` };
+  }
+  return { ok:false, msg:'未知操作' };
 }
 // 生成版本更新详情（用于赛季末前瞻日志与新版本播报）
 function describeChampBuff(k, isBuff){
@@ -1496,7 +1620,7 @@ function _ensureRosterCore(key){
   if(key!==S.user) autoLineup(key);
 }
 function isUserHomeProtected(p){ return !!(p && p.homeTeam && p.homeTeam===S.user && p.debutYear===S.year); }
-function freeAgents(){ return Object.values(S.players).filter(p=>!p.team && !p.retired && !p.legend); }
+function freeAgents(){ return Object.values(S.players).filter(p=>!p.team && !p.retired && !p.legend && !p.youthPending); }
 function signPlayer(pid,key,salary,contract){
   const p=P(pid); if(!p) return;
   const transferred=p.team!==key;
@@ -1664,17 +1788,38 @@ function draftCombatProfile(c){ return COMBAT_PROFILES[c] || EMPTY_COMBAT_PROFIL
 // [机制, 权重, 提示]：提示里的 {x} 换成对面真正吃这套机制的英雄。
 // 克制只看对手高出常规阵容的部分（见 draftThreats 的 z 值），普通阵容不会触发。
 const DRAFT_COUNTERS = {
-  Poppy: ['dash',0.22,'打断{x}的进场位移'],
+  Poppy: ['dash',0.25,'打断{x}的进场位移'],
   Taliyah: ['dash',0.14,'用岩墙限制{x}的进场'],
   Cassiopeia: ['dash',0.13,'缚地限制{x}的位移'],
+  Vex: ['dash',0.14,'恐惧被动压制{x}的位移'],
   Galio: ['magic',0.17,'抵挡{x}的魔法伤害'],
+  Kassadin: ['magic',0.18,'魔抗被动与机动压制{x}'],
+  "Dr. Mundo": ['magic',0.14,'高生命魔抗抗衡{x}的法术爆发'],
+  Maokai: ['magic',0.13,'被动回血与先手压制{x}法师阵'],
+  Nocturne: ['immobileAp',0.20,'关灯强飞无位移法核{x}'],
   Jax: ['autos',0.21,'反击{x}的普攻'],
   Nilah: ['autos',0.19,'规避{x}的普攻'],
   Malphite: ['autos',0.12,'降低{x}的攻速'],
+  Rammus: ['autos',0.21,'超高护甲与反伤克制{x}的普攻'],
+  Shen: ['autos',0.13,'W剑阵格挡{x}的普攻爆发'],
   Braum: ['projectiles',0.15,'格挡{x}的弹道'],
   Mel: ['projectiles',0.13,'反射{x}的弹道'],
   Samira: ['projectiles',0.12,'拦截{x}的弹道'],
-  Yasuo: ['projectiles',0.14,'用风墙拦截{x}的弹道']
+  Yasuo: ['projectiles',0.14,'用风墙拦截{x}的弹道'],
+  Gwen: ['frontline',0.19,'真伤与百分比魔伤切碎{x}'],
+  Vayne: ['frontline',0.20,'圣银弩箭百分比真伤融化{x}'],
+  "Kog'Maw": ['frontline',0.17,'W百分比魔伤打穿{x}前排'],
+  Lillia: ['frontline',0.15,'百分比灼烧配合拉扯消耗{x}'],
+  Trundle: ['frontline',0.19,'大招吸取{x}的双抗与生命'],
+  Brand: ['frontline',0.15,'被动百分比灼烧融化{x}血牛'],
+  Xayah: ['engage',0.16,'大招不可选中与倒钩反制{x}冲脸'],
+  Janna: ['engage',0.16,'吹风与大招打断{x}的强开冲阵'],
+  Milio: ['engage',0.15,'大招群体净化化解{x}团控开团'],
+  Taric: ['engage',0.13,'宇宙之辉群体无敌反制{x}强开'],
+  Xerath: ['shortRange',0.15,'超远炮台火力压制短手{x}'],
+  Ziggs: ['shortRange',0.14,'超远炸弹消耗风筝笨重{x}'],
+  Jayce: ['shortRange',0.13,'炮形态远程消耗拉扯{x}'],
+  Varus: ['shortRange',0.13,'超远穿刺箭压制短手{x}']
 };
 const COUNTER_Z_FLOOR = 0.25;   // 对手超出常规水平多少个标准差才开始算克制
 const COUNTER_SCALE = 2.6;
@@ -1742,13 +1887,19 @@ const TOP_JUNGLE_DUOS = {
 };
 const TACTIC_DAMAGE_SHARE = {TOP:0.9,JUG:0.85,MID:1.05,ADC:1.15,SUP:0.3};
 
-const THREAT_KEYS = ['dash','magic','autos','engage','projectiles'];
+const THREAT_KEYS = ['dash','magic','autos','engage','projectiles','immobileAp','frontline','shortRange'];
+const MELEE_AP_EXEMPT = new Set(['Mordekaiser','Swain','Rumble','Teemo','Kayle']);
 function champThreat(role, c){
-  const kit = window.CHAMP_TACTICS[c];
-  if(!kit) return null;
-  const share = TACTIC_DAMAGE_SHARE[role];
+  const kit = c && window.CHAMP_TACTICS[c];
+  const ch = c && CH[c];
+  if(!kit || !ch) return null;
+  const share = TACTIC_DAMAGE_SHARE[role] || 1;
+  const isImmobileAp = kit.magic >= 2 && kit.dash === 0 && kit.escape <= 1 && kit.range >= 1 && !FRONTLINE_CHAMPS.has(c) && !HARD_SUPPORTS.has(c) && !MELEE_AP_EXEMPT.has(c);
+  const immobileAp = isImmobileAp ? (2 - kit.escape) * (role === 'SUP' ? 0.55 : share) : 0;
+  const frontline = FRONTLINE_CHAMPS.has(c) ? 1 : (ch.tags.includes('engage') && kit.range <= 1 && !ch.tags.includes('pick') && !ch.tags.includes('scale') ? 0.35 : 0);
+  const shortRange = (kit.range === 0 && kit.escape <= 1 && (kit.dash === 0 || FRONTLINE_CHAMPS.has(c))) ? (2 - kit.dash * 0.5 - kit.escape * 0.4) : 0;
   return {dash:kit.dash, magic:kit.magic*share, autos:kit.autos*share*(1 - kit.range*kit.escape*0.10),
-    engage:kit.engage, projectiles:PROJECTILE_PRESSURE.has(c) ? share : 0};
+    engage:kit.engage, projectiles:PROJECTILE_PRESSURE.has(c) ? share : 0, immobileAp, frontline, shortRange};
 }
 // 每个位置本位英雄池的平均威胁与方差，作为“常规阵容”的基准。
 const THREAT_BASE = Object.fromEntries(ROLES.map(role=>{
@@ -1761,7 +1912,7 @@ const THREAT_BASE = Object.fromEntries(ROLES.map(role=>{
   return [role, base];
 }));
 function draftThreats(picks){
-  const out = {dash:0, magic:0, autos:0, engage:0, projectiles:0, z:{}};
+  const out = {dash:0, magic:0, autos:0, engage:0, projectiles:0, immobileAp:0, frontline:0, shortRange:0, z:{}};
   const mean = {}, v = {};
   for(const k of THREAT_KEYS){ mean[k]=0; v[k]=0; }
   for(const role of ROLES){
@@ -1778,7 +1929,7 @@ function counterStrength(rule, threats){
 }
 // 对面最吃这套机制的英雄（用于提示文字）
 function counterVictims(key, enemy){
-  const min = {dash:2, magic:1.6, autos:1.6, projectiles:0.85}[key] || 1;
+  const min = {dash:2, magic:1.6, autos:1.6, projectiles:0.85, immobileAp:1.0, frontline:0.85, shortRange:1.2, engage:2}[key] || 1;
   const rows = ROLES.map(role=>({c:enemy[role], t:champThreat(role, enemy[role])})).filter(x=>x.t && x.t[key]>0)
     .sort((a,b)=>b.t[key]-a.t[key]);
   const hit = rows.filter(x=>x.t[key]>=min);
@@ -1794,6 +1945,13 @@ const LANE_COUNTER_MAP = (()=>{
 })();
 function laneCounter(role, a, b){ return (a && b && LANE_COUNTER_MAP[role+'|'+a+'|'+b]) || [0, '']; }
 const LANE_COUNTER_W = {TOP:0.22, JUG:0.15, MID:0.22, ADC:0.15, SUP:0.15};
+// 跨位置英雄点名克制表：只存正向 [强度(1-3), 原因]，O(1) 查找
+const HERO_COUNTER_MAP = (()=>{
+  const m = {};
+  for(const [a,b,t,why] of (window.HERO_COUNTERS||[])) m[a+'|'+b] = [t, why];
+  return m;
+})();
+function heroCounter(a, b){ return (a && b && HERO_COUNTER_MAP[a+'|'+b]) || null; }
 // 后期单带强度（0–1）：20 分钟前不起作用，25 分钟后满额。
 function champSplitPower(c, minute){
   const v = (window.CHAMP_TACTICS[c]?.split || 0) / 3;
@@ -1806,7 +1964,10 @@ function laneTacticEdge(champ, enemy){
   const rule = DRAFT_COUNTERS[champ];
   if(rule){
     const [key, weight] = rule;
-    const threat = key==='projectiles' ? Number(PROJECTILE_PRESSURE.has(enemy))*2 : opp[key];
+    let threat = 0;
+    if(key==='projectiles') threat = Number(PROJECTILE_PRESSURE.has(enemy))*2;
+    else if(key in opp) threat = opp[key] || 0;
+    else threat = champThreat('MID', enemy)?.[key] || 0;
     edge += 0.68 * weight * threat;
   }
   return edge;
@@ -1852,6 +2013,38 @@ function draftTactics(picks, enemy, threats=draftThreats(enemy), notes=null, ris
     lane += LANE_COUNTER_W[role] * t;
     if(notes && t>=2) notes.push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 克制 ${CH[enemy[role]].cn}：${why}`);
     if((risks||notes) && t<=-2) (risks||notes).push(`${ROLE_CN[role]} ${CH[picks[role]].cn} 被 ${CH[enemy[role]].cn} 克制`);
+  }
+  // 跨位置英雄技能点名克制（温和软上限：单英雄 ≤ 0.42、全队 ≤ 0.72，避免权重离谱）
+  {
+    let heroFight = 0;
+    const hcHits = [];
+    for(const r1 of ROLES){
+      const c1 = picks[r1];
+      if(!c1 || !CH[c1]) continue;
+      let perHero = 0;
+      for(const r2 of ROLES){
+        const c2 = enemy[r2];
+        if(!c2 || !CH[c2]) continue;
+        const hc = heroCounter(c1, c2);
+        if(hc){
+          const [t, why] = hc;
+          let w = t >= 3 ? 0.28 : t === 2 ? 0.18 : 0.10;
+          if(r1 === r2 && laneCounter(r1, c1, c2)[0] > 0) w *= 0.45;
+          perHero += w;
+          if(notes && t >= 2) hcHits.push([t, `${CH[c1].cn}克制${CH[c2].cn}：${why}`]);
+        }
+        if(risks){
+          const rev = heroCounter(c2, c1);
+          if(rev && rev[0] >= 3) risks.push(`${CH[c1].cn}被${CH[c2].cn}机制反制`);
+        }
+      }
+      heroFight += Math.min(0.42, perHero);
+    }
+    fight += Math.min(0.72, heroFight);
+    if(notes && hcHits.length){
+      hcHits.sort((a,b)=>b[0]-a[0]);
+      for(const [, msg] of hcHits.slice(0, 2)) notes.push(msg);
+    }
   }
   if((risks||notes) && vulnerable*exposed>=1.4) {
     // 点名真正缺自保的后排，避免误以为同队有位移的英雄（如伊泽瑞尔）被判缺位移
@@ -3264,13 +3457,16 @@ EV.window={ init(ev){ ev.done=false; }, next(){} };
 EV.off={
   init(ev){
     aiFinancialCrisisSales();
-    if(inFinancialCrisis()) addNews(`🚨 财政危机：赛年结束时 ${teamName(S.user)} 预算只剩 ${fmtMoney(T(S.user).budget)}，必须出售选手把预算补到 ${fmtMoney(FIN_CRISIS_LINE)} 以上才能开启新赛季。`);
+    if(inFinancialCrisis()) addNews(`🚨 财政危机：赛年结束时 ${teamName(S.user)} 预算为 ${fmtMoney(T(S.user).budget)}（跌破 ${fmtMoney(finCrisisLine())} 红线），已冻结付费引援与高薪续约，请出售选手回血或接受董事会强制重组。`);
+    else if(inFinancialWarning()) addNews(`⚠️ 财政预警：赛年结束时 ${teamName(S.user)} 预算仅剩 ${fmtMoney(T(S.user).budget)}（低于 ${fmtMoney(finWarnLine())} 安全线），请注意控制休赛期薪资支出。`);
     // 进入休赛期时生成下赛季首个大版本的更新日志，供玩家定向安排选手冬训英雄池
     if(!S.nextPatch || S.nextPatch.forYear !== S.year+1){
       const np = generatePatchData(S.meta, `${(S.year+1)%100}.1`);
       np.forYear = S.year + 1;
       S.nextPatch = np;
     }
+    // S赛结束后立刻准备俱乐部青训名单，供玩家在转会期开始前就确认是否提拔
+    prepareYouthDraft(S.year + 1);
   },
   next(){}
 };
@@ -3674,7 +3870,13 @@ function evaluateOffer(pid, cash, givePid){
 }
 function makeOffer(pid, cash, givePid){
   const p=P(pid), me=T(S.user);
-  if(cash>me.budget) return {ok:false,msg:'预算不足'};
+  if(inFinancialCrisis(S.user)){
+    const minCap = finMinSalaryCap();
+    const signSal = Math.round(p.salary * 1.1);
+    if(p.team || cash > 0) return { ok:false, msg:`财政危机（预算低于 ${fmtMoney(finCrisisLine())}）：已冻结付费引援，请先出售选手回血。` };
+    if(me.roster.length >= 5 || signSal > minCap) return { ok:false, msg:`财政危机期间仅允许在不足 5 人时签下年薪 ≤ ${fmtMoney(minCap)} 的底薪自由人或提拔本队青训。` };
+  }
+  if(cash>0 && cash>me.budget) return {ok:false,msg:'预算不足'};
   if(rosterFull(S.user) && !givePid) return {ok:false,msg:`阵容已满（最多 ${ROSTER_MAX} 人：5 名首发 + 1 名替补），请先出售、解约或用交换报价。`};
   if(!p.team){
     signPlayer(pid,S.user,Math.round(p.salary*1.1),S.year+2); me.budget-=cash;
@@ -3710,13 +3912,23 @@ function bidsFor(pid){
     .map(t=>{ const cur=P(t.lineup[p.role]); const need = cur? (p.rating-cur.rating) : 10; return {t:t.key, need, price: Math.round(v*(0.75+rnd()*0.35+Math.max(0,need)*0.02))}; })
     .filter(b=>b.need>-2 && b.price<=T(b.t).budget).sort((a,b)=>b.price-a.price).slice(0,3);
 }
-// ================= 财政危机：赛年结束时预算低于 500 万必须卖人 =================
-const FIN_CRISIS_LINE = 500;
+// ================= 财政危机：休赛期低于 200 万预警，低于 -200 万触发限制与强制重组（经典模式早年按物价折算） =================
+const FIN_WARN_LINE = 200;
+const FIN_CRISIS_LINE = -200;
+const FIN_MIN_SALARY = 50;
+function finMoneyScale(y = S?.year){ return (typeof isClassic==='function' && isClassic() && typeof classicMoney==='function') ? classicMoney(y) : 1; }
+function finWarnLine(y = S?.year){ return Math.round(FIN_WARN_LINE * finMoneyScale(y)); }
+function finCrisisLine(y = S?.year){ return Math.round(FIN_CRISIS_LINE * finMoneyScale(y)); }
+function finMinSalaryCap(y = S?.year){ return Math.max(15, Math.round(FIN_MIN_SALARY * finMoneyScale(y))); }
 function inFinancialCrisis(key=S.user){
   const t=T(key);
-  return !!(t && isOffseasonWindow() && t.budget < FIN_CRISIS_LINE && t.fireSaleYear!==S.year);
+  return !!(t && isOffseasonWindow() && t.budget < finCrisisLine() && t.fireSaleYear!==S.year);
 }
-function crisisShortfall(key=S.user){ const t=T(key); return t ? Math.max(0, FIN_CRISIS_LINE - t.budget) : 0; }
+function inFinancialWarning(key=S.user){
+  const t=T(key);
+  return !!(t && isOffseasonWindow() && !inFinancialCrisis(key) && t.budget < finWarnLine());
+}
+function crisisShortfall(key=S.user){ const t=T(key); return t ? Math.max(0, finCrisisLine() - t.budget) : 0; }
 // 给 seller 的选手找买家：玩家队优先用现有报价（最高价），否则任何付得起身价 7 折的队伍按 7 折接盘
 function fireSaleOffer(p, sellerKey){
   if(sellerKey===S.user){ const b=bidsFor(p.pid)[0]; if(b) return {t:b.t, price:b.price}; }
@@ -3731,11 +3943,12 @@ function fireSaleOffer(p, sellerKey){
   const t=cands.filter(t=>t.budget>=price).sort((a,b)=>b.budget-a.budget)[0];
   return t ? {t:t.key, price} : null;
 }
-// 强制甩卖：按身价从高到低卖，直到预算回到 500 万以上；卖完后缺位自动用自由球员/新秀补齐
+// 强制甩卖与董事会重组：按身价从高到低卖直到预算回到 -200 万以上；若卖完仍不足则董事会注资兜底至红线；全队初始心态 -1.5
 function forcedFireSale(key){
   const team=T(key); if(!team) return [];
+  const line = finCrisisLine();
   const sold=[];
-  while(team.budget < FIN_CRISIS_LINE){
+  while(team.budget < line){
     const list=team.roster.map(P).filter(Boolean).sort((a,b)=>playerValue(b)-playerValue(a));
     let done=false;
     for(const p of list){
@@ -3747,25 +3960,37 @@ function forcedFireSale(key){
     }
     if(!done) break;
   }
+  let bailout = 0;
+  if(team.budget < line){ bailout = line - team.budget; team.budget = line; }
   team.fireSaleYear=S.year;
   for(const r of ROLES) if(team.lineup[r] && P(team.lineup[r])?.team!==key) delete team.lineup[r];
+  if(key===S.user) tryPromoteReservedYouth();
   ensureRoster(key);
   if(key===S.user){ if(lineupProblems(key).length) autoLineup(key); }
   else autoLineup(key);
-  if(sold.length) addNews(`💸 ${teamName(key)} 陷入财政危机，被迫甩卖：${sold.map(x=>`${playerTag(x.p)} → ${teamName(x.to)}（${fmtMoney(x.price)}）`).join('；')}。`);
+  team.roster.map(P).filter(Boolean).forEach(p=>{ p.mental = Math.round(clamp((p.mental||0) - 1.5, -5, 5)*100)/100; });
+  if(sold.length || bailout){
+    const parts = [];
+    if(sold.length) parts.push(`被迫甩卖 ${sold.map(x=>`${playerTag(x.p)} → ${teamName(x.to)}（${fmtMoney(x.price)}）`).join('；')}`);
+    if(bailout) parts.push(`董事会紧急注资 ${fmtMoney(bailout)} 兜底`);
+    addNews(`💸 ${teamName(key)} 陷入财政危机触发强制重组：${parts.join('，')}，全队新赛季初始心态 -1.5。`);
+  }
   return sold;
 }
 // AI 队伍在进入休赛期时执行同样的规则
 function aiFinancialCrisisSales(){
-  Object.values(S.teams).filter(t=>t.key!==S.user && t.budget<FIN_CRISIS_LINE).forEach(t=>forcedFireSale(t.key));
+  const line = finCrisisLine();
+  Object.values(S.teams).filter(t=>t.key!==S.user && !t.defunct && t.region!=='DEFUNCT' && t.budget<line).forEach(t=>forcedFireSale(t.key));
 }
 function sellPlayer(pid, buyer, price){
   const p=P(pid); const me=T(S.user);
   me.budget+=price; T(buyer).budget-=price;
   signPlayer(pid,buyer,p.salary,Math.max(p.contract,S.year+1)); autoLineup(buyer); trimRoster(buyer, true);
   addNews(`转会：${teamName(S.user)} 将 ${playerTag(p)} 以 ${fmtMoney(price)} 出售给 ${teamName(buyer)}。`);
+  tryPromoteReservedYouth();
 }
 function releasePlayer(pid){ const p=P(pid); if(!p || !p.team) return; const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`);
+  tryPromoteReservedYouth();
   if(transferWindowOpen()) aiSignFreeAgents(); }
 // 自由球员的“本赛区”：被挤出队的选手记在 faRegion，其余按上一支队伍所在赛区；LPL 与 LSPL 视为同一赛区
 function regionGroup(r){ return r==='LSPL' ? 'LPL' : r; }
@@ -3840,7 +4065,7 @@ function assignRookieTalents(list){
 // 随机生成的新秀：比某支 AI 队同位置首发强就签下并顶替首发，被顶掉的人进本赛区自由市场
 function aiSignGeneratedRookies(){
   const log=[];
-  const rookies=freeAgents().filter(p=>p.rookie && !p.real && p.debutYear==null).sort((a,b)=>b.rating-a.rating);
+  const rookies=freeAgents().filter(p=>p.rookie && !p.real && !p.youthPending && p.debutYear==null).sort((a,b)=>b.rating-a.rating);
   for(const p of rookies){
     if(p.team) continue;
     const natReg = p.nat==='KR' ? 'LCK' : p.nat==='CN' ? 'LPL' : null;
@@ -3931,7 +4156,7 @@ function aiSuperteamChase(lplRanked){
         if(buys>=SUPERTEAM_MAX_BUYS) break;
         const cur=P(buyer.lineup[r]); const curR=cur?cur.rating:0;
         // 同一个休赛期内，刚换过队的选手和已经出手的豪门首发不会被再次挖走，避免一名球星连转几次
-        const cands=Object.values(S.players).filter(p=>p.role===r && !p.retired && !p.legend && p.team!==key && p.team!==S.user
+        const cands=Object.values(S.players).filter(p=>p.role===r && !p.retired && !p.legend && !p.youthPending && p.team!==key && p.team!==S.user
           && !isUserHomeProtected(p)
           && p.classicTransferYear!==S.year && !(p.real && p.debutYear===S.year && p.team)
           && !moved.has(p.pid) && !(chasers.has(p.team) && Object.values(T(p.team).lineup).includes(p.pid))
@@ -3965,13 +4190,32 @@ function finishOffseason(){
   const np = ensureNextPatch();
   Object.values(S.players).forEach(p=>{ if(!p.team || p.contract>y) return;
     if(p.team===S.user){ if(!p.renewed){ const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; addNews(`离队：${playerTag(p)} 合同到期离队，成为自由球员。`);} }
-    else if(((p.rating>STAR_KEEP_RATING || Object.values(T(p.team).lineup||{}).includes(p.pid)) && T(p.team).budget>=fairSalary(p)) || rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
+    else if(((p.rating>STAR_KEEP_RATING || Object.values(T(p.team).lineup||{}).includes(p.pid)) && T(p.team).budget>=Math.max(0, finCrisisLine()) && T(p.team).budget>=fairSalary(p)) || rnd()<0.8 || T(p.team).roster.length<=5){ p.contract=y+1+Math.floor(rnd()*2); p.salary=fairSalary(p); }
     else { const t=T(p.team); t.roster=t.roster.filter(x=>x!==p.pid); for(const r of ROLES) if(t.lineup[r]===p.pid) delete t.lineup[r]; p.team=null; }
     p.renewed=false; });
   // 经典模式改用“一整个赛年无人签约 → 退役池”（见 classic.js），不再随机退役
-  Object.values(S.players).forEach(p=>{ if(!S.classic && !p.team && !p.retired && p.age>=Math.max(25,declineAge(p)-1) && rnd()<0.5){ p.retired=true; } p.age++; });
+  Object.values(S.players).forEach(p=>{ if(!S.classic && !p.team && !p.retired && p.age>=Math.max(25,declineAge(p)-1) && rnd()<0.5){ p.retired=true; } if(!(p.debutYear && p.debutYear > y)) p.age++; });
   // 兑现新赛季版本 & 结算全员年度英雄池流转、定向冬训与团队化学反应
   S.year = y + 1;
+  // 结算休赛期预留或未决定的本队青训（到期离队腾出名额后可自动转正；仍满员则受保护进入自由市场）
+  if(S.pendingYouth && S.pendingYouth.forYear === S.year){
+    tryPromoteReservedYouth();
+    const me = T(S.user);
+    for(const it of (S.pendingYouth.items || [])){
+      if(it.decision === 'accepted' || it.decision === 'declined') continue;
+      const p = P(it.pid); if(!p || p.team || p.retired) continue;
+      delete p.youthPending;
+      if(me && me.roster.length < ROSTER_MAX){
+        signPlayer(p.pid, S.user, p.salary, S.year + 2);
+        addNews(`🌱 青训新人 ${playerTag(p)}（${ROLE_CN[p.role]}，能力 ${p.rating}）加入你的队伍！`);
+      } else {
+        p.homeTeam = S.user;
+        if(me) releaseToRegionMarket(p, me.region);
+        addNews(`🌱 青训新人 ${playerTag(p)}（${ROLE_CN[p.role]}，能力 ${p.rating}）因阵容满员，已进入自由市场（本赛季 AI 不会抢签）。`);
+      }
+    }
+    S.pendingYouth = null;
+  }
   Object.values(S.players).forEach(p=>{ p.ratingYearStart=p.rating; p.attrsYearStart={...p.attrs}; p.ratingDelta=0; delete p.attrDelta; });
   S.patchNo = 0;
   newPatch(np);
@@ -3999,10 +4243,44 @@ function finishOffseason(){
   const ranked=s3.slice(0,8).concat(S.lplOrder.filter(t=>!s3.slice(0,8).includes(t)).sort((a,b)=>(S.points[b]||0)-(S.points[a]||0)));
   const championOf=type=>S.events.find(e=>e.type===type)?.res?.champ||null;
   S.history = S.history||[]; S.history.push({year:y, points:{...S.points}, lpl:S.events.filter(e=>/lpl_s/.test(e.type)).map(e=>e.res.champ), fst:championOf('fst'), msi:championOf('msi'), ewc:championOf('ewc'), worlds:championOf('worlds')});
+  // 跨年赛事成绩归档（轻量摘要，支持主页回看历年每一站成绩，最多保留 15 赛季）
+  S.seasonArchive = S.seasonArchive || [];
+  const archEvents = (S.events||[]).filter(e=>e && e.type!=='window' && e.type!=='off').map(e=>{
+    const inf = eventInfo(e) || {};
+    const myMatches = [];
+    let fmvp = null;
+    for(const st of (e.stages||[])){
+      for(const m of (st.matches||[])){
+        if(!m || !m.w) continue;
+        if(m.fmvp) fmvp = { pid:m.fmvp.pid, tag:m.fmvp.tag||'' };
+        if(m.a===S.user || m.b===S.user){
+          myMatches.push({
+            a:m.a, b:m.b, bo:m.bo, label:m.label||st.name||'', w:m.w, s:m.s?m.s.slice():[0,0],
+            gmLite: Array.isArray(m.gm) ? m.gm.map(g=>({w:g.w, dur:g.dur, kA:g.kA, kB:g.kB, mvpTag:g.mvpTag||''})) : []
+          });
+        }
+      }
+    }
+    return {
+      type:e.type, name:inf.name||e.type, champ:e.res?.champ||null, runner:e.res?.runner||null,
+      fmvp, final:(e.res?.final||[]).slice(0,8), myMatches
+    };
+  });
+  S.seasonArchive.push({ year:y, events:archEvents });
+  if(S.seasonArchive.length > 15) S.seasonArchive = S.seasonArchive.slice(-15);
   S.lplOrder=ranked;
   buildSeason();
   refreshMates();
   if(userTrainLogs.length) addNews(`🎯 冬训成果：${userTrainLogs.join('；')}。`);
   addNews(`🎆 ${S.year} 赛季正式开启！版本 ${np.ver} 实装上线。`);
 }
-function renewPlayer(pid){ const p=P(pid); const s=Math.round(fairSalary(p)*1.1); p.salary=s; p.contract=S.year+2; p.renewed=true; addNews(`✍️ ${teamName(S.user)} 与 ${playerTag(p)} 续约两年，年薪 ${fmtMoney(s)}。`); return s; }
+function renewPlayer(pid){
+  const p=P(pid); if(!p) return { ok:false, msg:'找不到该选手' };
+  const s=Math.round(fairSalary(p)*1.1);
+  if(inFinancialCrisis(S.user) && s > finMinSalaryCap()){
+    return { ok:false, msg:`财政危机（预算低于 ${fmtMoney(finCrisisLine())}）：已冻结高薪续约，请先出售选手回血至 ${fmtMoney(finCrisisLine())} 以上。` };
+  }
+  p.salary=s; p.contract=S.year+2; p.renewed=true;
+  addNews(`✍️ ${teamName(S.user)} 与 ${playerTag(p)} 续约两年，年薪 ${fmtMoney(s)}。`);
+  return { ok:true, salary:s };
+}

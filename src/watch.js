@@ -182,7 +182,7 @@ const Watch = (()=>{
     const champs = G.champs.map(c=>{
       const x = c.px + (c.x - c.px)*frac, y = c.py + (c.y - c.py)*frac;
       return { i:c.i, side:c.side, blue:c.blue, role:c.role, tag:c.tag, c:c.c, cn:c.cn, x, y, hp:c.hp, alive:c.alive, rt:Math.max(0,Math.ceil(c.rt)),
-        lvl:c.lvl, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), cur:Math.round(Math.max(0,c.gold)), items:c.items, partial:c.partial>0?c.build.comp:null, recall:c.recall>0,
+        lvl:c.lvl, k:c.k, d:c.d, a:c.a, cs:Math.round(c.cs), gold:Math.round(c.tg), cur:Math.round(Math.max(0,c.gold)), items:c.items, partial:c.partial>0?c.build.comp:null, bs:c.buildStyle||'', recall:c.recall>0,
         split: !!(c.task && c.task.k==='split' && c.alive) };
     });
     const liveForm = s => { const tm=G.team[s]; return tm && tm.formOn && tm.form ? {kind:tm.form.kind, who:tm.form.who} : {kind:'group', who:[]}; };
@@ -389,7 +389,8 @@ const Watch = (()=>{
   const kfmt = g => (g/1000).toFixed(1)+'k';
   function itemsHtml(items, partial){
     const cells = [];
-    for(let i=0;i<6;i++){ const id = items[i]; cells.push(id ? `<span class="it" title="${esc(ITEM_CN(id))}"><img src="${itemIconUrl(id)}" alt="" onerror="this.remove()"><em>${esc(ITEM_CN(id).slice(0,2))}</em></span>` : (i===items.length && partial ? `<span class="it part" title="合成中：${esc(ITEM_CN(partial))}"><img src="${itemIconUrl(partial)}" alt="" onerror="this.remove()"><em>${esc(ITEM_CN(partial).slice(0,2))}</em></span>` : '<span class="it empty"></span>')); }
+    const tipOf = id => typeof itemModTip==='function' ? itemModTip(id) : ITEM_CN(id);
+    for(let i=0;i<6;i++){ const id = items[i]; cells.push(id ? `<span class="it" data-tip="${esc(tipOf(id))}"><img src="${itemIconUrl(id)}" alt="" onerror="this.remove()"><em>${esc(ITEM_CN(id).slice(0,2))}</em></span>` : (i===items.length && partial ? `<span class="it part" data-tip="合成中：${esc(ITEM_CN(partial))}"><img src="${itemIconUrl(partial)}" alt="" onerror="this.remove()"><em>${esc(ITEM_CN(partial).slice(0,2))}</em></span>` : '<span class="it empty"></span>')); }
     return cells.join('');
   }
   // 阵型标识：1-4 单带 / 1-3-1 双边带线，显示带线选手与所在边路
@@ -472,7 +473,8 @@ const Watch = (()=>{
       <div class="w5-pcol red"><div class="w5-ph"><span>选手</span><span>K/D/A</span><span>补刀</span><span>经济</span></div>${col(R)}</div>`;
   }
   function tabHtml(V){
-    const row = c => `<tr class="${c.blue?'b':'r'}"><td class="tn">${champAvatar(c.c,'xs')}<b>${esc(c.tag)}</b></td><td>${c.lvl}</td><td>${c.k}/${c.d}/${c.a}</td><td>${c.cs}</td>
+    const bsTag = bs => bs==='lane' ? '<em class="bs-tag lane" data-tip="对线压制流：按选手对线属性选择偏爆发/单挑出装">对线</em>' : bs==='tf' ? '<em class="bs-tag tf" data-tip="团战功能流：按选手团战属性选择偏持续/容错出装">团战</em>' : '';
+    const row = c => `<tr class="${c.blue?'b':'r'}"><td class="tn">${champAvatar(c.c,'xs')}<b>${esc(c.tag)}</b>${bsTag(c.bs)}</td><td>${c.lvl}</td><td>${c.k}/${c.d}/${c.a}</td><td>${c.cs}</td>
       <td class="items">${itemsHtml(c.items, c.partial)}</td><td class="gd"><b>${c.cur}</b><small>总 ${kfmt(c.gold)}</small></td></tr>`;
     const L = V.blueSide, R = other(L);
     return `<div class="w5-tab-hd"><b>装备与经济面板</b><small>PC 按住 Tab 键查看（松开关闭） · 点击按钮或触控可常驻开关</small></div>

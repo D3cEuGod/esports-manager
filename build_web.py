@@ -93,7 +93,7 @@ manifest = {
 open(os.path.join('dist', 'manifest.webmanifest'), 'w', encoding='utf-8').write(
     json.dumps(manifest, ensure_ascii=False, indent=2)
 )
-sw_code = """const CACHE = 'rift-manager-v2.2.26';
+sw_code = """const CACHE = 'rift-manager-v2.3.0';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -109,4 +109,14 @@ self.addEventListener('fetch', e => {
 });
 """
 open(os.path.join('dist', 'sw.js'), 'w', encoding='utf-8').write(sw_code)
+# 3b. Copy optional local BGM audio assets into dist/bgm/
+bgm_src = os.path.join('assets', 'bgm')
+bgm_dst = os.path.join('dist', 'bgm')
+if os.path.isdir(bgm_src):
+    audio_files = [fn for fn in os.listdir(bgm_src) if os.path.splitext(fn)[1].lower() in ('.mp3', '.ogg', '.wav', '.m4a')]
+    if audio_files:
+        os.makedirs(bgm_dst, exist_ok=True)
+        for fn in audio_files:
+            shutil.copyfile(os.path.join(bgm_src, fn), os.path.join(bgm_dst, fn))
+
 print(f'Built {out_path} ({len(t.encode("utf-8"))} bytes) + PWA assets')

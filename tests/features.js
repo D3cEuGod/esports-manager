@@ -194,7 +194,8 @@ async function main(){
     ACT.keepReplay({id:game.rid});
     return solo && feedback && results && visible && summary && kept && replay && paused && seek && soloReplay && !findReplay(game.rid).kept && !UI.replay;
   });
-  checks.fastRegularSeason=await run(()=>{
+  checks.fastRegularSeason=await run(async()=>{
+    const waitBusy=async()=>{ for(let i=0;i<120 && UI.busy;i++) await new Promise(r=>setTimeout(r,20)); };
     newGame('TES'); finishRosterSetup(); UI.view='home'; UI.modal=null;
     const item=simUntilUser(false);
     ACT.simStage();
@@ -204,6 +205,7 @@ async function main(){
     const skip=document.querySelector('[data-a="skipPhase"]');
     if(!skip || !skip.textContent.includes('第一赛段')) return false;
     skip.click();
+    await waitBusy();
     const regular=pending>0 && phase.matches.every(m=>m.w) && curEvent()===ev && !ev.done &&
       ev.stages[ev.si].kind!=='rr' && !!nextReadyMatch() && !nextReadyMatch().m.w &&
       !document.querySelector('[data-a="skipPhase"],[data-a="simStage"],[data-a="simEvent"]');
@@ -225,6 +227,7 @@ async function main(){
     const settled=()=>ev.stages.flatMap(st=>st.matches).filter(m=>m.w).length;
     const baseline=settled();
     button('下一场 AI 对阵')?.click();
+    await waitBusy();
     const one=!!matchup.m.w && settled()===baseline+1;
     S.user=original;
     while(nextReadyMatch()) playAI(nextReadyMatch());

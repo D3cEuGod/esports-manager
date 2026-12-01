@@ -152,6 +152,7 @@ jobs:
           python build_web.py
           mkdir -p mobile-android/app/src/main/assets
           cp dist/index.html mobile-android/app/src/main/assets/index.html
+          if [ -d dist/bgm ]; then cp -r dist/bgm mobile-android/app/src/main/assets/bgm; fi
       - name: Prepare Android release signing keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

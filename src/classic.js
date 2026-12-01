@@ -693,6 +693,36 @@ function classicTeamChanges(y){
   Object.values(S.teams).filter(t=>t.region==='LPL'&&!S.lplOrder.includes(t.key)).forEach(t=>S.lplOrder.push(t.key));
   if(log.length) addNews(`🏟️ ${y} 赛季联赛变动：${log.join('；')}。LPL 共 ${S.lplOrder.length} 支队伍。`);
 }
+// 休赛期伊始提前准备玩家俱乐部下赛季的历史青训新人，供 S 赛结束后立刻确认去留
+function classicPrepareUserYouth(nextYear){
+  if(!S.classic || !S.user) return [];
+  const me = T(S.user); if(!me) return [];
+  const aliases = new Set([me.short, ...(me.aliases||[])].filter(Boolean));
+  const cy = CLASSIC.years?.[nextYear] || {};
+  for(const [from, d] of Object.entries(cy.renames || {})){
+    if(aliases.has(from) && d && d.short) aliases.add(d.short);
+  }
+  for(const spec of Object.values(cy.regions || {})){
+    const list = spec?.teams || spec || [];
+    for(const d of list){
+      if(d && d.from && aliases.has(d.from) && d.short) aliases.add(d.short);
+    }
+  }
+  const list = (CLASSIC.debuts||[]).filter(d => d.year === nextYear && d.team && aliases.has(d.team));
+  const pids = [];
+  for(const d of list){
+    if(Object.values(S.players).some(p => p.tag === d.id && p.real && p.role === d.role)) continue;
+    const reg = d.region || me.region || 'LPL';
+    const pl = classicMakePlayer(d, nextYear, reg, false);
+    pl.rookie = true;
+    pl.debutYear = nextYear;
+    pl.youthPending = true;
+    pl.homeTeam = S.user;
+    genChampPool(pl, srand(hash(pl.pid)), S.meta);
+    pids.push(pl.pid);
+  }
+  return pids;
+}
 // 真实新人登场：进入真实出道队（含玩家队、LSPL 降级队与历史改名队），满员或解散则成为自由球员
 function classicDebuts(y){
   const list=(CLASSIC.debuts||[]).filter(d=>d.year===y);

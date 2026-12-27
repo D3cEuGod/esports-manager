@@ -1,7 +1,7 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "date": "2026-12-27",
-  "notes": "新增可执教的 LEC 赛区：普通模式开档可选 G2 等 10 支 LEC 战队（或自建战队接替 LEC 席位），逐场进行 LEC Versus、春季赛、夏季赛，并按名次出战先锋赛、MSI、EWC 与世界赛；LEC 首发外援不限，LPL 存档与经典模式保持不变",
+  "notes": "云存档换用新的数据库：旧账号需要重新注册，本机存档不受影响，登录后自动上传；数据库增加每天自动保活",
   "url": "https://github.com/D3cEuGod/esports-manager/releases",
   "webUrl": "https://raw.githubusercontent.com/D3cEuGod/esports-manager/main/dist/index.html"
 }

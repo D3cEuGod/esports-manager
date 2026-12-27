@@ -28,6 +28,8 @@ npm run build:desktop   # 自动构建 dist/index.html 并编译独立客户端
 已有 user_saves 表的项目只需在 SQL Editor 运行 [权限迁移](supabase/migrations/20261128_user_saves_grants.sql)。
 存档位 2、3 的云同步需要再运行 [存档位迁移](supabase/migrations/20261129_user_save_slots.sql)（新建 `user_save_slots` 表；未运行时存档 2、3 只保存在本地）。
 
+官方云服务由 `.github/workflows/supabase-keepalive.yml` 每天自动访问，避免免费项目因约 7 天无访问被暂停（依赖 `supabase/migrations/20261227_keepalive.sql`）。
+
 ## 核心特性
 
 - **LoL 海克斯科技风格 BP**：固定左蓝右红、3+2 独立顶置 Ban 栏、Ban（警示猩红）与 Pick（海克斯鎏金青）强区分、Riot Data Dragon 原生英雄头像（离线自动降级海克斯徽章）、教练组建议、无畏征召锁定池与摇摆位实时互换。

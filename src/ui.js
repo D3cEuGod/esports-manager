@@ -1642,6 +1642,7 @@ function dbPlayerModal(pid, opts={}){
         ${regional?kv('赛区标签', regional):''}
         ${honors?kv('荣誉', honors):''}
         ${t?kv('默契', `<span class="bd-val ${bondCls(bd)}">${bd}</span> <small class="muted">与其余首发队友的平均羁绊</small>`):''}
+        ${kv('转会经历', playerMovesHtml(p))}
         ${playerMatesHtml(p)}
         ${kv('身价', fmtMoney(playerValue(p)))}
         ${kv('年薪', fmtMoney(p.salary||0))}
@@ -1747,6 +1748,13 @@ function bondTagsHtml(key, opts={}){
   if(!bt.tags.length) return opts.full ? '<p class="muted bt-none">首发中还没有同队满 1 年的搭档，暂无羁绊词条。</p>' : '';
   return `<div class="bt-row">${bt.tags.map(t=>`<span class="bt-tag bt-${t.key}" data-tip-title="羁绊 · ${esc(t.label)}" data-tip="${esc(t.desc)}">${ico('chem')} <b>${esc(t.label)}</b>${opts.full?` <small>${t.members.map(esc).join(' · ')}</small>`:''}</span>`).join('')}</div>
     ${opts.full?`<ul class="bt-desc">${bt.tags.map(t=>`<li><b>${esc(t.label)}</b>：${esc(t.desc)}</li>`).join('')}</ul>`:''}`;
+}
+// 转会经历（引擎接口 playerMoves）：本存档内的每次加盟，最近的在前
+const MOVE_KIND = { new:'首次加盟', free:'自由签约', buy:'转会', swap:'交换', move:'转会' };
+function playerMovesHtml(p){
+  const ms = playerMoves(p);
+  if(!ms.length) return '<small class="muted">本存档内暂无转会</small>';
+  return `<ul class="pm-list">${ms.map(m=>`<li>${m.y} ${m.from?`${esc(m.from)} → `:''}<b>${esc(m.to)}</b> <small>${MOVE_KIND[m.k]||''}${m.fee?` · ${fmtMoney(m.fee)}`:''}</small></li>`).join('')}</ul>`;
 }
 function playerMatesHtml(p){
   if(typeof playerMateTags!=='function') return '';

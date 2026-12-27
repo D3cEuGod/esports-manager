@@ -306,6 +306,7 @@ function migrateSave(s){
     seedMates();
     S = prevS;
   }
+  if(s.players && s.teams){ const prevS = S; S = s; stampClubs(); S = prevS; }
   if(!Array.isArray(s.seasonArchive)){
     s.seasonArchive = [];
     // 老存档兼容：利用已有的 history 与 honors 补建历年赛事摘要
@@ -434,6 +435,7 @@ function newGame(userTeam, opts={}){
   addLegends();
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
   for(let i=0;i<24;i++) genRookie(2026);
+  stampClubs();
   if(opts.custom) setupCustomTeam(userTeam, opts.custom);
   Object.values(S.teams).forEach(t=>{ autoLineup(t.key); trimRoster(t.key); });
   initTeamBonds();
@@ -1629,9 +1631,22 @@ function _ensureRosterCore(key){
 }
 function isUserHomeProtected(p){ return !!(p && p.homeTeam && p.homeTeam===S.user && p.debutYear===S.year); }
 function freeAgents(){ return Object.values(S.players).filter(p=>!p.team && !p.retired && !p.legend && !p.youthPending); }
-function signPlayer(pid,key,salary,contract){
+// 转会经历：p.club 记住最近效力的战队（离队后仍保留），p.moves 逐次记录 {y,from,to,k,fee}。
+// 队名存当时的简称，之后改名、解散都不影响旧记录。k：new 首次加盟 / free 自由签约 / buy 付费转会 / swap 交换 / move 其他转会
+function stampClubs(){ Object.values(S.players).forEach(p=>{ if(p.team && !p.club) p.club=teamName(p.team); }); }
+function recordMove(p, key, {fee=0, swap=false}={}){
+  const from=p.team ? teamName(p.team) : p.club||null, to=teamName(key);
+  p.club=to;
+  if(from===to) return;   // 离队后又签回原队，不算转会
+  const k=swap ? 'swap' : fee>0 ? 'buy' : p.team ? 'move' : !from && (p.rookie||p.debutYear===S.year) ? 'new' : 'free';
+  const m={y:S.year, from, to, k}; if(fee>0) m.fee=fee;
+  (p.moves=p.moves||[]).push(m);
+}
+function playerMoves(p){ return (p?.moves||[]).slice().reverse(); }
+function signPlayer(pid,key,salary,contract,deal){
   const p=P(pid); if(!p) return;
   const transferred=p.team!==key;
+  if(transferred) recordMove(p,key,deal);
   if(p.team){ const o=T(p.team); if(o){ o.roster=o.roster.filter(x=>x!==pid); for(const r of ROLES) if(o.lineup[r]===pid) delete o.lineup[r]; } }
   p.team=key; p.salary=salary; p.contract=contract; p.rookie=false;
   { const nt=T(key); if(nt && nt.region!=='DEFUNCT') p.lastRegion=nt.region; delete p.faRegion; delete p.faRegionYear; }
@@ -3954,7 +3969,7 @@ function makeOffer(pid, cash, givePid){
   if(cash>0 && cash>me.budget) return {ok:false,msg:'预算不足'};
   if(rosterFull(S.user) && !givePid) return {ok:false,msg:`阵容已满（最多 ${ROSTER_MAX} 人：5 名首发 + 1 名替补），请先出售、解约或用交换报价。`};
   if(!p.team){
-    signPlayer(pid,S.user,Math.round(p.salary*1.1),S.year+2); me.budget-=cash;
+    signPlayer(pid,S.user,Math.round(p.salary*1.1),S.year+2,{fee:cash}); me.budget-=cash;
     addNews(`签约：${teamName(S.user)} 签下自由球员 ${playerTag(p)}（${ROLE_CN[p.role]}）。`); return {ok:true,msg:`签约成功！${playerTag(p)} 加盟。`};
   }
   if(isUntouchable(p)) return {ok:false,msg:`${teamName(p.team)} 将 ${playerTag(p)} 视为季中非卖核心，拒绝在赛段间拆散默契班底。`};
@@ -3969,8 +3984,8 @@ function makeOffer(pid, cash, givePid){
   }
   const seller=p.team;
   me.budget-=cash; T(seller).budget+=cash;
-  signPlayer(pid,S.user,Math.max(p.salary,Math.round(fairSalary(p)*1.05)),S.year+2);
-  if(givePid){ signPlayer(givePid,seller,P(givePid).salary,P(givePid).contract); }
+  signPlayer(pid,S.user,Math.max(p.salary,Math.round(fairSalary(p)*1.05)),S.year+2,{fee:cash,swap:!!givePid});
+  if(givePid){ signPlayer(givePid,seller,P(givePid).salary,P(givePid).contract,{swap:true}); }
   ensureRoster(seller); trimRoster(seller, true);
   addNews(`转会：${playerTag(p)} 从 ${teamName(seller)} 加盟 ${teamName(S.user)}${cash?`，转会费 ${fmtMoney(cash)}`:''}${givePid?`，${playerTag(P(givePid))} 反向加盟 ${teamName(seller)}`:''}。`);
   return {ok:true,msg:'交易达成！'};
@@ -4029,7 +4044,7 @@ function forcedFireSale(key){
     for(const p of list){
       const o=fireSaleOffer(p, key); if(!o) continue;
       team.budget+=o.price; T(o.t).budget-=o.price;
-      signPlayer(p.pid, o.t, p.salary, Math.max(p.contract, S.year+1));
+      signPlayer(p.pid, o.t, p.salary, Math.max(p.contract, S.year+1), {fee:o.price});
       autoLineup(o.t); trimRoster(o.t);
       sold.push({p, to:o.t, price:o.price}); done=true; break;
     }
@@ -4060,7 +4075,7 @@ function aiFinancialCrisisSales(){
 function sellPlayer(pid, buyer, price){
   const p=P(pid); const me=T(S.user);
   me.budget+=price; T(buyer).budget-=price;
-  signPlayer(pid,buyer,p.salary,Math.max(p.contract,S.year+1)); autoLineup(buyer); trimRoster(buyer, true);
+  signPlayer(pid,buyer,p.salary,Math.max(p.contract,S.year+1),{fee:price}); autoLineup(buyer); trimRoster(buyer, true);
   addNews(`转会：${teamName(S.user)} 将 ${playerTag(p)} 以 ${fmtMoney(price)} 出售给 ${teamName(buyer)}。`);
   tryPromoteReservedYouth();
 }
@@ -4206,7 +4221,7 @@ function aiTransfers(n){
     const p=pick(cands.slice(0,30)); const price=askPrice(p, buyer.key); const from=p.team;
     const crossTag = T(from).region !== buyer.region ? '【重磅跨赛区转会】' : '';
     buyer.budget-=price; T(from).budget+=price;
-    signPlayer(p.pid,buyer.key,fairSalary(p),S.year+2);
+    signPlayer(p.pid,buyer.key,fairSalary(p),S.year+2,{fee:price});
     autoLineup(buyer.key); trimRoster(buyer.key, true); ensureRoster(from);
     addNews(`${crossTag}${playerTag(p)} 以 ${fmtMoney(price)} 从 ${teamName(from)} 转会至 ${teamName(buyer.key)}。`);
   }
@@ -4243,7 +4258,7 @@ function aiSuperteamChase(lplRanked){
         const c=cands[0]; if(!c) continue;
         const p=c.p, from=p.team;
         buyer.budget-=c.price; if(from) T(from).budget+=c.price;
-        signPlayer(p.pid,key,Math.round(fairSalary(p)*1.1),S.year+2);
+        signPlayer(p.pid,key,Math.round(fairSalary(p)*1.1),S.year+2,{fee:c.price});
         autoLineup(key); trimRoster(key);
         if(from){ ensureRoster(from); if(from!==S.user) autoLineup(from); }
         buys++; moved.add(p.pid);

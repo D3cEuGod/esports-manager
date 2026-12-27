@@ -126,6 +126,7 @@ function newClassicGame(userShort, opts={}){
   S.playerDevelopment=1; S.moodVer=1; S.potVer=2; S.legendsVer=1; S.attrsVer=1;
   newPatch();
   Object.values(S.players).forEach(p=>genChampPool(p,srand(hash(p.pid)),S.meta));
+  stampClubs();
   if(opts.custom) setupCustomTeam(userKey, opts.custom);
   Object.values(S.teams).forEach(t=>{ if(!(opts.custom && t.key===userKey)) ensureRoster(t.key); autoLineup(t.key); trimRoster(t.key); });
   initTeamBonds(); seedMates();
@@ -619,6 +620,7 @@ function classicRename(t, d){
   }
   if(d.name) t.name=d.name;
   if(d.cn!=null) t.cn=d.cn&&d.cn!==t.name?d.cn:'';
+  t.roster.map(P).filter(Boolean).forEach(p=>{ p.club=teamName(t.key); });   // 改名不算转会
   return old;
 }
 function classicDisband(t){

@@ -604,5 +604,114 @@
     }
    ]
   }
- ]
+ ],
+ "invites": [
+  {
+   "name": "Los Ratones",
+   "short": "LR",
+   "cn": "LR",
+   "tier": 9,
+   "players": [
+    {
+     "id": "Baus",
+     "name": "Simon Hofverberg",
+     "role": "TOP",
+     "nat": "SE",
+     "age": 27,
+     "rating": 69,
+     "sub": false
+    },
+    {
+     "id": "Velja",
+     "name": "Veljko Čamdžić",
+     "role": "JUG",
+     "nat": "RS",
+     "age": null,
+     "rating": 68,
+     "sub": false
+    },
+    {
+     "id": "Nemesis",
+     "name": "Tim Lipovšek",
+     "role": "MID",
+     "nat": "SI",
+     "age": 27,
+     "rating": 73,
+     "sub": false
+    },
+    {
+     "id": "Crownie",
+     "name": "Juš Marušič",
+     "role": "ADC",
+     "nat": "SI",
+     "age": 28,
+     "rating": 71,
+     "sub": false
+    },
+    {
+     "id": "Rekkles",
+     "name": "Carl Martin Erik Larsson",
+     "role": "SUP",
+     "nat": "SE",
+     "age": 30,
+     "rating": 71,
+     "sub": false
+    }
+   ]
+  },
+  {
+   "name": "Karmine Corp Blue",
+   "short": "KCB",
+   "cn": "KCB",
+   "tier": 10,
+   "players": [
+    {
+     "id": "Tao",
+     "name": "Xu Hongtao Alessandro",
+     "role": "TOP",
+     "nat": "IT",
+     "age": null,
+     "rating": 64,
+     "sub": false
+    },
+    {
+     "id": "Yukino",
+     "name": "Johnny Dang",
+     "role": "JUG",
+     "nat": "FR",
+     "age": null,
+     "rating": 65,
+     "sub": false
+    },
+    {
+     "id": "Kamiloo",
+     "name": "Kamil Haudegond",
+     "role": "MID",
+     "nat": "FR",
+     "age": null,
+     "rating": 66,
+     "sub": false
+    },
+    {
+     "id": "Hazel",
+     "name": "Costin Pestrițu",
+     "role": "ADC",
+     "nat": "RO",
+     "age": null,
+     "rating": 65,
+     "sub": false
+    },
+    {
+     "id": "Prime",
+     "name": "Olivier Payet",
+     "role": "SUP",
+     "nat": "FR",
+     "age": null,
+     "rating": 65,
+     "sub": false
+    }
+   ]
+  }
+ ],
+ "invitesNotes": "The two invited teams of LEC Versus 2026 (rosters: esports.gg team list; Los Ratones cross-checked on Wikipedia). Only loaded when the user manages an LEC team; they play Versus only. Ratings, some nationalities and null ages are estimates."
 }

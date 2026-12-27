@@ -1,6 +1,5 @@
 src/data.js
 src/traits.js
-src/photos.js
 node_modules/
 src-tauri/target/
 src-tauri/gen/

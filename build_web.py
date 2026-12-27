@@ -47,18 +47,6 @@ open(os.path.join('src', 'traits.js'), 'w', encoding='utf-8').write(
                                   ensure_ascii=False, separators=(',', ':')) + ';\n'
 )
 
-# 1c. Freely licensed player photos (data/photos/photos.json + img/*.webp) -> src/photos.js
-import base64
-php = os.path.join('data', 'photos', 'photos.json')
-photos = json.load(open(php, encoding='utf-8'))['players'] if os.path.exists(php) else {}
-photo_out = {}
-for k, v in photos.items():
-    raw = open(os.path.join('data', 'photos', 'img', v['img']), 'rb').read()
-    photo_out[k] = {'n': v['name'], 'who': v['who'], 'a': v['author'], 'l': v['license'], 'lu': v['licenseUrl'], 'u': v['source'],
-                    'd': 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')}
-open(os.path.join('src', 'photos.js'), 'w', encoding='utf-8').write(
-    'window.PHOTOS=' + json.dumps(photo_out, ensure_ascii=False, separators=(',', ':')) + ';\n')
-
 # 2. Bundle single-file dist/index.html
 os.makedirs('dist', exist_ok=True)
 t = open(os.path.join('src', 'index.tpl.html'), encoding='utf-8').read()
@@ -66,7 +54,6 @@ for k, f in [
     ('CSS', 'style.css'),
     ('DATA', 'data.js'),
     ('TRAITS', 'traits.js'),
-    ('PHOTOS', 'photos.js'),
     ('CHAMPS', 'champs.js'),
     ('ENGINE', 'engine.js'),
     ('CLASSIC', 'classic.js'),

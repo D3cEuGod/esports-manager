@@ -1489,6 +1489,27 @@ body.cb-lock{overflow:hidden}
 .w5-fight li.b b{color:#4aa3ff}.w5-fight li.r b{color:#ff5a6e}
 .w5-fight li i{font-style:normal;color:#c8c3b4}
 @media (max-width:640px){.w5-fight{max-width:62%;font-size:11px}}
+/* 临场战术选择卡片 */
+.w5-tac{flex-shrink:0;padding:8px;background:rgba(9,20,40,.97);border:1px solid var(--hex-gold);animation:wfl .3s ease}
+.w5-tac:empty{display:none}
+.tac-hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;font-size:13px;color:#c9c3b6}
+.tac-hd b{color:var(--hex-gold);font-size:14px;white-space:nowrap}
+.tac-opts{display:flex;flex-direction:column;gap:5px}
+.tac-opt{display:block;width:100%;min-height:44px;padding:5px 9px;text-align:left;cursor:pointer;font-family:var(--sans);background:rgba(13,28,51,.95);border:1px solid #354d6e;color:#c9c3b6}
+.tac-opt:hover,.tac-opt:focus-visible{border-color:var(--hex-gold);background:rgba(200,155,60,.16)}
+.tac-opt b{display:flex;align-items:center;gap:6px;font-size:14px;color:#fff}
+.tac-opt small{display:block;font-size:12px;line-height:1.4}
+.tac-opt i{padding:0 5px;font-style:normal;font-size:11px;font-weight:700;border:1px solid}
+.tac-opt i.good{color:#3ddc84}.tac-opt i.risk{color:#ff8a7a}
+.tac-bar{height:3px;margin-top:7px;background:#1b2636}.tac-bar i{display:block;height:100%;background:var(--hex-gold);transition:width .22s linear}
+.tac-ft{margin-top:3px;font-size:11px;color:var(--hex-mu)}
+@media (max-width:959px){
+  .w5-tac{position:fixed;left:8px;right:8px;bottom:calc(var(--tac-b,64px) + 4px);z-index:9;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.7)}
+  .tac-opts{flex-direction:row}
+  .tac-opt{flex:1 1 0;min-width:0;padding:5px 6px}
+  .tac-opt b{flex-wrap:wrap;gap:2px 5px;font-size:13px}
+  .tac-ft{display:none}
+}
 /* 经典模式：开档模式切换、降级提示 */
 .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .warn-card{border-color:#c8aa6e;background:linear-gradient(180deg,rgba(200,170,110,.12),rgba(200,170,110,.03))}

@@ -846,7 +846,8 @@ function createGame5(d, opts){
     cs10:null, gold15:null, goldEdge:0, lanes:{top:{},mid:{},bot:{}},
     wards:{A:[], B:[]}, wardAt:120, scuttle:[SCUTTLE_START,SCUTTLE_START],
     firstBlood:null, firstTower:null, lastKill:{}, planT:0,
-    stance:{A:opts.stanceA||'auto', B:opts.stanceB||'auto'}   // 预留：全队倾向（战术指令接口）
+    stance:{A:opts.stanceA||'auto', B:opts.stanceB||'auto'},   // 预留：全队倾向（战术指令接口）
+    tac: opts.tacticSide ? newTactics(opts.tacticSide) : null   // 观战中的临场战术（见文件下方「临场战术」）
   };
   G.inhibitors=G.towers.filter(tower=>tower.tier===4);
   G.baseTowers=G.towers.filter(tower=>tower.tier>=5);
@@ -998,6 +999,7 @@ function step5(G){
   const eMul = t<720 ? 0.90 : t<1020 ? 0.90*(1020-t)/300 : 0;
   adj.A = phaseAdj(G,'A',t) - (1-formRamp)*(G.team.A.dayForm||0) + eMul*(G.team.A.dp.early-G.team.A.dp.late);
   adj.B = phaseAdj(G,'B',t) - (1-formRamp)*(G.team.B.dayForm||0) + eMul*(G.team.B.dp.early-G.team.B.dp.late);
+  if(G.tac) adj[G.tac.side]+=tacticAdj(G);
   const power=G.phasePower||(G.phasePower={A:1,B:1});
   power.A=Math.exp(adj.A/SIM5.SK); power.B=Math.exp(adj.B/SIM5.SK);
   for(const c of G.champs){
@@ -1044,6 +1046,7 @@ function step5(G){
     } else if(t>G.bountyUntil) G.bountySide=null;
   }
   if(G.fx.length && G.fx[0].t < t-4) G.fx = G.fx.filter(f=>f.t>=t-4);
+  if(G.tac && !G.over) tacticStep(G);
   if(t >= 3600 && !G.over){ // 安全阀：极端拉锯时由经济领先方终结
     const gA = G.champs.filter(c=>c.side==='A').reduce((s,c)=>s+c.tg,0), gB = G.champs.filter(c=>c.side==='B').reduce((s,c)=>s+c.tg,0);
     endGame5(G, gA>=gB?'A':'B');
@@ -1424,6 +1427,13 @@ function plan5(G, side){
       } else tm.gankT = t + 30;
     }
     const enemyJg=G.rosters[en][1];
+    if(tacticOn(G,side,'jungle','invade') && G.tac.raids>0 && t>=105 && jg.task.k==='jungle' && jg.task.o!=='invade' &&
+       fightReady(jg) && jg.hp>0.7 && t>=(tm.invadeT||0)){
+      G.tac.raids--;
+      tm.invadeT=t+150;
+      jg.campPlanT=0;
+      setTask(jg,{k:'jungle',o:'invade',until:t+30});
+    }
     if(t>=350 && jg.task.k==='jungle' && jg.task.o!=='invade' && fightReady(jg) && jg.hp>0.77 &&
        t>=(tm.invadeT||0) && skSkirm(jg)>skSkirm(enemyJg)+5 && G.camps[side].every(ready=>ready>t+18) &&
        (lanePriority(G,side,'mid')>0.20 || !enemyJg.alive)){
@@ -1490,6 +1500,8 @@ function plan5(G, side){
     let kind='group', who=[];
     if(t>=1080 && t<1980 && cand.length>=2 && splitCap(cand[0])>=2 && splitCap(cand[1])>=1.0 && enEngage<=3 && G.random()<0.55+tm.macro*0.01){ kind='131'; who=cand.slice(0,2).map(c=>c.i); }
     else if(t>=1080 && t<1800 && cand.length && (splitCap(cand[0])>=2 || (t>=1260 && t<1800 && G.random()<0.55))){ kind='14'; who=[cand[0].i]; }
+    if(kind==='group' && cand.length && t>=1080 && t<2280 && tacticOn(G,side,'behind','split')){ kind='14'; who=[cand[0].i]; }
+    if(tacticOn(G,side,'behind','group')){ kind='group'; who=[]; }
     const prevKind=tm.form?.kind, prevWho=tm.form?.who?.join();
     tm.form={kind, who, until:t+60};
     if(kind!=='group' && (kind!==prevKind || who.join()!==prevWho)){
@@ -1920,6 +1932,7 @@ function startFight(G,A,B,kind,x,y,resource){
   }
   for(const c of A) joinFight(G,F,c);
   for(const c of B) joinFight(G,F,c);
+  if(G.tac && kind==='team') F.scale[G.tac.side]*=tacticFightMul(G);
   G.fights.push(F);
   G.fightCounts[kind]++;
   if(resource) G.obj[resource].fightUntil=t+(resource==='scuttle'?35:100);
@@ -2621,6 +2634,93 @@ function recordOf(G){
     }), gs: G.gs
   };
 }
+// ================= 临场战术：观战时给玩家的少量选择 =================
+// 只有 createGame5(d,{tacticSide}) 的对局才会启用；AI 对局、快速模拟和自动模拟完全不受影响。
+// 时机出现时写入 G.tac.pending，由界面调用 chooseTactic(G, id) 作答；id 为空代表交给教练组（没有加成）。
+const TACTICS = {
+  jungle:{ title:'野区开局', ask:'打野开局怎么走？', until:840, opts:[
+    {id:'farm', name:'稳健刷野', desc:'先把野区刷满，中期装备更好；前期帮不到线上。'},
+    {id:'gank', name:'早抓边路', desc:'提前去线上抓人，打开局面；抓空会落后发育。'},
+    {id:'invade', name:'入侵野区', desc:'进对面野区抢资源，压制对方打野；容易被包夹。'} ]},
+  fight:{ title:'关键团战', ask:'资源团马上开打，怎么打？', span:300, opts:[
+    {id:'engage', name:'正面开团', desc:'抢先手，控制接上就能赢；被对面反手保护会很亏。'},
+    {id:'protect', name:'保护后排', desc:'围着输出位打，对付突进阵容最稳；主动权交给对面。'},
+    {id:'poke', name:'拉扯消耗', desc:'先远程磨血再打；对面强开时站不住。'} ]},
+  behind:{ title:'逆风局面', ask:'经济落后，接下来怎么打？', span:480, opts:[
+    {id:'safe', name:'稳守拖后期', desc:'少打架，守塔等装备；后期阵容才拖得起。'},
+    {id:'group', name:'抱团找机会', desc:'五人一起找一波团翻盘；输了差距更大。'},
+    {id:'split', name:'分带牵制', desc:'派人单带，逼对面分兵；正面人少容易被开。'} ]},
+};
+// 契合度的常模：全英雄池自动 BP 样本的 [均值, 标准差]
+const TACTIC_NORM = {farm:[0.11,0.96], gank:[0.85,0.62], invade:[0.00,1.62], engage:[3.82,0.97], protect:[4.03,0.87], poke:[-0.45,0.79], safe:[0.39,5.17], group:[3.00,0.93], split:[0.89,1.02]};
+const TACTIC_FIT = {good:0.45, risk:-0.45};
+// 选对时的加成（能力点 / 团战系数）；选错按一半倒扣
+const TACTIC_EDGE = {jungle:8, fight:0.22, behind:9, wrong:0.5};
+function newTactics(side){ return {side, pending:null, last:-999, used:{}, raids:0}; }
+function tacticRaw(G, side, id){
+  const me=G.rosters[side], foe=G.rosters[other(side)], tm=G.team[side], en=G.team[other(side)];
+  const sum=(list,key)=>list.reduce((s,c)=>s+(c.combat[key]||0),0);
+  const tag=(list,k)=>list.reduce((s,c)=>s+(c.tags.has(k)?1:0),0);
+  const has=(c,k)=>c.tags.has(k)?1:0;
+  const jg=me[1], ejg=foe[1], laners=me.filter(c=>c.role!=='JUG'), foeLaners=foe.filter(c=>c.role!=='JUG');
+  const own=(k)=>sum(me,k), opp=(k)=>sum(foe,k);
+  switch(id){
+    case 'farm': return has(jg,'scale')*1.2 + tag(laners,'scale')*0.35 - has(jg,'early')*0.9 - has(jg,'pick')*0.3 + (skSkirm(ejg)-skSkirm(jg))*0.04;
+    case 'gank': return jg.combat.control*0.8 + jg.combat.engage*0.6 + has(jg,'early')*0.8 + sum(laners,'control')*0.35 - sum(foeLaners,'escape')*0.4;
+    case 'invade': return (skSkirm(jg)-skSkirm(ejg))*0.09 + (has(jg,'early')-has(ejg,'early'))*0.9 +
+      ((skLane(me[2])-skLane(foe[2]))+(skLane(me[4])-skLane(foe[4]))*0.5)*0.05;
+    case 'engage': return own('engage')*0.9 + own('control')*0.4 + own('frontline')*0.3 - opp('protect')*0.45 - opp('antiDash')*0.35;
+    case 'protect': return own('protect')*0.8 + own('sustained')*0.35 + tag(me,'scale')*0.25 + opp('engage')*0.35 + opp('dash')*0.2;
+    case 'poke': return tag(me,'poke')*0.9 + own('escape')*0.2 - opp('engage')*0.4 - opp('dash')*0.2;
+    case 'safe': return (tm.dp.late-tm.dp.mid)-(en.dp.late-en.dp.mid) + tag(me,'scale')*0.4;
+    case 'group': return own('engage')*0.7 + own('control')*0.5 + own('frontline')*0.4 - opp('protect')*0.3 - opp('escape')*0.2;
+    case 'split': return Math.max(...me.filter(c=>c.role==='TOP'||c.role==='MID').map(c=>(window.CHAMP_TACTICS[c.c]?.split||0) + c.combat.escape*0.5 + (c.sk-80)*0.04)) - opp('engage')*0.25;
+  }
+  return 0;
+}
+function tacticFit(G, side, id){ const [m,sd]=TACTIC_NORM[id]; return clamp((tacticRaw(G,side,id)-m)/sd/1.5,-1,1); }
+function tacticOn(G, side, key, id){
+  const u=G.tac && G.tac.side===side ? G.tac.used[key] : null;
+  return !!u && u.id===id && G.t<=u.until;
+}
+function tacticEdge(u){ return u.fit>=0 ? u.fit : u.fit*TACTIC_EDGE.wrong; }
+function tacticAdj(G){
+  let v=0;
+  for(const key of ['jungle','behind']){ const u=G.tac.used[key]; if(u && u.id && G.t<=u.until) v+=TACTIC_EDGE[key]*tacticEdge(u); }
+  return v;
+}
+function tacticFightMul(G){ const u=G.tac.used.fight; return u && u.id && G.t<=u.until ? 1+TACTIC_EDGE.fight*tacticEdge(u) : 1; }
+function tacticStep(G){
+  const T0=G.tac, t=G.t;
+  if(T0.off || T0.pending) return;
+  let key=null;
+  if(!T0.used.jungle && t<60) key='jungle';
+  else if(t-T0.last>=75 && !G.fights.some(F=>F.kind!=='lane')){
+    const soon=k=>{ const o=G.obj[k]; return !o.up && o.next!=null && o.next>t && o.next-t<=50; };
+    if(!T0.used.behind && t>=600 && (T0.side==='A'?1:-1)*G.goldEdge<=-2500) key='behind';
+    else if(!T0.used.fight && t>=850 && (soon('drag')||soon('baron')||soon('elder'))) key='fight';
+  }
+  if(!key) return;
+  const def=TACTICS[key];
+  T0.pending={key, at:t, title:def.title, ask:def.ask, opts:def.opts.map(o=>{
+    const fit=tacticFit(G,T0.side,o.id);
+    return {...o, fit, mark: fit>=TACTIC_FIT.good?'good':fit<=TACTIC_FIT.risk?'risk':''};
+  })};
+}
+function chooseTactic(G, id){
+  const T0=G.tac, p=T0 && T0.pending; if(!p) return null;
+  const def=TACTICS[p.key], o=p.opts.find(x=>x.id===id)||null, tm=G.team[T0.side];
+  T0.pending=null; T0.last=G.t;
+  T0.used[p.key]={id:o?o.id:null, fit:o?o.fit:0, until:def.until||G.t+def.span};
+  if(!o){ feed(G, T0.side, '战术', `${def.title}：由教练组按原计划执行。`); return null; }
+  if(o.id==='farm') tm.gankT=Math.max(tm.gankT,270);
+  else if(o.id==='gank') tm.gankT=Math.min(tm.gankT,165);
+  else if(o.id==='invade') T0.raids=1;
+  else if(o.id==='split' || o.id==='group') tm.form=null;
+  feed(G, T0.side, '战术', `${tm.name} ${def.title}：${o.name}。`, true);
+  return o;
+}
+
 function playGame(d, opts){
   const G = createGame5(d, opts);
   G.quiet = !G.rec;

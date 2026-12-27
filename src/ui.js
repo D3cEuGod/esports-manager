@@ -3145,6 +3145,7 @@ const ACT = {
   wSlow:()=>{ Watch.control('slow'); render(); },
   wPane:d=>{ Watch.control('pane', d.v); render(); },
   wSkip:()=>{ Watch.control('skip'); },
+  wTactic:d=>{ Watch.control('tactic', d.v); render(); },
   wExit:()=>{ Watch.stop(); UI.replay=null; render(); },
   openReplay:d=>{
     const r = findReplay(d.id);
@@ -3212,7 +3213,7 @@ const ACT = {
   playGame:()=>{
     const M=UI.match; if(!M||!M.draft) return;
     stopBpClock();
-    const G = createGame5(M.draft, {record:true});
+    const G = createGame5(M.draft, {record:true, tacticSide:M.me});
     M.phase = 'live';
     Watch.start({ kind:'g5', g:G, me:M.me, onEnd: w=>{
       if(UI.match!==M) return;

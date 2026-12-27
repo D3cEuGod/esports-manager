@@ -123,3 +123,8 @@
   - 新增存档字段 `S.league`（缺省视为 LPL）与 `userLeague()`；LEC 存档的 `S.history[]` 多一个 `lec`；
   - 新增赛事类型 `lec_s1` / `lec_s2` / `lec_s3`，LEC 存档没有 `lpl_*` 赛事；国际赛用 `splitRank(region, split)` 取赛区名次；
   - `data/lec.json` 新增 `invites`（构建后为 `ROSTER.LEC.invites`），LEC 存档中这两支队的赛区为 `ERL`。
+- 临场战术接口变更：
+  - `createGame5(d, opts)` 新增 `opts.tacticSide`（`'A'|'B'`，缺省不启用）。启用后 `G.tac = {side, pending, used, last, raids}`；`step5` 在时机出现时写入 `G.tac.pending = {key, title, ask, opts:[{id,name,desc,fit,mark}]}`，每类（`jungle` / `fight` / `behind`）每局最多一次；
+  - 新增 `chooseTactic(G, id)`：作答并写一条「战术」战报，`id` 为空表示交给教练组（没有加成）；`G.tac.off = true` 后不再出题；
+  - 只有观战入口（`ui.js` 的 `playGame` 动作）会启用。`playGame(d)`、AI 对局、快速模拟和自动模拟不受影响，不作答时逐项结果与原比赛一致；录像格式不变；
+  - 契合度常模 `TACTIC_NORM` 与加成 `TACTIC_EDGE` 在 `sim.js`，专项测试为 `node tests/tactics.js`。

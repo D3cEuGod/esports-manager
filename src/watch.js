@@ -9,6 +9,9 @@ const Watch = (()=>{
   const SLOW_KEY = 'rm_watch_slow';
   const slowPref = () => { try{ return localStorage.getItem(SLOW_KEY)!=='0'; }catch(e){ return true; } };
   const SLOW_RATE = 0.25;
+  // 临场战术：选择期间固定按 1x 的 1/4 速度推进，8 秒（真实时间）不选就交给教练组
+  const TACTIC_SEC = 8;
+  const tacticPending = () => W && W.kind==='g5' && !W.replay && !W.g.over && W.g.tac ? W.g.tac.pending : null;
   function fightingNow(){
     if(!W || W.kind!=='g5') return false;
     if(!W.replay) return (W.g.fights||[]).some(F=>F.phase!=='over' && F.kind!=='lane');
@@ -523,6 +526,7 @@ const Watch = (()=>{
         <div class="w5-mapcell"><div class="w5-mapbox"><canvas id="w5-map"></canvas><canvas id="w5-gold" class="w5-goldcv"></canvas><div class="w5-fight" id="w5-fight"></div>
           <div class="w5-banner" id="w5-banner" style="display:none"></div></div></div>
         <div class="w5-side">
+          <div class="w5-tac" id="w5-tac" role="group" aria-label="临场战术"></div>
           <div class="w5-players" id="w5-players"></div>
           <div class="w5-feed-wrap">
             <div class="w5-feed-hd">实时事件播报</div>
@@ -642,7 +646,12 @@ const Watch = (()=>{
     const dt = lastTs ? Math.min(0.1, (ts - lastTs)/1000) : 0; lastTs = ts;
     if(!W.paused && !W.done){
       W.slowNow = W.slow && fightingNow();
-      const rate = (W.kind==='g5' ? SIM_RATE5 : SIM_RATE1) * W.speed * (W.slowNow ? SLOW_RATE : 1);
+      const tac = tacticPending();
+      if(tac){
+        if(W.tacFor!==tac){ W.tacFor = tac; W.tacLeft = TACTIC_SEC; }
+        else if((W.tacLeft -= dt) <= 0) chooseTactic(W.g, null);
+      }
+      const rate = (W.kind==='g5' ? SIM_RATE5 : SIM_RATE1) * (tac ? SLOW_RATE : W.speed * (W.slowNow ? SLOW_RATE : 1));
       if(W.replay){
         W.t = Math.min(W.dur, (W.t||0) + dt*rate);
         if(W.t >= W.dur) finish();
@@ -650,7 +659,7 @@ const Watch = (()=>{
         const unit = W.kind==='g5' ? SIM5.DT : 1;
         W.acc += dt*rate/unit;
         let guard = 0;
-        while(W.acc >= 1 && guard++ < 40){ W.acc -= 1; stepOnce(); if(W.g.over){ W.acc = 1; break; } }
+        while(W.acc >= 1 && guard++ < 40){ W.acc -= 1; stepOnce(); if(W.g.over){ W.acc = 1; break; } if(!tac && tacticPending()){ W.acc = 0; break; } }
         if(W.g.over) finish();
       }
     }
@@ -668,6 +677,7 @@ const Watch = (()=>{
       if(forceDom || now - _domT > 220){
         _domT = now;
         const gcv = document.getElementById('w5-gold'); if(gcv) drawGold(gcv, V);
+        paintTactic();
         setHtml('w5-fight', fightHtml(V));
         setHtml('w5-score', scoreHtml(V)); setHtml('w5-players', playersHtml(V)); setHtml('w5-feed', feedHtml(V));
         if(W.tab) setHtml('w5-tab', tabHtml(V));
@@ -685,6 +695,23 @@ const Watch = (()=>{
         const sk = document.getElementById('w-seek'); if(sk && W.replay && !W.seeking) sk.value = Math.round(W.t);
       }
     }
+  }
+  // 临场战术卡片：内容只在换题时重建（保证按钮可点），倒计时条单独更新
+  function tacticHtml(){
+    const p = tacticPending(); if(!p) return '';
+    const MARK = {good:'契合阵容', risk:'有风险'};
+    return `<div class="tac-hd"><b>${esc(p.title)}</b><span>${esc(p.ask)}</span></div>
+      <div class="tac-opts">${p.opts.map(o=>`<button class="tac-opt" data-a="wTactic" data-v="${o.id}"><b>${esc(o.name)}${o.mark?`<i class="${o.mark}">${MARK[o.mark]}</i>`:''}</b><small>${esc(o.desc)}</small></button>`).join('')}</div>
+      <div class="tac-bar"><i id="w5-tac-bar"></i></div><div class="tac-ft">不选就由教练组决定</div>`;
+  }
+  function paintTactic(){
+    setHtml('w5-tac', tacticHtml());
+    const bar = document.getElementById('w5-tac-bar');
+    if(!bar) return;
+    bar.style.width = clamp((W.tacFor===tacticPending() ? W.tacLeft : TACTIC_SEC)/TACTIC_SEC*100,0,100)+'%';
+    // 手机端卡片浮在控制栏上方，不挡暂停和跳过
+    const ctrl = document.querySelector('#watch5>.w-ctrl');
+    if(ctrl) document.getElementById('w5-tac').style.setProperty('--tac-b', Math.max(0, Math.round(window.innerHeight - ctrl.getBoundingClientRect().top))+'px');
   }
   // 连杀动画：三杀起，闪现 TRIPLE / QUADRA / PENTA KILL 后淡出
   const MK = {'三杀':'TRIPLE KILL','四杀':'QUADRA KILL','五杀':'PENTA KILL'};
@@ -752,14 +779,14 @@ const Watch = (()=>{
   function afterRender(){
     if(!W) return;
     _domT = 0;
-    ['w5-score','w5-players','w5-feed','w5-tab','w5-fight','w1-cards','w1-feed','w1-tab'].forEach(id=>{ const el=document.getElementById(id); if(el) el._h=null; });
+    ['w5-tac','w5-score','w5-players','w5-feed','w5-tab','w5-fight','w1-cards','w1-feed','w1-tab'].forEach(id=>{ const el=document.getElementById(id); if(el) el._h=null; });
     paint(true);
     if(!raf) raf = requestAnimationFrame(frame);
   }
   // 跳过：把剩余模拟纯计算跑完
   function skip(){
     if(!W || W.replay) return;
-    if(W.kind==='g5'){ while(!W.g.over) step5(W.g); } else { while(!W.g.over) soloStep(W.g); }
+    if(W.kind==='g5'){ if(W.g.tac){ W.g.tac.off = true; W.g.tac.pending = null; } while(!W.g.over) step5(W.g); } else { while(!W.g.over) soloStep(W.g); }
     W.skipped = true; finish();
   }
   function control(act, v){
@@ -769,6 +796,7 @@ const Watch = (()=>{
     else if(act==='slow'){ W.slow = !W.slow; try{ localStorage.setItem(SLOW_KEY, W.slow?'1':'0'); }catch(e){} }
     else if(act==='tab'){ W.tabPin = !W.tabPin; W.tabHold = false; syncTabState(); }
     else if(act==='pane'){ W.pane = v; }
+    else if(act==='tactic'){ if(tacticPending()) chooseTactic(W.g, v); }
     else if(act==='skip'){ skip(); return true; }
     else if(act==='seek'){ W.t = clamp(+v||0, 0, W.dur); W.done = false; const ban = document.getElementById(W.kind==='g5'?'w5-banner':'w1-banner'); if(ban) ban.style.display='none'; }
     return true;

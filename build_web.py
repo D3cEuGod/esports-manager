@@ -7,7 +7,7 @@ os.chdir(root)
 d = {}
 for f in sorted(glob.glob(os.path.join('data', '*.json'))):
     j = json.load(open(f, encoding='utf-8'))
-    d[j['region']] = {'teams': j['teams']}
+    d[j['region']] = {k: j[k] for k in ('teams', 'invites') if k in j}
 # Legend free agents and hand-set champion pools (data/legends/legends.json)
 lp = os.path.join('data', 'legends', 'legends.json')
 lj = json.load(open(lp, encoding='utf-8')) if os.path.exists(lp) else {}

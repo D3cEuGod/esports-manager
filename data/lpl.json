@@ -1,6 +1,6 @@
 {
  "region": "LPL",
- "sourceNotes": "Compiled 2026-11-22 from Liquipedia team pages (JDG, BLG, TES, AL, LNG), esports.net 2026 roster guide, Hotspawn LPL 2026 roster tracker, GosuGamers Worlds 2026 qualified list. Liquipedia pages for several teams were stale or unreachable; mid-season changes may be missed. Ages are null (not verified). Ratings are subjective estimates. LOW CONFIDENCE rosters (names only from preseason trackers, real names unknown so ID reused): EDG, NIP, WE, UP, TT, OMG, LGD (conflicting: climber/xqw/Sav1or in Hotspawn vs Heng/Tangyuan/Shaoye in esports.net). Conflicts: IG bot (JiaQi per GosuGamers Worlds list, Photic per preseason), IG top (TheShy per Worlds list, Soboro preseason); TES support fengyue vs Hang; LPL 2026 had 14 teams per trackers; Rare Atom/other 2026 teams not found.",
+ "sourceNotes": "Compiled 2026-11-22 from Liquipedia team pages (JDG, BLG, TES, AL, LNG), esports.net 2026 roster guide, Hotspawn LPL 2026 roster tracker, GosuGamers Worlds 2026 qualified list. Liquipedia pages for several teams were stale or unreachable; mid-season changes may be missed. Ages are null (not verified). Ratings are subjective estimates. LOW CONFIDENCE rosters (names only from preseason trackers, real names unknown so ID reused): EDG, NIP, WE, UP, TT, OMG, LGD (conflicting: climber/xqw/Sav1or in Hotspawn vs Heng/Tangyuan/Shaoye in esports.net). Conflicts: IG bot (JiaQi per GosuGamers Worlds list, Photic per preseason), IG top (TheShy per Worlds list; Soboro left for Fnatic before LEC Summer 2026, listed in lec.json only); TES support fengyue vs Hang; LPL 2026 had 14 teams per trackers; Rare Atom/other 2026 teams not found.",
  "teams": [
   {
    "name": "Bilibili Gaming",
@@ -229,15 +229,6 @@
      "age": null,
      "rating": 84,
      "sub": false
-    },
-    {
-     "id": "Soboro",
-     "name": "Soboro",
-     "role": "TOP",
-     "nat": "KR",
-     "age": null,
-     "rating": 78,
-     "sub": true
     }
    ]
   },

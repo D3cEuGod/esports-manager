@@ -123,3 +123,6 @@
   - 新增存档字段 `S.league`（缺省视为 LPL）与 `userLeague()`；LEC 存档的 `S.history[]` 多一个 `lec`；
   - 新增赛事类型 `lec_s1` / `lec_s2` / `lec_s3`，LEC 存档没有 `lpl_*` 赛事；国际赛用 `splitRank(region, split)` 取赛区名次；
   - `data/lec.json` 新增 `invites`（构建后为 `ROSTER.LEC.invites`），LEC 存档中这两支队的赛区为 `ERL`。
+- 转会经历接口变更：
+  - 选手新增存档字段 `p.club`（最近效力战队的简称，离队后保留）与 `p.moves`（`{y, from, to, k, fee?}`，`k` 为 `new|free|buy|swap|move`）；`playerMoves(p)` 按最近在前返回；旧存档从升级后开始记录；
+  - `signPlayer(pid, key, salary, contract, deal)` 新增可选参数 `deal = {fee, swap}`，付费或交换的转会必须传入，否则只记为普通转会。

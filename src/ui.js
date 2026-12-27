@@ -179,6 +179,34 @@ function champAvatar(c, cls=''){
   </div>`;
 }
 
+// 选手头像：自由授权照片（data/photos，构建时内嵌）；没有照片时显示战队色底 + 名字首字
+function playerPhoto(p){
+  if(!p || p.rookie || typeof PHOTOS==='undefined') return null;
+  const ph = PHOTOS[String(playerTag(p)).toLowerCase()];
+  // 同名不同人：国籍和位置都对得上才用
+  return ph && ph.who.includes(`${p.nat}|${p.role}`) ? ph : null;
+}
+function playerAvatar(p, cls=''){
+  const tag = p ? String(playerTag(p)) : '?';
+  const ph = playerPhoto(p);
+  const hue = hash((p && p.team) || 'free') % 360;
+  const mono = ([...tag].find(ch=>/[\p{L}\p{N}]/u.test(ch)) || '?').toUpperCase();
+  return `<span class="p-ava ${cls}${p&&p.team?'':' fa'}" style="--h:${hue}">${ph
+    ? `<img src="${ph.d}" alt="${esc(tag)}" decoding="async">`
+    : `<i aria-hidden="true">${esc(mono)}</i>`}</span>`;
+}
+const photoCredit = ph => `<a href="${esc(ph.u)}" target="_blank" rel="noopener">${esc(ph.a)}</a> · <a href="${esc(ph.lu)}" target="_blank" rel="noopener">${esc(ph.l)}</a>`;
+function photoCreditsModal(){
+  return () => {
+    const list = typeof PHOTOS==='undefined' ? [] : Object.values(PHOTOS).sort((a,b)=>a.n.localeCompare(b.n));
+    return `<h3>图片来源</h3>
+      <p class="muted">选手照片来自 Wikimedia Commons，均为自由授权，已裁剪并缩小；裁剪后的图片沿用原授权。照片不代表选手或作者为本游戏背书。共 ${list.length} 张。</p>
+      <div class="ph-credits"><table class="tbl"><tr><th>选手</th><th>作者 · 授权</th></tr>
+      ${list.map(ph=>`<tr><td><span class="ph-cr"><span class="p-ava"><img src="${ph.d}" alt="" loading="lazy" decoding="async"></span>${esc(ph.n)}</span></td><td>${photoCredit(ph)}</td></tr>`).join('')}</table></div>
+      <div class="btns"><button class="btn ghost" data-a="closeModal">关闭</button></div>`;
+  };
+}
+
 // BP 倒计时器：归零时自动采用已预选或教练推荐首选项，不再停在 00 秒
 let _bpTimer = null;
 function autoLockOnTimeout(M, boundDraft, boundStep){
@@ -1106,6 +1134,7 @@ function rosterCard(p, slot, win){
   return `<div class="rs-card ${slot?'starter':'sub'} rar-${rarityOfP(p).k} is-card-click" data-a="rsPlayer" data-p="${esc(p.pid)}">
     <div class="rs-top"><span class="rs-role">${ROLE_SVG[slot||p.role]||''} ${slot?`首发·${ROLE_CN[slot]}`:`替补·${ROLE_CN[p.role]||esc(p.role||'')}`}</span>${rarityTag(p)}${off?'<em class="rs-off">非本位</em>':''}${isForeign(p)?'<small class="fx">外援</small>':''}</div>
     <div class="rs-open">
+      ${playerAvatar(p,'md')}
       <span class="rs-name"><b>${esc(playerTag(p))}</b><small>${esc(p.name||'')}</small></span>
       <span class="rs-more muted">详情 ›</span>
     </div>
@@ -1124,7 +1153,7 @@ function legendStripHtml(){
   const ls=Object.values(S.players).filter(p=>p.legend && !p.team && !p.retired);
   if(!ls.length) return '';
   return `<div class="legend-strip"><b>传奇自由选手</b><span class="muted">无需转会费，只付年薪；AI 球队不会签约</span>
-    ${ls.map(p=>`<span class="legend-card is-card-click" data-a="mkPlayer" data-p="${esc(p.pid)}"><span class="pl-link"><b>${esc(playerTag(p))}</b></span> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
+    ${ls.map(p=>`<span class="legend-card is-card-click" data-a="mkPlayer" data-p="${esc(p.pid)}">${playerAvatar(p)} <span class="pl-link"><b>${esc(playerTag(p))}</b></span> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
   </div>`;
 }
 // ---------- 转会市场（含季中建队非卖品过滤） ----------
@@ -1161,7 +1190,7 @@ function marketEmbedHtml(limit){
   ${ps.slice(0,maxShow).map(p=>{
     const locked = isUntouchable(p);
     const crossMid = midWin && isCrossRegionFor(p, S.user);
-    return `<tr class="mk-row" data-a="mkPlayer" data-p="${esc(p.pid)}"><td><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button> ${rarityTag(p)}${isForeign(p)?'<small class="fx">外援</small>':''}${crossMid?`<small class="cr-tag" title="跨赛区年中极难离队">${ico('globe')}跨区极难</small>`:''}</td><td>${p.team?teamTag(p.team):'<i>自由球员</i>'}</td><td>${ROLE_CN[p.role]}</td><td>${p.age}</td><td>${ovrBadge(p.rating)}${specialtyChip(p)}</td><td>${p.pot}</td><td>${fmtMoney(playerValue(p))}</td><td>${locked?'<span class="muted">非卖品</span>':p.team?fmtMoney(askPrice(p, S.user)):'—'}</td><td>${p.contract}</td>
+    return `<tr class="mk-row" data-a="mkPlayer" data-p="${esc(p.pid)}"><td><span class="mk-nm">${playerAvatar(p)}<button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button></span> ${rarityTag(p)}${isForeign(p)?'<small class="fx">外援</small>':''}${crossMid?`<small class="cr-tag" title="跨赛区年中极难离队">${ico('globe')}跨区极难</small>`:''}</td><td>${p.team?teamTag(p.team):'<i>自由球员</i>'}</td><td>${ROLE_CN[p.role]}</td><td>${p.age}</td><td>${ovrBadge(p.rating)}${specialtyChip(p)}</td><td>${p.pot}</td><td>${fmtMoney(playerValue(p))}</td><td>${locked?'<span class="muted">非卖品</span>':p.team?fmtMoney(askPrice(p, S.user)):'—'}</td><td>${p.contract}</td>
     <td>${!open?'':poolMode?`<button class="btn sm" data-a="comeback" data-p="${esc(p.pid)}">劝说复出</button>`:locked?`<span class="nft-tag">${ico('lock')} 季中非卖</span>`:`<button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">${p.team?'报价':'签约'}</button>`}</td></tr>`;
   }).join('')}</table>
   ${ps.length>maxShow?`<p class="muted">共 ${ps.length} 人，当前显示前 ${maxShow} 人，请使用上方筛选缩小范围。</p>`:''}
@@ -1328,7 +1357,7 @@ VIEWS.sys = () => `<section class="card">
   <hr class="sep">
   ${storageInfoHtml()}
   <p>当前存档位：<b>存档 ${SaveSlots.active}</b>（游戏中自动保存到这里）</p>
-  <div class="btns"><button class="btn" data-a="toLobby">返回存档页（切换存档）</button><button class="btn ghost" data-a="export">导出存档 JSON</button><label class="btn ghost">导入到存档 ${SaveSlots.active}<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-a="reset">删除存档 ${SaveSlots.active}</button></div>
+  <div class="btns"><button class="btn" data-a="toLobby">返回存档页（切换存档）</button><button class="btn ghost" data-a="export">导出存档 JSON</button><label class="btn ghost">导入到存档 ${SaveSlots.active}<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-a="reset">删除存档 ${SaveSlots.active}</button><button class="btn ghost" data-a="photoCredits">图片来源</button></div>
 </section>`;
 
 // ================= 赛前情报：状态 / 心态 / 历史特质 =================
@@ -1619,9 +1648,12 @@ function dbPlayerModal(pid, opts={}){
     const market = opts.market && p.team!==S.user ? marketActHtml(p) : '';
     const rar = rarityOfP(p);
     const honors = playerHonorsHtml(p);
+    const photo = playerPhoto(p);
     return `<div class="pcard rar-${rar.k}"><span class="pcard-rar">${rar.n}</span>
+      <div class="pcard-hd">${playerAvatar(p,'lg')}<div>
       <h3>${esc(playerTag(p))} <small>${esc(p.name||'')}</small></h3>
       <p>${t ? `${teamTag(t.key)} ${slot?`<span class="tagon">首发·${ROLE_CN[slot]}</span>`:'<span class="tagoff">替补</span>'}${slot&&p.role!==slot?' <em class="muted">非本位</em>':''}` : '<span class="tagoff">自由球员</span>'}</p>
+      ${photo?`<small class="ph-by">照片：${photoCredit(photo)} · 已裁剪</small>`:''}</div></div>
       ${attrPanelHtml(p)}
       <table class="tbl db-kv">
         ${kv('位置', ROLE_CN[p.role]||esc(p.role||''))}
@@ -2738,6 +2770,7 @@ const ACT = {
   dbTeam:d=>{ const t=T(d.k); UI.db={region:t?t.region:(UI.db||{}).region, team:d.k}; render(); },
   dbPlayer:d=>{ UI.modal=dbPlayerModal(d.p); render(); },
   mkPlayer:d=>{ clearTimeout(UI._t); UI.modal=dbPlayerModal(d.p,{market:true}); render(); },
+  photoCredits:()=>{ UI.modal=photoCreditsModal(); render(); },
   rsPlayer:d=>{ UI.modal=dbPlayerModal(d.p,{manage:true}); render(); },
   authTab:d=>{ UI.authTab=d.t; UI.verifyEmail=null; render(); },
   cancelOtp:()=>{ UI.verifyEmail=null; render(); },
@@ -3494,7 +3527,7 @@ const Celebrate = (()=>{
     el.innerHTML = `<div class="cb-flash"></div><div class="cb-rays"></div><div class="cb-glow"></div><canvas class="cb-fx"></canvas>
       <div class="cb-card">
         <div class="cb-eyebrow">${S.year} · ${esc(inf.name)} · Finals MVP</div>
-        <div class="cb-cupwrap">${MEDAL}<i class="cb-shine"></i></div>
+        <div class="cb-cupwrap${pl&&playerPhoto(pl)?' has-ava':''}">${pl&&playerPhoto(pl)?playerAvatar(pl,'xl'):MEDAL}<i class="cb-shine"></i></div>
         <h1 class="cb-title">FMVP</h1>
         <div class="cb-team fm-name">${esc(tag)}</div>
         <p class="cb-sub">${esc(me.short||me.name||'')} · ${esc(ROLE_CN[role]||'')}${pl&&pl.name&&pl.name!==tag?` · ${esc(pl.name)}`:''}</p>

@@ -1750,3 +1750,21 @@ body.cb-lock{overflow:hidden}
 .fin-wtxt{color:#ffd166!important}
 .btn.danger{background:var(--ac);border-color:var(--ac);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== 选手头像 ===== */
+.p-ava{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:28px;height:28px;font-size:14px;border-radius:50%;overflow:hidden;vertical-align:middle;background:linear-gradient(135deg,hsl(var(--h,210),48%,42%),hsl(var(--h,210),55%,24%));box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+.p-ava.fa{background:linear-gradient(135deg,#8b8780,#56534e)}
+.p-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.p-ava i{font:800 1em/1 var(--num);font-style:normal;color:#fff}
+.p-ava.md{width:44px;height:44px;font-size:22px}
+.p-ava.lg{width:84px;height:84px;font-size:40px;border-radius:10px}
+.p-ava.xl{width:100%;height:auto;aspect-ratio:1;font-size:64px;box-shadow:0 0 0 4px #e0a526,0 0 32px rgba(224,165,38,.55)}
+.mk-row td:first-child .p-ava{margin-right:8px}
+.mk-nm{display:inline-flex;align-items:center;white-space:nowrap}
+@media(max-width:600px){.mk-row td:first-child .p-ava{width:24px;height:24px;font-size:12px;margin-right:6px}}
+.rs-open .rs-name{flex:1}
+.pcard-hd{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.pcard-hd>div{min-width:0;flex:1}.pcard-hd p{margin:4px 0}
+.ph-by{color:var(--mu);font-size:11px;overflow-wrap:anywhere}
+.ph-credits{max-height:55vh;overflow:auto}.ph-cr{display:inline-flex;align-items:center;gap:8px}
+.ph-credits td{overflow-wrap:anywhere}

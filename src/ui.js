@@ -1357,7 +1357,7 @@ VIEWS.sys = () => `<section class="card">
   <hr class="sep">
   ${storageInfoHtml()}
   <p>当前存档位：<b>存档 ${SaveSlots.active}</b>（游戏中自动保存到这里）</p>
-  <div class="btns"><button class="btn" data-a="toLobby">返回存档页（切换存档）</button><button class="btn ghost" data-a="export">导出存档 JSON</button><label class="btn ghost">导入到存档 ${SaveSlots.active}<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-a="reset">删除存档 ${SaveSlots.active}</button><button class="btn ghost" data-a="photoCredits">图片来源</button></div>
+  <div class="btns"><button class="btn" data-a="toLobby">返回存档页（切换存档）</button><button class="btn ghost" data-a="export">导出存档 JSON</button><label class="btn ghost">导入到存档 ${SaveSlots.active}<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn ghost" data-a="reset">删除存档 ${SaveSlots.active}</button>${typeof PHOTOS!=='undefined' && Object.keys(PHOTOS).length?`<button class="btn ghost" data-a="photoCredits">图片来源</button>`:''}</div>
 </section>`;
 
 // ================= 赛前情报：状态 / 心态 / 历史特质 =================

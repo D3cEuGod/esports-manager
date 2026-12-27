@@ -481,9 +481,9 @@ function startScreen(){
     </div>`;
   }
 
-  // 第 2 屏：存档页（三个存档位 / 设置）→ 选择 LPL 战队开新档
+  // 第 2 屏：存档页（三个存档位 / 设置）→ 选择赛区与战队开新档
   const classicMode = UI.newMode==='classic';
-  const lpl = startLplTeams();
+  const lg = startLeague(), startTeams = startLeagueTeams();
   const ovr = t => { const best={}; t.players.forEach(p=>{ if(!best[p.role]||best[p.role]<p.rating) best[p.role]=p.rating; }); return ROLES.reduce((s,r)=>s+(best[r]||45),0)/5; };
   const lobbyTab = (UI.pickMode || UI.pickTeam) ? 'saves' : (UI.lobbyTab==='settings' ? 'settings' : 'saves');
 
@@ -531,19 +531,21 @@ function startScreen(){
       </div>`
     : UI.pickTeam ? `
       <div class="pick-hd">
-        <h3>存档 ${SaveSlots.active} · 第二步：选择执掌的 LPL 战队 <span class="slot-mode ${classicMode?'classic':''}">${classicMode?'经典模式 · 2013':'普通模式 · 2026'}</span></h3>
+        <h3>存档 ${SaveSlots.active} · 第二步：选择执掌的 ${lg} 战队 <span class="slot-mode ${classicMode?'classic':''}">${classicMode?'经典模式 · 2013':'普通模式 · 2026'}</span></h3>
         <div class="btns" style="margin:0"><button class="btn sm ghost" data-a="backToMode">‹ 重选模式</button><button class="btn sm ghost" data-a="cancelNewTeam">← 返回存档列表</button></div>
       </div>
       ${UI.slots[SaveSlots.active]?`<p class="note slot-warn">选好战队后会覆盖存档 ${SaveSlots.active} 原来的进度。</p>`:''}
-      <div class="tgrid">${lpl.map(t=>`<div class="tcard" data-a="newgame" data-k="${t.short}">
+      ${classicMode?'':`<nav class="off-tabs" data-testid="league-tabs" aria-label="选择赛区">${PLAYABLE_LEAGUES.map(r=>`<a data-a="pickLeague" data-r="${r}" class="${r===lg?'on':''}">${r}</a>`).join('')}</nav>
+      ${lg==='LEC'?'<p class="note">执教 LEC 战队：逐场打 LEC Versus、春季赛、夏季赛和国际赛，首发外援不限。LPL 等其他赛区由后台算出名次。</p>':''}`}
+      <div class="tgrid">${startTeams.map(t=>`<div class="tcard" data-a="newgame" data-k="${t.short}">
         <div class="tn">${esc(t.short)}</div><div class="tf">${esc(t.cn||t.name)}</div>
         <div class="tov">${Math.round(ovr(t))}<small>战力</small></div>
-        <div class="tbud">转会预算 <b>${fmtMoney(Math.round(teamStartBudget('LPL', t.tier||3)*(classicMode?CLASSIC_MONEY[2013]:1)))}</b></div>
+        <div class="tbud">转会预算 <b>${fmtMoney(Math.round(teamStartBudget(lg, t.tier||3)*(classicMode?CLASSIC_MONEY[2013]:1)))}</b></div>
         <div class="tp">${t.players.filter(p=>!p.sub).map(p=>esc(p.id)).join(' · ')}</div></div>`).join('')}
         <div class="tcard tcustom" data-a="customTeamOpen">
           <div class="tn">＋ 自建战队</div><div class="tf">自定义队名，从 0 名选手开始</div>
           <div class="tbud">转会预算 <b>${fmtMoney(CUSTOM_TEAM_BUDGET)}</b></div>
-          <div class="tp">接替一个 LPL 席位，原队选手全部进入自由市场</div></div></div>
+          <div class="tp">接替一个 ${lg} 席位，原队选手全部进入自由市场</div></div></div>
       ${classicMode?`<p class="note">经典模式：从 S3 赛季开始，每年按真实历史调整 LPL 队伍数、赛制与国际赛事（2015 起 MSI，2024 起 EWC，2025 起先锋赛），真实新人按出道年份登场，2025 年起改为随机新秀。2013 名单与能力值为估算，部分空缺位置由虚构选手补齐。</p>`:''}
       <p class="note">选手名单整理自公开资料，部分队伍/能力值为估算，详见“赛制说明”。本游戏为粉丝向原创作品。</p>`
     : lobbyTab==='settings' ? lobbySettingsHtml() : saveSlotsHtml()}
@@ -586,21 +588,24 @@ function lobbySettingsHtml(){
   return `<div class="lobby-settings" data-testid="lobby-settings"><nav class="off-tabs set-tabs">${LOBBY_SET_TABS.map(([k,n])=>`<a data-a="lobbySetTab" data-t="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav>${body}</div>`;
 }
 
-// 自建战队：填写队名/简称，选择接替的 LPL 席位（默认最弱的队伍）
+// 自建战队：填写队名/简称，选择接替的联赛席位（默认最弱的队伍）
 function customTeamModal(){
   const ovr = t => { const best={}; t.players.forEach(p=>{ if(!best[p.role]||best[p.role]<p.rating) best[p.role]=p.rating; }); return ROLES.reduce((s,r)=>s+(best[r]||45),0)/5; };
-  const lpl=startLplTeams().slice().sort((a,b)=>ovr(a)-ovr(b));
+  const seats=startLeagueTeams().slice().sort((a,b)=>ovr(a)-ovr(b));
   return `<h3>自建战队${UI.newMode==='classic'?'（经典模式 2013）':''}</h3>
     <p class="muted">从 0 名选手开始组建你的队伍。开档预算 ${fmtMoney(CUSTOM_TEAM_BUDGET)}，阵容上限 ${ROSTER_MAX} 人（5 名首发 + 1 名替补）。</p>
     <label>战队名称：<input id="ct-name" type="text" maxlength="24" placeholder="例如：星河电竞" autocomplete="off"></label>
     <label>战队简称：<input id="ct-short" type="text" maxlength="6" placeholder="2-6 个字符，例如 XH" autocomplete="off"></label>
-    <label>接替的 LPL 席位：<select id="ct-seat">${lpl.map((t,i)=>`<option value="${esc(t.short)}" ${i===0?'selected':''}>${esc(t.short)} · ${esc(t.cn||t.name)} · 战力 ${Math.round(ovr(t))}</option>`).join('')}</select></label>
+    <label>接替的 ${startLeague()} 席位：<select id="ct-seat">${seats.map((t,i)=>`<option value="${esc(t.short)}" ${i===0?'selected':''}>${esc(t.short)} · ${esc(t.cn||t.name)} · 战力 ${Math.round(ovr(t))}</option>`).join('')}</select></label>
     <p class="muted">被接替队伍的选手会全部成为自由球员，你可以直接签下他们。</p>
     <div class="btns"><button class="btn" data-a="customTeamCreate">创建战队 ▶</button><button class="btn ghost" data-a="closeModal">取消</button></div>`;
 }
 
-// 开档可选的 LPL 队伍：现行 2026 名单或经典模式 2013 名单
-function startLplTeams(){ return UI.newMode==='classic' ? ((window.CLASSIC||{}).start?.LPL?.teams||[]) : ROSTER.LPL.teams; }
+// 开档可选的队伍：普通模式可选 LPL / LEC 的 2026 名单，经典模式只有 2013 LPL 名单
+function startLeague(){ return UI.newMode!=='classic' && PLAYABLE_LEAGUES.includes(UI.newLeague) ? UI.newLeague : 'LPL'; }
+function startLeagueTeams(){ return UI.newMode==='classic' ? ((window.CLASSIC||{}).start?.LPL?.teams||[]) : ROSTER[startLeague()].teams; }
+// 首发外援人数 / 上限（无上限的赛区写“不限”）
+function foreignCountText(key){ const n=starters(key).filter(isForeign).length, max=maxForeignFor(T(key).region); return max<5 ? `${n}/${max}` : `${n}（不限）`; }
 function regionLabel(r){ return typeof classicRegionName==='function' ? classicRegionName(r) : r; }
 // 经典模式降级：首页提示并可改去执教另一支 LPL 队伍
 function relegationBanner(){
@@ -842,7 +847,7 @@ function homeEventModal(evIdx, year){
       const ev = idx!=null ? S.events[idx] : null;
       const inf = ev ? (eventInfo(ev)||{}) : {};
       const evTabs = `<div class="he-evtabs">${list.map(({e,i})=>{
-        const nm = ((eventInfo(e)||{}).name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,'');
+        const nm = ((eventInfo(e)||{}).name||'').replace(/LPL |LEC |全球总决赛 |MSI |电竞世界杯 /g,'');
         const tag = e.done ? (e.res?.champ===S.user ? ' 🏆' : ' ✓') : i===S.evIdx ? ' ·进行中' : '';
         return `<button type="button" class="btn sm ${i===idx?'':'ghost'}" data-a="homeEvResult" data-idx="${i}" data-y="${S.year}">${esc(nm)}${tag}</button>`;
       }).join('')}</div>`;
@@ -898,7 +903,7 @@ function homeEventModal(evIdx, year){
     const list = arch?.events || [];
     const selI = Number.isFinite(+evIdx) && list[+evIdx] ? +evIdx : 0;
     const ae = list[selI];
-    const evTabs = `<div class="he-evtabs">${list.map((e,i)=>`<button type="button" class="btn sm ${i===selI?'':'ghost'}" data-a="homeEvResult" data-idx="${i}" data-y="${selYear}">${esc((e.name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,''))}${e.champ===S.user?' 🏆':''}</button>`).join('')}</div>`;
+    const evTabs = `<div class="he-evtabs">${list.map((e,i)=>`<button type="button" class="btn sm ${i===selI?'':'ghost'}" data-a="homeEvResult" data-idx="${i}" data-y="${selYear}">${esc((e.name||'').replace(/LPL |LEC |全球总决赛 |MSI |电竞世界杯 /g,''))}${e.champ===S.user?' 🏆':''}</button>`).join('')}</div>`;
     if(!ae) return `<h3>${selYear} 赛季成绩归档</h3>${yearTabs}<p class="muted">该赛季暂无详细归档。</p><div class="btns"><button class="btn" data-a="closeModal">关闭</button></div>`;
     const myRank = (ae.final||[]).indexOf(S.user);
     return `<div class="he-modal">
@@ -935,7 +940,7 @@ VIEWS.home = () => {
     const cls = i<S.evIdx||e.done?'past':i===S.evIdx?'now':'';
     const clickable = e.type!=='window' && e.type!=='off' && (i<=S.evIdx || e.done || e.started);
     const trophy = e.done && e.res?.champ===S.user ? ' 🏆' : '';
-    const nm = ((eventInfo(e)||{}).name||'').replace(/LPL |全球总决赛 |MSI |电竞世界杯 /g,'');
+    const nm = ((eventInfo(e)||{}).name||'').replace(/LPL |LEC |全球总决赛 |MSI |电竞世界杯 /g,'');
     return clickable
       ? `<button type="button" class="ss-item ${cls} is-click" data-a="homeEvResult" data-idx="${i}" data-y="${S.year}" data-tip="点击查看 ${esc((eventInfo(e)||{}).name||'该赛事')} 成绩与我方战绩">${esc(nm)}${trophy}</button>`
       : `<span class="ss-item ${cls}">${esc(nm)}</span>`;
@@ -947,7 +952,7 @@ VIEWS.home = () => {
     const setup = isRosterSetup(ev);
     return `<section class="card evcard">
       ${strip}
-      <div class="evh"><h2>${esc(info.name)}</h2><span>预算 ${fmtMoney(me.budget)} · 首发外援 ${starters(S.user).filter(isForeign).length}/2</span></div>
+      <div class="evh"><h2>${esc(info.name)}</h2><span>预算 ${fmtMoney(me.budget)} · 首发外援 ${foreignCountText(S.user)}</span></div>
       ${setup?`<p class="muted">${esc(info.fmt)}</p>`:''}
       <div class="win-lineup-bar">
         ${ROLES.map(r=>{ const p=P(me.lineup[r]); return `<span class="wl-slot"><small>${ROLE_CN[r]}</small><b>${p?esc(playerTag(p)):'空缺'}</b></span>`; }).join('')}
@@ -956,7 +961,7 @@ VIEWS.home = () => {
       </div>
       ${probs()}
       ${legendStripHtml()}
-      ${setup?`<div class="btns"><button class="btn big" data-a="finishSetup">完成组队，进入第一赛段 ▶</button></div>`:''}
+      ${setup?`<div class="btns"><button class="btn big" data-a="finishSetup">完成组队，进入${userLeague()==='LPL'?'第一赛段':esc(eventInfo(S.events[S.evIdx+1]).name)} ▶</button></div>`:''}
     </section>
     <section class="card">${marketEmbedHtml(45)}</section>`;
   }
@@ -974,7 +979,7 @@ VIEWS.home = () => {
   let topBody = '';
   let stageCard = '';
   if(!ev.started){
-    topBody = `<p class="muted">${ev.type==='lpl_s1'&&transferWindowOpen()?'开赛前转会窗仍开放，确认首发无误后即可开赛。':esc(info.fmt)}</p>${probs()}
+    topBody = `<p class="muted">${/^(lpl|lec)_s1$/.test(ev.type)&&transferWindowOpen()?'开赛前转会窗仍开放，确认首发无误后即可开赛。':esc(info.fmt)}</p>${probs()}
       <div class="btns"><button class="btn big" data-a="startEv">开始 ${esc(info.name)} ▶</button>${skipPhaseBtn()}</div>${skipPhaseHint()}`;
   } else if(ev.done){
     topBody = `<div class="done">${ico('check','g')} ${esc(info.name)}已结束 ${ev.res.champ?`· ${ico('trophy','gold')} 冠军 ${teamTag(ev.res.champ)}`:''}</div>${eventSummary(ev)}
@@ -1080,7 +1085,7 @@ VIEWS.roster = () => {
   const win = transferWindowOpen();
   const { slots, subs } = dbSquad(t);
   return `<section class="card roster-view"><h2>${esc(t.name)} ${t.cn?`<small>${esc(t.cn)}</small>`:''}</h2>
-   <p>战力 ${ovrBadge(teamOvr(S.user))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span> · 预算 ${fmtMoney(t.budget)} · 年薪总额 ${fmtMoney(sal)} · 阵容 <b class="${ps.length>ROSTER_MAX?'r':''}">${ps.length}/${ROSTER_MAX}</b> · 首发外援 ${starters(S.user).filter(isForeign).length}/2</p>
+   <p>战力 ${ovrBadge(teamOvr(S.user))} · 团队化学反应 <span class="chem-pill ${chem.cls}">${ico('chem')} <b>${chem.score}</b> ${chem.label}</span> · 预算 ${fmtMoney(t.budget)} · 年薪总额 ${fmtMoney(sal)} · 阵容 <b class="${ps.length>ROSTER_MAX?'r':''}">${ps.length}/${ROSTER_MAX}</b> · 首发外援 ${foreignCountText(S.user)}</p>
    <div class="chem-bar-row">${coresHtml}</div>
    ${bondTagsHtml(S.user)}
    <p class="rs-note muted">${ico('chem')} 默契：选手与当前其余首发队友的平均羁绊（<span class="bd-val hi">72+</span> 高 · <span class="bd-val mid">50–71</span> 中 · <span class="bd-val lo">&lt;50</span> 低），同队出战越久越高，并影响团队化学反应。</p>
@@ -1147,9 +1152,9 @@ function marketEmbedHtml(limit){
   const maxShow = limit || 120;
   return `<div class="mk-wrap">
   <div class="mk-hd"><h3>转会市场 ${open?'<span class="on">窗口开放</span>':'<span class="off">窗口关闭</span>'}</h3><span class="muted">我的预算 <b>${fmtMoney(T(S.user).budget)}</b> · 阵容 <b>${T(S.user).roster.length}/${ROSTER_MAX}</b></span></div>
-  ${open?'':'<p class="warn">当前不在转会窗口内，仅可浏览名单。窗口在第一赛段开赛前、先锋赛后、EWC后及休赛期开放。</p>'}
+  ${open?'':`<p class="warn">当前不在转会窗口内，仅可浏览名单。窗口在${userLeague()==='LPL'?'第一赛段':'赛季'}开赛前、先锋赛后、EWC后及休赛期开放。</p>`}
   <div class="filters">
-    <select data-f="region">${['ALL',...REGIONS].map(r=>`<option ${f.region===r?'selected':''} value="${r}">${r==='ALL'?'全部赛区':regionLabel(r)}</option>`).join('')}</select>
+    <select data-f="region">${['ALL',...regionsInPlay()].map(r=>`<option ${f.region===r?'selected':''} value="${r}">${r==='ALL'?'全部赛区':regionLabel(r)}</option>`).join('')}</select>
     <select data-f="role">${['ALL',...ROLES].map(r=>`<option ${f.role===r?'selected':''} value="${r}">${r==='ALL'?'全部位置':ROLE_CN[r]}</option>`).join('')}</select>
     <select data-f="sort">${[['rating','按能力'],['value','按身价'],['pot','按潜力'],['age','按年龄'],...(anyAttrs?attrKeys().map(k=>['a_'+k,'按'+attrCn(k)]):[])].map(([k,n])=>`<option ${f.sort===k?'selected':''} value="${k}">${n}</option>`).join('')}</select>
     <label><input type="checkbox" data-f="fa" ${f.fa?'checked':''}> 只看自由球员/新秀</label>
@@ -1259,11 +1264,11 @@ VIEWS.meta = () => {
    <h3>本赛季英雄数据（全部赛区）</h3><table class="tbl"><tr><th>英雄</th><th>登场</th><th>禁用</th><th>胜率</th></tr>${st.map(x=>`<tr><td>${CH[x.c]?CH[x.c].cn:x.c}</td><td>${x.p}</td><td>${x.b}</td><td>${x.p?Math.round(x.w/x.p*100)+'%':'-'}</td></tr>`).join('')}</table></section>`;
 };
 VIEWS.news = () => `<section class="card"><h2>新闻</h2><ul class="news">${S.news.map(n=>`<li><small>${n.y} · ${esc(n.ev)}</small> ${esc(n.t)}</li>`).join('')}</ul>
-  <h3>历届冠军</h3><table class="tbl"><tr><th>年份</th><th>LPL S1/S2/S3</th><th>先锋赛</th><th>MSI</th><th>EWC</th><th>世界赛</th></tr>${(S.history||[]).map(h=>`<tr><td>${h.year}</td><td>${h.lpl.map(teamTag).join(' ')}</td><td>${teamTag(h.fst)}</td><td>${teamTag(h.msi)}</td><td>${teamTag(h.ewc)}</td><td>${teamTag(h.worlds)}</td></tr>`).join('')}</table></section>`;
+  <h3>历届冠军</h3><table class="tbl"><tr><th>年份</th><th>LPL S1/S2/S3</th>${userLeague()==='LEC'?'<th>LEC Versus/春/夏</th>':''}<th>先锋赛</th><th>MSI</th><th>EWC</th><th>世界赛</th></tr>${(S.history||[]).map(h=>`<tr><td>${h.year}</td><td>${h.lpl.map(k=>teamTag(k)).join(' ')}</td>${userLeague()==='LEC'?`<td>${(h.lec||[]).map(k=>teamTag(k)).join(' ')}</td>`:''}<td>${teamTag(h.fst)}</td><td>${teamTag(h.msi)}</td><td>${teamTag(h.ewc)}</td><td>${teamTag(h.worlds)}</td></tr>`).join('')}</table></section>`;
 VIEWS.rules = () => `<section class="card"><h2>赛制说明（${typeof isClassic==='function' && isClassic() ? `经典模式 · ${S.year}` : '2026'}）</h2><p>✅ = 已从拳头官方/主流媒体核实；⚠️ = 未查到官方细则，游戏内为推测或简化。</p>
-  ${(typeof isClassic==='function' && isClassic() ? S.events.filter(e=>e.type!=='window'&&e.type!=='off').map(e=>eventInfo(e)).filter(Boolean) : ['lpl_s1','fst','lpl_s2','msi','ewc','lpl_s3','lpl_rf','worlds'].map(k=>EVENT_INFO[k])).map(i=>`<h3>${esc(i.name)} <small>${esc(i.date||'')} · ${esc(i.loc||'')}</small></h3><p class="fmt">${esc(i.fmt||'')}</p>`).join('')}
+  ${(typeof isClassic==='function' && isClassic() ? S.events.filter(e=>e.type!=='window'&&e.type!=='off').map(e=>eventInfo(e)).filter(Boolean) : (userLeague()==='LEC' ? ['lec_s1','fst','lec_s2','msi','ewc','lec_s3','worlds'] : ['lpl_s1','fst','lpl_s2','msi','ewc','lpl_s3','lpl_rf','worlds']).map(k=>EVENT_INFO[k])).map(i=>`<h3>${esc(i.name)} <small>${esc(i.date||'')} · ${esc(i.loc||'')}</small></h3><p class="fmt">${esc(i.fmt||'')}</p>`).join('')}
   <h3>BP与选边规则</h3><p class="fmt">标准职业BP：禁3-选3（1-2-2-1）-禁2-选2。✅ 经典蓝先红后制：蓝色方永远为 BP 先手（一楼先抢），红色方永远为 BP 后手（拥有五楼康特位）。✅ 选边规则：系列赛首局开赛前进行峡谷 1v1 SOLO 赛（一血 / 百刀 / 一塔定胜负，10 分钟后火圈收缩、12 分钟前必分胜负），胜者战队获得首局选边权；BO3 与 BO5 从第二局起每一局均由上一局败者直接选边。✅ 全程无畏征召：同一系列赛中任一方用过的英雄，双方都不能再选。✅ 支持选人阶段与赛前摇摆换位，并支持法核下路、长手上路等战术奇招（非合理跨位则有轻度胜率惩罚）。✅ 英雄熟练度分五档（招牌/精通/熟练/略懂/生疏），随比赛与休赛期特训动态成长或自然衰退。</p>
-  <h3>其他说明</h3><p class="fmt">✅ LPL首发外援上限2人（赛前强制校验，AI 战队同样遵守）。✅ EWC卫冕冠军：Gen.G（EWC 2025冠军），之后赛季为上届冠军。⚠️ 其他赛区不进行逐场模拟，按战力+随机生成各赛段排名。⚠️ 选手能力值、潜力、身价均为游戏估算。✅ 选手状态/心态各分五档；大赛、淘汰赛、稳定性、抗压特质依据 Leaguepedia 2023 年以来的职业比赛数据统计得出（样本不足的选手不打标签）。</p></section>`;
+  <h3>其他说明</h3><p class="fmt">✅ LPL首发外援上限2人（赛前强制校验，AI 战队同样遵守），其他赛区不限。✅ EWC卫冕冠军：Gen.G（EWC 2025冠军），之后赛季为上届冠军。⚠️ 其他赛区不进行逐场模拟，按战力+随机生成各赛段排名。⚠️ 选手能力值、潜力、身价均为游戏估算。✅ 选手状态/心态各分五档；大赛、淘汰赛、稳定性、抗压特质依据 Leaguepedia 2023 年以来的职业比赛数据统计得出（样本不足的选手不打标签）。</p></section>`;
 function accountPanelHtml(){
   const logged = CloudSync.isLoggedIn();
   const isReg = UI.authTab === 'register';
@@ -1564,7 +1569,8 @@ VIEWS.settings = () => {
 function dbState(){
   const st = UI.db || (UI.db = {region:null, team:null});
   const myT = T(S.user);
-  const region = REGIONS.includes(st.region) ? st.region : (myT && REGIONS.includes(myT.region) ? myT.region : REGIONS[0]);
+  const list = regionsInPlay();
+  const region = list.includes(st.region) ? st.region : (myT && list.includes(myT.region) ? myT.region : list[0]);
   const teams = Object.values(S.teams||{}).filter(t=>t && t.region===region);
   const team = teams.find(t=>t.key===st.team) || teams.find(t=>t.key===S.user) || teams[0] || null;
   return { region, teams, team };
@@ -1584,7 +1590,7 @@ function dbRow(p, roleLbl, off){
 }
 VIEWS.db = () => {
   const { region, teams, team } = dbState();
-  const regionNav = `<nav class="off-tabs db-sel">${REGIONS.map(r=>`<a data-a="dbRegion" data-r="${r}" class="${r===region?'on':''}">${r}</a>`).join('')}</nav>`;
+  const regionNav = `<nav class="off-tabs db-sel">${regionsInPlay().map(r=>`<a data-a="dbRegion" data-r="${r}" class="${r===region?'on':''}">${r}</a>`).join('')}</nav>`;
   const teamNav = teams.length
     ? `<nav class="off-tabs db-sel">${teams.map(t=>`<a data-a="dbTeam" data-k="${esc(t.key)}" class="${team&&t.key===team.key?'on':''}" title="战力 ${Math.round(teamOvr(t.key))}">${esc(t.short||t.key)} <small class="db-tovr">${Math.round(teamOvr(t.key))}</small></a>`).join('')}</nav>`
     : '<p class="muted">该赛区暂无战队。</p>';
@@ -1780,7 +1786,7 @@ function honorWallHtml(key){
   const hs = teamHonorList(key);
   const wins = hs.filter(h=>h.place===1), runs = hs.filter(h=>h.place===2);
   const body = hs.length
-    ? `${wins.length?`<div class="hw-grid">${wins.map(h=>`<div class="hw-cup ${h.ev==='worlds'?'worlds':h.ev==='league'||/^lpl_/.test(h.ev||'')?'league':'intl'}">${ico('trophy','gold')}<b>${esc(h.name||'')}</b>${h.fmvpTag?`<small>FMVP ${esc(h.fmvpTag)}</small>`:''}</div>`).join('')}</div>`:''}
+    ? `${wins.length?`<div class="hw-grid">${wins.map(h=>`<div class="hw-cup ${h.ev==='worlds'?'worlds':h.ev==='league'||/^(lpl|lec)_/.test(h.ev||'')?'league':'intl'}">${ico('trophy','gold')}<b>${esc(h.name||'')}</b>${h.fmvpTag?`<small>FMVP ${esc(h.fmvpTag)}</small>`:''}</div>`).join('')}</div>`:''}
       ${runs.length?`<div class="hw-runs"><span class="muted">亚军</span>${runs.map(h=>`<span class="hw-run">🥈 ${esc(h.name||'')}</span>`).join('')}</div>`:''}`
     : `<p class="muted">${key===S.user?'荣誉墙还是空的，去拿下第一座奖杯吧。':'暂无荣誉。'}</p>`;
   return `<div class="honor-wall"><h4>${ico('trophy','gold')} 荣誉墙 ${wins.length?`<small>${wins.length} 冠</small>`:''}</h4>${body}</div>`;
@@ -2789,6 +2795,7 @@ const ACT = {
   cancelNewTeam:()=>{ UI.pickMode=false; UI.pickTeam=false; UI.modal=null; render(); },
   newgame:d=>{ if(UI.newMode==='classic') newClassicGame(d.k); else newGame(d.k); save(); UI.view='home'; UI.pickMode=false; UI.pickTeam=false; render(); },
   newMode:d=>{ UI.newMode=d.m; render(); },
+  pickLeague:d=>{ UI.newLeague=d.r; render(); },
   comeback:d=>{ if(guardMatchActive()) return; const r=classicComeback(d.p, S.user); toast(r.msg); if(r.ok){ save(); } render(); },
   switchTeam:d=>{ if(guardMatchActive()) return; const r=classicSwitchTeam(d.k); toast(r.msg); if(r.ok){ save(); UI.view='home'; } render(); },
   customTeamOpen:()=>{ UI.modal=customTeamModal; render(); },
@@ -2798,7 +2805,7 @@ const ACT = {
     const seat=document.getElementById('ct-seat')?.value;
     if(!name){ toast('请填写战队名称'); return; }
     if(!short){ toast('请填写战队简称'); return; }
-    const t=startLplTeams().find(x=>x.short===seat); if(!t){ toast('请选择接替的席位'); return; }
+    const t=startLeagueTeams().find(x=>x.short===seat); if(!t){ toast('请选择接替的席位'); return; }
     if(UI.newMode==='classic') newClassicGame(seat, {custom:{name, short, seatShort:t.short}}); else newGame(seat, {custom:{name, short, seatShort:t.short}});
     save();
     UI.modal=null; UI.view='roster'; UI.pickMode=false; UI.pickTeam=false; render(); toast(`${short} 成立！先去转会市场签下 5 名首发吧`);
@@ -3347,6 +3354,9 @@ const Celebrate = (()=>{
     lpl_s1:{name:'LPL 第一赛段', cat:'lpl', short:' LPL ', tier:1},
     lpl_s2:{name:'LPL 第二赛段', cat:'lpl', short:' LPL ', tier:1},
     lpl_s3:{name:'LPL 第三赛段', cat:'lpl', short:' LPL ', tier:1},
+    lec_s1:{name:'LEC Versus', cat:'lec', short:' LEC ', tier:1},
+    lec_s2:{name:'LEC 春季赛', cat:'lec', short:' LEC ', tier:1},
+    lec_s3:{name:'LEC 夏季赛', cat:'lec', short:' LEC ', tier:1},
     fst:{name:'全球先锋赛', cat:'fst', short:'先锋赛', tier:2},
     msi:{name:'MSI 季中冠军赛', cat:'msi', short:' MSI ', tier:2},
     ewc:{name:'电竞世界杯 EWC', cat:'ewc', short:' EWC ', tier:2},
@@ -3370,7 +3380,7 @@ const Celebrate = (()=>{
     let n = 0;
     for(const h of (S.history||[])){
       if(h.year === S.year) continue;
-      if(cat==='lpl') n += (h.lpl||[]).filter(k=>k===S.user).length;
+      if(cat==='lpl'||cat==='lec') n += (h[cat]||[]).filter(k=>k===S.user).length;
       else if(h[cat]===S.user) n++;
     }
     for(const ev of (S.events||[])) if(ev.done && INFO[ev.type] && INFO[ev.type].cat===cat && ev.res && ev.res.champ===S.user) n++;

@@ -2,6 +2,11 @@
 const ROLES = ['TOP','JUG','MID','ADC','SUP'];
 const ROLE_CN = {TOP:'上单',JUG:'打野',MID:'中单',ADC:'下路',SUP:'辅助'};
 const REGIONS = ['LPL','LCK','LEC','LCS','CBLOL','LCP'];
+// 玩家所在、需要逐场进行的联赛（S.league，老存档与经典模式没有该字段，视为 LPL）；其余赛区由 regionRank 后台算名次
+const PLAYABLE_LEAGUES = ['LPL','LEC'];
+const userLeague = () => (S && S.league) || 'LPL';
+// 存档内出现的赛区：执教 LEC 时多一个 ERL（只参加 LEC Versus 的邀请队）
+function regionsInPlay(){ return Object.values(S?.teams||{}).some(t=>t.region==='ERL') ? [...REGIONS,'ERL'] : REGIONS; }
 const REGION_STR = {LCK:6,LPL:6,LEC:4,LCS:3,LCP:2,CBLOL:1};
 const CH = {}; CHAMPS.forEach(([k,cn,roles,tags,dmg])=>CH[k]={k,cn,roles,tags,dmg});
 const CHAMP_KEYS = Object.keys(CH);
@@ -384,9 +389,12 @@ function newGame(userTeam, opts={}){
         news:[], honors:[], history:[], points:{}, rr:{}, meta:{}, patchNo:1, uid:1, lplOrder:null,
         log:{}, bonds:{} };
   const order = ['LPL','LCK','LEC','LCS','CBLOL','LCP'];
-  for(const reg of order){
-    const d = ROSTER[reg]; if(!d) continue;
-    for(const t of d.teams){
+  const league = PLAYABLE_LEAGUES.find(r=>(ROSTER[r]?.teams||[]).some(t=>t.short===userTeam)) || 'LPL';
+  if(league!=='LPL') S.league = league;
+  const rosters = order.map(r=>[r, ROSTER[r]?.teams]);
+  if(league==='LEC') rosters.push(['ERL', ROSTER.LEC.invites]);   // LEC Versus 的两支邀请队
+  for(const [reg, regTeams] of rosters){
+    for(const t of regTeams||[]){
       let key=t.short; if(S.teams[key]) key=t.short+'_'+reg;
       const tier=t.tier||3;
       S.teams[key] = { key, short:t.short, name:t.name, cn:t.cn&&t.cn!==t.name?t.cn:'', region:reg, tier,
@@ -435,10 +443,10 @@ function newGame(userTeam, opts={}){
   Object.values(S.teams).filter(t=>t.region==='LPL'&&!S.lplOrder.includes(t.key)).forEach(t=>S.lplOrder.push(t.key));
   buildSeason({rosterSetup:true});
   addNews(opts.custom
-    ? `欢迎来到 ${S.year} 赛季！你创建了 ${S.teams[userTeam].name}（${teamName(userTeam)}），接替原 ${opts.custom.seatShort} 的 LPL 席位。阵容从 0 开始，预算 ${fmtMoney(CUSTOM_TEAM_BUDGET)}，先在组队窗口签下 5 名首发。`
-    : `欢迎来到 ${S.year} 赛季！你执掌 ${teamName(userTeam)}。目标：拿下LPL世界赛资格，问鼎全球总决赛。`);
+    ? `欢迎来到 ${S.year} 赛季！你创建了 ${S.teams[userTeam].name}（${teamName(userTeam)}），接替原 ${opts.custom.seatShort} 的 ${league} 席位。阵容从 0 开始，预算 ${fmtMoney(CUSTOM_TEAM_BUDGET)}，先在组队窗口签下 5 名首发。`
+    : `欢迎来到 ${S.year} 赛季！你执掌 ${teamName(userTeam)}。目标：拿下${league}世界赛资格，问鼎全球总决赛。`);
 }
-// 自建战队：接替一个 LPL 席位，原队选手全部转为自由球员
+// 自建战队：接替一个联赛席位（LPL / LEC），原队选手全部转为自由球员
 function setupCustomTeam(seatKey, {name, short}){
   const t=S.teams[seatKey]; if(!t) return;
   for(const pid of t.roster){ const p=P(pid); if(p){ p.team=null; p.sub=false; } }
@@ -1239,7 +1247,7 @@ function traitTags(tr){
 
 // ================= 荣誉记录、FMVP 与动态赛区杀手标签 =================
 const SPLIT_CN = { s1:'第一赛段', s2:'第二赛段', s3:'第三赛段' };
-const HONOR_EV_ORDER = { lpl_s1:1, fst:2, lpl_s2:3, msi:4, ewc:5, lpl_s3:6, worlds:7 };
+const HONOR_EV_ORDER = { lpl_s1:1, lec_s1:1, fst:2, lpl_s2:3, lec_s2:3, msi:4, ewc:5, lpl_s3:6, lec_s3:6, worlds:7 };
 const HONOR_SPLIT_ORDER = { s1:1, s2:3, s3:6 };
 const REGION_PRIOR_K = 12;
 
@@ -3188,6 +3196,12 @@ const EVENT_INFO = {
     fmt:'✅ 12队：第二赛段季后赛8队进登峰组，其余4队进涅槃组，组内双循环BO3。✅ 登峰组前6直通季后赛；登峰组7-8与涅槃组前2进行BO5单败骑士之路，争夺最后2席。✅ 季后赛8队。✅ 冠军为LPL一号种子出战世界赛。⚠️ 积分值为推测。'},
   lpl_rf:{name:'LPL 世界赛资格赛', date:'9月', loc:'中国',
     fmt:'⚠️ 未能查到2026官方细则，按往年惯例简化：第三赛段冠军为一号种子；其余名额按全年积分排名，最后一个名额由积分排名紧随其后的两队BO5决出。'},
+  lec_s1:{name:'LEC Versus', date:'1月17日 - 3月1日', loc:'德国 柏林 / 西班牙 巴塞罗那',
+    fmt:'✅ 12队：10支LEC战队 + 2支ERL邀请队（Los Ratones、Karmine Corp Blue）。✅ 单循环BO1，前8进入季后赛。✅ 季后赛双败：前两轮BO3，之后BO5。✅ 冠军代表LEC出战全球先锋赛（邀请队夺冠同样有资格）。⚠️ 之后每个赛季沿用同样两支邀请队。'},
+  lec_s2:{name:'LEC 春季赛', date:'3月28日 - 6月7日', loc:'德国 柏林',
+    fmt:'✅ 10队单循环BO3，前6进入季后赛。✅ 季后赛双败BO5：前4名从胜者组出发，第5、6名从败者组出发。✅ 冠亚军出战MSI。⚠️ 季后赛首轮固定为 1对4、2对3；冠军代表LEC参加EWC为推测。'},
+  lec_s3:{name:'LEC 夏季赛', date:'7月24日 - 9月20日', loc:'德国 柏林 / 法国 尼斯',
+    fmt:'✅ 10队单循环BO3，前6进入季后赛。✅ 季后赛双败BO5，赛制同春季赛。✅ 前3名按名次成为LEC世界赛1-3号种子；LEC在MSI获得额外名额时，第4名也可参赛。'},
   worlds:{name:'全球总决赛 Worlds', date:'10月15日 - 11月14日', loc:'美国 洛杉矶 / 德州艾伦 / 纽约',
     fmt:'✅ 19队：LCK/LPL/LEC/LCS/LCP 各3、CBLOL 2，另MSI冠军与次优赛区各+1。✅ 入围赛4队双败BO5，1队晋级。✅ 瑞士轮16队（德州艾伦）→ 淘汰赛8队 → 决赛（纽约巴克莱中心）。⚠️ 入围赛参赛队伍、瑞士轮BO数（BO1/关键局BO3）、淘汰赛BO5沿用2025规则，为推测。'},
   window:{name:'转会窗口', date:'', loc:'', fmt:'转会窗口开启：可以买卖、交换选手，签约自由球员。'},
@@ -3197,7 +3211,9 @@ const ROSTER_SETUP_INFO = {name:'重新启航（组队）', date:'赛季开始�
 function isRosterSetup(ev){ return ev?.type==='window' && ev.rosterSetup===true; }
 function eventInfo(ev){ return isRosterSetup(ev) ? ROSTER_SETUP_INFO : EVENT_INFO[ev?.type]; }
 function buildSeason({rosterSetup=false}={}){
-  S.events = ['lpl_s1','fst','window','lpl_s2','msi','ewc','window','lpl_s3','lpl_rf','worlds','off'].map(type=>({type, stages:[], si:0, done:false, started:false, res:{}}));
+  S.events = (userLeague()==='LEC'
+    ? ['lec_s1','fst','window','lec_s2','msi','ewc','window','lec_s3','worlds','off']
+    : ['lpl_s1','fst','window','lpl_s2','msi','ewc','window','lpl_s3','lpl_rf','worlds','off']).map(type=>({type, stages:[], si:0, done:false, started:false, res:{}}));
   if(rosterSetup) S.events.unshift({type:'window', rosterSetup:true, stages:[], si:0, done:false, started:false, res:{}});
   S.evIdx=0; S.points={}; S.lplOrder.forEach(k=>S.points[k]=0);
   S.rr={}; S.log={};
@@ -3211,6 +3227,13 @@ function regionRank(region, split){
   }
   return S.rr[region][split];
 }
+// 某赛区某赛段名次：逐场打完的联赛取实际结果，其余取后台排名
+function splitRank(region, split){
+  const ev=S.events.find(e=>e.type===region.toLowerCase()+'_'+split);
+  return ev?.res?.final || regionRank(region, split);
+}
+// 国际赛名额按赛区算，ERL 邀请队代表 LEC 出战
+function slotRegion(key){ const r=T(key).region; return r==='ERL' ? 'LEC' : r; }
 function addPoints(order, table){ order.forEach((k,i)=>{ if(k && table[i]) S.points[k]=(S.points[k]||0)+table[i]; }); }
 
 const EV = {}; // 每类赛事：init(ev) 开始, next(ev) 当前阶段结束后调用
@@ -3331,12 +3354,57 @@ EV.lpl_rf = {
   next(ev){ const w=brPlaces(ev.stages[0])[0]; ev.res.seeds.push(w); ev.done=true;
     addNews(`🌍 LPL世界赛代表确定：${ev.res.seeds.map((t,i)=>`${i+1}号种子 ${teamName(t)}`).join('，')}。`); }
 };
+// ---------- LEC（执教 LEC 战队时逐场进行） ----------
+// 6 队双败：1-4 名胜者组、5-6 名败者组
+function de6Nodes(s, bo){
+  return [
+    {id:'U1',a:s[0],b:s[3],bo,label:'胜者组半决赛',col:0,row:0},{id:'U2',a:s[1],b:s[2],bo,label:'胜者组半决赛',col:0,row:1},
+    {id:'L1',a:{l:'U1'},b:s[4],bo,label:'败者组第一轮',col:1,row:2},{id:'L2',a:{l:'U2'},b:s[5],bo,label:'败者组第一轮',col:1,row:3},
+    {id:'U3',a:{w:'U1'},b:{w:'U2'},bo,label:'胜者组决赛',col:1,row:0},
+    {id:'L3',a:{w:'L1'},b:{w:'L2'},bo,label:'败者组第二轮',col:2,row:2},
+    {id:'L4',a:{l:'U3'},b:{w:'L3'},bo,label:'败者组决赛',col:3,row:2},
+    {id:'GF',a:{w:'U3'},b:{w:'L4'},bo,label:'总决赛',col:4,row:0}];
+}
+const DE6_PLACES=[{w:'GF'},{l:'GF'},{l:'L4'},{l:'L3'},{l:'L1'},{l:'L2'}];
+const VERSUS_BO5=new Set(['U7','L5','L6','GF']);
+function lecSplit(split){
+  const versus=split==='s1';
+  return {
+    init(ev){
+      const teams=Object.values(S.teams).filter(t=>t.region==='LEC'||(versus&&t.region==='ERL')).map(t=>t.key);
+      ev.stages.push(mkRR('常规赛',{常规赛:shuffle(teams)},versus?1:3,{}));
+    },
+    next(ev){
+      const st=ev.stages[ev.si];
+      if(ev.si===0){
+        const order=rrTable(st,'常规赛').map(r=>r.t); ev.res.regular=order;
+        ev.stages.push(versus
+          ? mkBR('季后赛',de8Nodes(order.slice(0,8),3).map(n=>({...n,bo:VERSUS_BO5.has(n.id)?5:3})),DE8_PLACES)
+          : mkBR('季后赛',de6Nodes(order.slice(0,6),5),DE6_PLACES));
+        return;
+      }
+      const top=brPlaces(st);
+      const final=[...top,...ev.res.regular.filter(t=>!top.includes(t))];
+      ev.res.final=final; ev.res.champ=final[0]; ev.res.runner=final[1]; ev.done=true;
+      // 其他读取赛区排名的地方（冠军队、豪门换血、资料页）只看 LEC 正式成员
+      S.rr.LEC=S.rr.LEC||{}; S.rr.LEC[split]=final.filter(t=>T(t).region==='LEC');
+      const name=EVENT_INFO[ev.type].name;
+      recordHonor({ ev:ev.type, name:`${S.year} ${name}`, champ:final[0], runner:final[1], finalMatch:st.matches.find(m=>m.nid==='GF') });
+      addNews(`🏆 ${teamName(final[0])} 夺得${name}冠军！${
+        versus ? `${teamName(final[0])} 将代表LEC出战全球先锋赛。`
+        : split==='s2' ? `${teamName(final[0])}、${teamName(final[1])} 出战MSI。`
+        : `LEC世界赛代表：${final.slice(0,worldsSlots().LEC).map((t,i)=>`${i+1}号种子 ${teamName(t)}`).join('，')}。`}`);
+      splitEnd(split, final);
+    }
+  };
+}
+EV.lec_s1=lecSplit('s1'); EV.lec_s2=lecSplit('s2'); EV.lec_s3=lecSplit('s3');
 // ---------- 先锋赛 ----------
 EV.fst = {
   init(ev){
-    const lpl=S.events.find(e=>e.type==='lpl_s1').res.final;
-    const lck=regionRank('LCK','s1');
-    const others=['LEC','LCS','CBLOL','LCP'].map(r=>regionRank(r,'s1')[0]);
+    const lpl=splitRank('LPL','s1');
+    const lck=splitRank('LCK','s1');
+    const others=['LEC','LCS','CBLOL','LCP'].map(r=>splitRank(r,'s1')[0]);
     const o=shuffle(others);
     const flip=rnd()<0.5;
     const gA=[flip?lck[0]:lpl[0], o[0], flip?lpl[1]:lck[1], o[1]];
@@ -3353,7 +3421,7 @@ EV.fst = {
       ev.stages.push(mkBR('淘汰赛',k.nodes,k.places));
     } else { const pl=brPlaces(ev.stages[2]); ev.res.champ=pl[0]; ev.res.runner=pl[1]; ev.done=true;
       recordHonor({ ev:'fst', name:`${S.year} 全球先锋赛`, champ:pl[0], runner:pl[1], finalMatch:ev.stages[2].matches.find(m=>m.nid==='F') });
-      addNews(`🏆 ${teamName(pl[0])}（${T(pl[0]).region}）夺得全球先锋赛冠军！${T(pl[0]).region}赛区获得MSI额外直通名额。`);
+      addNews(`🏆 ${teamName(pl[0])}（${T(pl[0]).region}）夺得全球先锋赛冠军！${slotRegion(pl[0])}赛区获得MSI额外直通名额。`);
       awardEventTraits('fst', pl[0], []);
       intlPrize(pl,[600,300,150,150]); }
   }
@@ -3361,9 +3429,9 @@ EV.fst = {
 // ---------- MSI ----------
 EV.msi = {
   init(ev){
-    const lpl=S.events.find(e=>e.type==='lpl_s2').res.final;
-    const fstReg = T(S.events.find(e=>e.type==='fst').res.champ).region;
-    const seeds={LPL:lpl.slice(0,2)}; ['LCK','LEC','LCS','LCP'].forEach(r=>seeds[r]=regionRank(r,'s2').slice(0,2)); seeds.CBLOL=[regionRank('CBLOL','s2')[0]];
+    const lpl=splitRank('LPL','s2');
+    const fstReg = slotRegion(S.events.find(e=>e.type==='fst').res.champ);
+    const seeds={LPL:lpl.slice(0,2)}; ['LCK','LEC','LCS','LCP'].forEach(r=>seeds[r]=splitRank(r,'s2').slice(0,2)); seeds.CBLOL=[splitRank('CBLOL','s2')[0]];
     const bye=REGIONS.map(r=>seeds[r][0]); bye.push(seeds[fstReg][1] || seeds.LCK[1]);
     const playin=[]; REGIONS.forEach(r=>{ if(seeds[r][1] && !bye.includes(seeds[r][1])) playin.push(seeds[r][1]); });
     ev.res.bye=bye; ev.res.playin=playin; ev.res.fstReg=fstReg;
@@ -3392,12 +3460,12 @@ EV.msi = {
 const EWC_DEFENDING = 'GEN';
 EV.ewc = {
   init(ev){
-    const champs=[S.events.find(e=>e.type==='lpl_s2').res.champ, ...['LCK','LEC','LCS','LCP','CBLOL'].map(r=>regionRank(r,'s2')[0])];
+    const champs=['LPL','LCK','LEC','LCS','LCP','CBLOL'].map(r=>splitRank(r,'s2')[0]);
     const set=new Set(champs);
     const dfd=S.ewcDefending||EWC_DEFENDING; if(T(dfd)) set.add(dfd); ev.res.defending=dfd;
-    const lpl=S.events.find(e=>e.type==='lpl_s2').res.final;
+    const lpl=splitRank('LPL','s2');
     const quota={LCK:3,LPL:2,LEC:2,LCS:1,LCP:1,CBLOL:1};
-    const pools={LPL:lpl}; ['LCK','LEC','LCS','LCP','CBLOL'].forEach(r=>pools[r]=regionRank(r,'s2'));
+    const pools={LPL:lpl}; ['LCK','LEC','LCS','LCP','CBLOL'].forEach(r=>pools[r]=splitRank(r,'s2'));
     for(const r of ['LCK','LPL','LEC','LCS','LCP','CBLOL']){ let n=0; for(const t of pools[r]){ if(set.size>=16||n>=quota[r]) break; if(!set.has(t)){set.add(t);n++;} } }
     const all=[...set].slice(0,16).sort((a,b)=>teamOvr(b)-teamOvr(a));
     const G=[[],[],[],[]]; all.forEach((t,i)=>{ const row=Math.floor(i/4), c=i%4; G[row%2?3-c:c].push(t); });
@@ -3421,8 +3489,8 @@ EV.ewc = {
 EV.worlds = {
   init(ev){
     const slots=worldsSlots(); ev.res.slots=slots;
-    const seeds={LPL:S.events.find(e=>e.type==='lpl_rf').res.seeds};
-    REGIONS.filter(r=>r!=='LPL').forEach(r=>seeds[r]=regionRank(r,'s3').slice(0,slots[r]));
+    const rf=S.events.find(e=>e.type==='lpl_rf'), seeds={};
+    REGIONS.forEach(r=>seeds[r]= r==='LPL' && rf ? rf.res.seeds : splitRank(r,'s3').slice(0,slots[r]));
     ev.res.seeds=seeds;
     const playin=[];
     const base={LPL:3,LCK:3,LEC:3,LCS:3,LCP:3,CBLOL:2};
@@ -3585,7 +3653,7 @@ function settlePlayerDevelopment(p){
   if(!validAttrs(p.attrs)) openingAttrs(p);
   const games=p.development?.games||0;
   const team=p.team?T(p.team):null;
-  const regionalStarter=team && team.region!=='LPL' && Object.values(team.lineup).includes(p.pid);
+  const regionalStarter=team && team.region!==userLeague() && Object.values(team.lineup).includes(p.pid);
   const reps=Math.min(1,(games+(regionalStarter?5:0))/12);
   const quality=games?clamp(p.development.performance/games,-0.8,1.2):0;
   const ageFactor=p.age<=22?1:p.age<=26?0.55:p.age<=29?0.24:0.10;
@@ -3622,22 +3690,26 @@ function settlePlayerDevelopment(p){
 // 赛段收入（v2.1.22 随预算一起下调，避免几年后预算又膨胀回去）：LPL 基础 300 → 180 万，外赛区 400 → 250 万
 const SPLIT_BASE_INCOME = 180;
 const OTHER_REGION_INCOME = 250;
+const ERL_INCOME = 80;
 function splitEnd(split, order){
-  REGIONS.filter(r=>r!=='LPL').forEach(r=>{
+  const league=userLeague();
+  REGIONS.filter(r=>r!==league).forEach(r=>{
     const rk = regionRank(r,split);
     if(rk && rk[0]){
       recordHonor({ ev:'league', region:r, split, name:`${S.year} ${r} ${SPLIT_CN[split]||split}`, champ:rk[0], runner:rk[1]||null });
     }
   });
-  // 财务：修复优先级 Bug（9-14名正确拿到 300 + 40 = 340 万）
+  // 财务：按名次发奖金的联赛 = LPL + 玩家所在联赛，其余赛区拿固定收入
   const prizeTable = [500,300,200,150,100,100,80,80];
-  order.forEach((k,i)=>{ const t=T(k); if(!t) return;
+  const payByRank = ranked => ranked.forEach((k,i)=>{ const t=T(k); if(!t) return;
     const prize = prizeTable[i]!=null ? prizeTable[i] : 40;
     const income = SPLIT_BASE_INCOME + prize;
     t.budget += income;
     const pay = t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3; t.budget -= Math.round(pay);
     if(k===S.user) addNews(`💼 赛段结算：收入 ${fmtMoney(income)}，支付薪资 ${fmtMoney(pay)}，余额 ${fmtMoney(t.budget)}。`); });
-  Object.values(S.teams).filter(t=>t.region!=='LPL').forEach(t=>{ t.budget += Math.round(OTHER_REGION_INCOME*(t.region==='LCK'?1.3:1)) - Math.round(t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3*0.8); });
+  payByRank(league==='LPL' ? order : order.filter(k=>T(k)?.region===league));
+  if(league!=='LPL') payByRank(regionRank('LPL',split));
+  Object.values(S.teams).filter(t=>t.region!=='LPL' && t.region!==league).forEach(t=>{ t.budget += (t.region==='ERL' ? ERL_INCOME : Math.round(OTHER_REGION_INCOME*(t.region==='LCK'?1.3:1))) - Math.round(t.roster.map(P).filter(Boolean).reduce((s,p)=>s+p.salary,0)/3*0.8); });
   evolveTeamBonds(false);
   awardEventTraits('lpl', order[0], order.slice(-4));
   newPatch();
@@ -3700,6 +3772,9 @@ const EVENT_SKIP_PHASES = {
   lpl_s1:{label:'跳过第一赛段常规赛',stopsAt:'骑士之路第一轮',first:0,count:1,kind:'rr'},
   lpl_s2:{label:'跳过第二赛段常规赛',stopsAt:'骑士之路第一轮',first:0,count:1,kind:'rr'},
   lpl_s3:{label:'跳过第三赛段常规赛',stopsAt:'骑士之路',first:0,count:1,kind:'rr'},
+  lec_s1:{label:'跳过 Versus 常规赛',stopsAt:'季后赛',first:0,count:1,kind:'rr'},
+  lec_s2:{label:'跳过春季赛常规赛',stopsAt:'季后赛',first:0,count:1,kind:'rr'},
+  lec_s3:{label:'跳过夏季赛常规赛',stopsAt:'季后赛',first:0,count:1,kind:'rr'},
   fst:{label:'跳过先锋赛小组赛',stopsAt:'半决赛',first:0,count:2,kind:'br'},
   ewc:{label:'跳过 EWC 小组赛',stopsAt:'八强赛',first:0,count:4,kind:'br'},
   worlds:{label:'跳过世界赛瑞士轮',stopsAt:'八强赛',first:1,count:1,kind:'swiss'}
@@ -3792,7 +3867,7 @@ function finishRosterSetup(){
   ev.started=true;
   ev.done=true;
   advanceEvent();
-  return {ok:true, msg:'组队完成，已进入第一赛段。'};
+  return {ok:true, msg:`组队完成，已进入${userLeague()==='LPL'?'第一赛段':eventInfo(curEvent()).name}。`};
 }
 function addNews(t){ S.news.unshift({y:S.year, ev:eventInfo(curEvent())?.name||'', t}); if(S.news.length>300) S.news.length=300; }
 
@@ -3804,7 +3879,7 @@ function isMidSeasonWindow(){
 function transferWindowOpen(){
   const ev=curEvent();
   return !!(ev && (ev.type==='window' || ev.type==='off' ||
-    (ev.type==='lpl_s1' && !ev.started && !isRosterSetup(S.events[S.evIdx-1]))));
+    ((ev.type==='lpl_s1'||ev.type==='lec_s1') && !ev.started && !isRosterSetup(S.events[S.evIdx-1]))));
 }
 function isOffseasonWindow(){
   const ev = curEvent();
@@ -3992,8 +4067,8 @@ function sellPlayer(pid, buyer, price){
 function releasePlayer(pid){ const p=P(pid); if(!p || !p.team) return; const t=T(p.team); const pay=Math.round(p.salary*0.5); t.budget-=pay; t.roster=t.roster.filter(x=>x!==pid); for(const r of ROLES) if(t.lineup[r]===pid) delete t.lineup[r]; p.team=null; addNews(`解约：${teamName(S.user)} 与 ${playerTag(p)} 解约（支付违约金 ${fmtMoney(pay)}）。`);
   tryPromoteReservedYouth();
   if(transferWindowOpen()) aiSignFreeAgents(); }
-// 自由球员的“本赛区”：被挤出队的选手记在 faRegion，其余按上一支队伍所在赛区；LPL 与 LSPL 视为同一赛区
-function regionGroup(r){ return r==='LSPL' ? 'LPL' : r; }
+// 自由球员的“本赛区”：被挤出队的选手记在 faRegion，其余按上一支队伍所在赛区；LPL 与 LSPL、LEC 与 ERL 视为同一赛区
+function regionGroup(r){ return r==='LSPL' ? 'LPL' : r==='ERL' ? 'LEC' : r; }
 function sameRegionGroup(a, b){ return !!a && !!b && regionGroup(a)===regionGroup(b); }
 function faHomeRegion(p){ return p.faRegion || p.lastRegion || null; }
 // 当年休赛期被挤出队的选手：本休赛期只有本赛区的队能签，年中窗口起对所有赛区开放
@@ -4022,7 +4097,7 @@ function starPoachBlocked(p){ const c=poachChance(p); return c<1 && rnd()>=c; }
 function recordChampTeams(){
   const set=new Set();
   S.events.forEach(e=>{ if(e.done && e.res && e.res.champ && T(e.res.champ)) set.add(e.res.champ); });
-  REGIONS.filter(r=>r!=='LPL').forEach(r=>{ const k=regionRank(r,'s3')[0]; if(k) set.add(k); });
+  REGIONS.filter(r=>r!==userLeague()).forEach(r=>{ const k=regionRank(r,'s3')[0]; if(k) set.add(k); });
   S.champTeams=[...set];
   stampPlayerRegions();
 }
@@ -4184,6 +4259,7 @@ function aiSuperteamChase(lplRanked){
 function lastLplSplit(){ return [...S.events].reverse().find(e=>/^lpl_s[123]$/.test(e.type) && e.done) || S.events.find(e=>e.type==='lpl_s3'); }
 function finishOffseason(){
   const y=S.year;
+  if(userLeague()!=='LPL') S.lplOrder=regionRank('LPL','s3').slice();   // LPL 没有逐场进行，名次取后台排名
   if(inFinancialCrisis()) forcedFireSale(S.user);   // 界面会先拦截；直接调用（自动推进/测试）时按强制甩卖处理
   accrueMates();
   recordChampTeams();
@@ -4242,7 +4318,8 @@ function finishOffseason(){
   const s3=(lastLplSplit()?.res?.final||[]).filter(k=>T(k)&&T(k).region==='LPL');
   const ranked=s3.slice(0,8).concat(S.lplOrder.filter(t=>!s3.slice(0,8).includes(t)).sort((a,b)=>(S.points[b]||0)-(S.points[a]||0)));
   const championOf=type=>S.events.find(e=>e.type===type)?.res?.champ||null;
-  S.history = S.history||[]; S.history.push({year:y, points:{...S.points}, lpl:S.events.filter(e=>/lpl_s/.test(e.type)).map(e=>e.res.champ), fst:championOf('fst'), msi:championOf('msi'), ewc:championOf('ewc'), worlds:championOf('worlds')});
+  S.history = S.history||[]; const splitChamps=r=>['s1','s2','s3'].map(sp=>splitRank(r,sp)[0]);
+  S.history.push({year:y, points:{...S.points}, ...(userLeague()==='LEC' ? {lpl:splitChamps('LPL'), lec:splitChamps('LEC')} : {lpl:S.events.filter(e=>/lpl_s/.test(e.type)).map(e=>e.res.champ)}), fst:championOf('fst'), msi:championOf('msi'), ewc:championOf('ewc'), worlds:championOf('worlds')});
   // 跨年赛事成绩归档（轻量摘要，支持主页回看历年每一站成绩，最多保留 15 赛季）
   S.seasonArchive = S.seasonArchive || [];
   const archEvents = (S.events||[]).filter(e=>e && e.type!=='window' && e.type!=='off').map(e=>{

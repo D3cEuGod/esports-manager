@@ -179,6 +179,71 @@ function champAvatar(c, cls=''){
   </div>`;
 }
 
+// ---------- 选手头像 ----------
+// 照片只来自玩家自己导入的照片包，存在本机 IndexedDB，不随游戏发布、不进存档和云同步。
+// 照片包格式：{type:'rift-photo-pack', ver:1, imgs:{图片名:dataURL}, map:{'选手id小写|国籍|位置':图片名}}
+const PhotoPack = (()=>{
+  const DB = 'em_photo_db', STORE = 'pack', KEY = 'current';
+  const MAX_BYTES = 40*1024*1024;
+  const IMG_RE = /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+\/]+=*$/;
+  let pack = null;
+  const open = () => new Promise((res, rej)=>{
+    if(!window.indexedDB) return rej(new Error('此设备不支持本地照片存储'));
+    const q = indexedDB.open(DB, 1);
+    q.onupgradeneeded = () => q.result.createObjectStore(STORE);
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+  async function run(mode, fn){
+    const db = await open();
+    try{
+      return await new Promise((res, rej)=>{
+        const tx = db.transaction(STORE, mode), q = fn(tx.objectStore(STORE));
+        tx.oncomplete = () => res(q.result);
+        tx.onerror = tx.onabort = () => rej(tx.error);
+      });
+    } finally { db.close(); }
+  }
+  function parse(raw){
+    if(!raw || raw.type!=='rift-photo-pack' || raw.ver!==1 || !raw.imgs || !raw.map) throw new Error('这不是选手照片包');
+    const imgs = new Map(Object.entries(raw.imgs).filter(([,d])=>typeof d==='string' && IMG_RE.test(d)));
+    const map = new Map(Object.entries(raw.map).filter(([,k])=>imgs.has(k)));
+    if(!map.size) throw new Error('照片包里没有可用的照片');
+    return { imgs, map };
+  }
+  return {
+    count: () => pack ? pack.imgs.size : 0,
+    find: p => pack ? pack.imgs.get(pack.map.get(`${String(playerTag(p)).toLowerCase()}|${p.nat}|${p.role}`)) || null : null,
+    async load(){ try{ const raw = await run('readonly', s=>s.get(KEY)); if(raw) pack = parse(raw); }catch(e){ pack = null; } return !!pack; },
+    async importFile(file){
+      if(file.size > MAX_BYTES) throw new Error('照片包太大');
+      let raw; try{ raw = JSON.parse(await file.text()); }catch(e){ throw new Error('这不是选手照片包'); }
+      const next = parse(raw);
+      await run('readwrite', s=>s.put({ type:raw.type, ver:1, imgs:Object.fromEntries(next.imgs), map:Object.fromEntries(next.map) }, KEY));
+      pack = next;
+    },
+    async clear(){ await run('readwrite', s=>s.delete(KEY)); pack = null; }
+  };
+})();
+// 同名不同人：国籍和位置都对得上才用照片；虚构新秀不用
+const playerPhoto = p => p && !p.rookie ? PhotoPack.find(p) : null;
+// 没有照片时显示战队色底 + 名字首字
+function playerAvatar(p, cls=''){
+  const tag = p ? String(playerTag(p)) : '?';
+  const ph = playerPhoto(p);
+  const hue = hash((p && p.team) || 'free') % 360;
+  const mono = ([...tag].find(ch=>/[\p{L}\p{N}]/u.test(ch)) || '?').toUpperCase();
+  return `<span class="p-ava ${cls}${p&&p.team?'':' fa'}${ph?' has-ph':''}" style="--h:${hue}">${ph
+    ? `<img src="${ph}" alt="${esc(tag)}" decoding="async">`
+    : `<i aria-hidden="true">${esc(mono)}</i>`}</span>`;
+}
+function photoPackHtml(){
+  const n = PhotoPack.count();
+  return `<h3>选手照片包</h3>
+  <p class="muted">${n?`已导入 ${n} 张照片。`:'还没有导入照片，选手显示名字首字。'}照片只保存在这台设备上，不会上传或同步，换设备要重新导入。</p>
+  <div class="btns"><label class="btn ghost">${n?'更换照片包':'导入照片包'}<input type="file" id="photo-pack" accept=".json,application/json" hidden></label>${n?'<button class="btn ghost" data-a="photoClear">移除照片</button>':''}</div>`;
+}
+
 // BP 倒计时器：归零时自动采用已预选或教练推荐首选项，不再停在 00 秒
 let _bpTimer = null;
 function autoLockOnTimeout(M, boundDraft, boundStep){
@@ -584,7 +649,7 @@ function saveSlotsHtml(){
 const LOBBY_SET_TABS = [['game','对局'],['audio','音频'],['acct','账号与更新'],['rules','规则']];
 function lobbySettingsHtml(){
   const tab = LOBBY_SET_TABS.some(([k])=>k===UI.lobbySetTab) ? UI.lobbySetTab : 'game';
-  const body = tab==='game' ? VIEWS.game() : tab==='audio' ? VIEWS.audio() : tab==='rules' ? VIEWS.rules() : `<section class="card">${accountPanelHtml()}<hr class="sep">${updateSectionHtml()}<hr class="sep">${storageInfoHtml()}</section>`;
+  const body = tab==='game' ? VIEWS.game() : tab==='audio' ? VIEWS.audio() : tab==='rules' ? VIEWS.rules() : `<section class="card">${accountPanelHtml()}<hr class="sep">${updateSectionHtml()}<hr class="sep">${photoPackHtml()}<hr class="sep">${storageInfoHtml()}</section>`;
   return `<div class="lobby-settings" data-testid="lobby-settings"><nav class="off-tabs set-tabs">${LOBBY_SET_TABS.map(([k,n])=>`<a data-a="lobbySetTab" data-t="${k}" class="${tab===k?'on':''}">${n}</a>`).join('')}</nav>${body}</div>`;
 }
 
@@ -1111,6 +1176,7 @@ function rosterCard(p, slot, win){
   return `<div class="rs-card ${slot?'starter':'sub'} rar-${rarityOfP(p).k} is-card-click" data-a="rsPlayer" data-p="${esc(p.pid)}">
     <div class="rs-top"><span class="rs-role">${ROLE_SVG[slot||p.role]||''} ${slot?`首发·${ROLE_CN[slot]}`:`替补·${ROLE_CN[p.role]||esc(p.role||'')}`}</span>${rarityTag(p)}${off?'<em class="rs-off">非本位</em>':''}${isForeign(p)?'<small class="fx">外援</small>':''}</div>
     <div class="rs-open">
+      ${playerAvatar(p,'md')}
       <span class="rs-name"><b>${esc(playerTag(p))}</b><small>${esc(p.name||'')}</small></span>
       <span class="rs-more muted">详情 ›</span>
     </div>
@@ -1129,7 +1195,7 @@ function legendStripHtml(){
   const ls=Object.values(S.players).filter(p=>p.legend && !p.team && !p.retired);
   if(!ls.length) return '';
   return `<div class="legend-strip"><b>传奇自由选手</b><span class="muted">无需转会费，只付年薪；AI 球队不会签约</span>
-    ${ls.map(p=>`<span class="legend-card is-card-click" data-a="mkPlayer" data-p="${esc(p.pid)}"><span class="pl-link"><b>${esc(playerTag(p))}</b></span> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
+    ${ls.map(p=>`<span class="legend-card is-card-click" data-a="mkPlayer" data-p="${esc(p.pid)}">${playerAvatar(p)} <span class="pl-link"><b>${esc(playerTag(p))}</b></span> ${rarityTag(p)} <small>${ROLE_CN[p.role]} · ${p.age}岁</small> ${ovrBadge(p.rating)} <small class="muted">${p.champs.slice(0,3).map(x=>CH[x.c]?.cn||x.c).join('、')}</small> <small>年薪 ${fmtMoney(Math.round(p.salary*1.1))}</small>${transferWindowOpen()?` <button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">签约</button>`:''}</span>`).join('')}
   </div>`;
 }
 // ---------- 转会市场（含季中建队非卖品过滤） ----------
@@ -1166,7 +1232,7 @@ function marketEmbedHtml(limit){
   ${ps.slice(0,maxShow).map(p=>{
     const locked = isUntouchable(p);
     const crossMid = midWin && isCrossRegionFor(p, S.user);
-    return `<tr class="mk-row" data-a="mkPlayer" data-p="${esc(p.pid)}"><td><button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button> ${rarityTag(p)}${isForeign(p)?'<small class="fx">外援</small>':''}${crossMid?`<small class="cr-tag" title="跨赛区年中极难离队">${ico('globe')}跨区极难</small>`:''}</td><td>${p.team?teamTag(p.team):'<i>自由球员</i>'}</td><td>${ROLE_CN[p.role]}</td><td>${p.age}</td><td>${ovrBadge(p.rating)}${specialtyChip(p)}</td><td>${p.pot}</td><td>${fmtMoney(playerValue(p))}</td><td>${locked?'<span class="muted">非卖品</span>':p.team?fmtMoney(askPrice(p, S.user)):'—'}</td><td>${p.contract}</td>
+    return `<tr class="mk-row" data-a="mkPlayer" data-p="${esc(p.pid)}"><td><span class="mk-nm">${playerAvatar(p)}<button type="button" class="pl-link" data-a="mkPlayer" data-p="${esc(p.pid)}" title="查看选手资料"><b>${esc(playerTag(p))}</b></button></span> ${rarityTag(p)}${isForeign(p)?'<small class="fx">外援</small>':''}${crossMid?`<small class="cr-tag" title="跨赛区年中极难离队">${ico('globe')}跨区极难</small>`:''}</td><td>${p.team?teamTag(p.team):'<i>自由球员</i>'}</td><td>${ROLE_CN[p.role]}</td><td>${p.age}</td><td>${ovrBadge(p.rating)}${specialtyChip(p)}</td><td>${p.pot}</td><td>${fmtMoney(playerValue(p))}</td><td>${locked?'<span class="muted">非卖品</span>':p.team?fmtMoney(askPrice(p, S.user)):'—'}</td><td>${p.contract}</td>
     <td>${!open?'':poolMode?`<button class="btn sm" data-a="comeback" data-p="${esc(p.pid)}">劝说复出</button>`:locked?`<span class="nft-tag">${ico('lock')} 季中非卖</span>`:`<button class="btn sm" data-a="offer" data-p="${esc(p.pid)}">${p.team?'报价':'签约'}</button>`}</td></tr>`;
   }).join('')}</table>
   ${ps.length>maxShow?`<p class="muted">共 ${ps.length} 人，当前显示前 ${maxShow} 人，请使用上方筛选缩小范围。</p>`:''}
@@ -1330,6 +1396,8 @@ VIEWS.sys = () => `<section class="card">
   ${accountPanelHtml()}
   <hr class="sep">
   ${updateSectionHtml()}
+  <hr class="sep">
+  ${photoPackHtml()}
   <hr class="sep">
   ${storageInfoHtml()}
   <p>当前存档位：<b>存档 ${SaveSlots.active}</b>（游戏中自动保存到这里）</p>
@@ -1626,8 +1694,9 @@ function dbPlayerModal(pid, opts={}){
     const rar = rarityOfP(p);
     const honors = playerHonorsHtml(p);
     return `<div class="pcard rar-${rar.k}"><span class="pcard-rar">${rar.n}</span>
+      <div class="pcard-hd">${playerAvatar(p,'lg')}<div>
       <h3>${esc(playerTag(p))} <small>${esc(p.name||'')}</small></h3>
-      <p>${t ? `${teamTag(t.key)} ${slot?`<span class="tagon">首发·${ROLE_CN[slot]}</span>`:'<span class="tagoff">替补</span>'}${slot&&p.role!==slot?' <em class="muted">非本位</em>':''}` : '<span class="tagoff">自由球员</span>'}</p>
+      <p>${t ? `${teamTag(t.key)} ${slot?`<span class="tagon">首发·${ROLE_CN[slot]}</span>`:'<span class="tagoff">替补</span>'}${slot&&p.role!==slot?' <em class="muted">非本位</em>':''}` : '<span class="tagoff">自由球员</span>'}</p></div></div>
       ${attrPanelHtml(p)}
       <table class="tbl db-kv">
         ${kv('位置', ROLE_CN[p.role]||esc(p.role||''))}
@@ -2744,6 +2813,7 @@ const ACT = {
   dbTeam:d=>{ const t=T(d.k); UI.db={region:t?t.region:(UI.db||{}).region, team:d.k}; render(); },
   dbPlayer:d=>{ UI.modal=dbPlayerModal(d.p); render(); },
   mkPlayer:d=>{ clearTimeout(UI._t); UI.modal=dbPlayerModal(d.p,{market:true}); render(); },
+  photoClear:async()=>{ try{ await PhotoPack.clear(); toast('已移除选手照片'); }catch(e){ toast('移除失败，请重试'); } render(); },
   rsPlayer:d=>{ UI.modal=dbPlayerModal(d.p,{manage:true}); render(); },
   authTab:d=>{ UI.authTab=d.t; UI.verifyEmail=null; render(); },
   cancelOtp:()=>{ UI.verifyEmail=null; render(); },
@@ -3324,6 +3394,7 @@ document.addEventListener('change', e=>{
       }catch(x){ toast('存档格式错误'); }
     });
   }
+  if(el.id==='photo-pack' && el.files[0]){ PhotoPack.importFile(el.files[0]).then(()=>toast(`已导入 ${PhotoPack.count()} 张选手照片`), x=>toast('导入失败：'+(x && x.message || '无法保存'))).then(()=>render()); }
   if(el.id==='imp' && el.files[0]){ el.files[0].text().then(t=>{ try{ S=migrateSave(JSON.parse(t)); save(); render(); toast('导入成功'); }catch(x){ toast('存档格式错误'); } }); }
 });
 document.addEventListener('input', e=>{
@@ -3504,7 +3575,7 @@ const Celebrate = (()=>{
     el.innerHTML = `<div class="cb-flash"></div><div class="cb-rays"></div><div class="cb-glow"></div><canvas class="cb-fx"></canvas>
       <div class="cb-card">
         <div class="cb-eyebrow">${S.year} · ${esc(inf.name)} · Finals MVP</div>
-        <div class="cb-cupwrap">${MEDAL}<i class="cb-shine"></i></div>
+        <div class="cb-cupwrap${pl&&playerPhoto(pl)?' has-ava':''}">${pl&&playerPhoto(pl)?playerAvatar(pl,'xl'):MEDAL}<i class="cb-shine"></i></div>
         <h1 class="cb-title">FMVP</h1>
         <div class="cb-team fm-name">${esc(tag)}</div>
         <p class="cb-sub">${esc(me.short||me.name||'')} · ${esc(ROLE_CN[role]||'')}${pl&&pl.name&&pl.name!==tag?` · ${esc(pl.name)}`:''}</p>
@@ -3970,6 +4041,7 @@ async function doRefresh(){
 const RESUME_KEY = 'em_resume_slot';
 async function bootApp(){
   await StorageBridge.init();
+  await PhotoPack.load();
   // 先标记为存档页，开机同步只更新各存档位的文件，不会直接跳进某个存档
   UI.entry = 'lobby';
   await refreshSlots();

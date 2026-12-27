@@ -6,8 +6,8 @@
 
 const CLOUD_DEFAULT_CFG = {
   // 开发者一次性内置的公开 Supabase 配置（数据安全由数据库 RLS 策略保证）
-  url: 'https://uhrrohofkuqanlafgapn.supabase.co',
-  anonKey: 'sb_publishable_kwNYtASApUqbeBY0PL9snA_kltcGMBP'
+  url: 'https://csadgmksqxtdllllctxv.supabase.co',
+  anonKey: 'sb_publishable_pcu1BKbk6DI-w2_mCObOhg_CZY7n6ga'
 };
 
 const CLOUD_AUTH_KEY = 'lolm_cloud_auth_v1';
